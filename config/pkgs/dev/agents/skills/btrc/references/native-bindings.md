@@ -147,7 +147,7 @@ Why this works:
 
 ## 3. Pattern B: Copying binary buffers into `Bytes`
 
-Modelled on the testkit package in btrc, `nix/lib/testkit/btrc.toml` (`Framebuffer`). When a C handle owns a byte buffer of known length, return `Bytes?` directly via `copied-results` (`kind = "bytes"`):
+Modelled on the testkit package in btrc, `src/devex/testkit/btrc.toml` (`Framebuffer`). When a C handle owns a byte buffer of known length, return `Bytes?` directly via `copied-results` (`kind = "bytes"`):
 
 ```toml
 [[native.libraries]]
