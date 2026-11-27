@@ -13,8 +13,9 @@ CC ?= cc
 CFLAGS ?= -std=c11 -pedantic
 # Programs are transpiled program-only with strict imports and reference the
 # prebuilt stdlib archive (built by `--build-stdlib`); they include
-# btrc_stdlib.h and link libbtrc.a.
-TRANSPILER_FLAGS ?= --no-stdlib --strict-imports --stdlib "$(CURDIR)/$(STDLIB_DIR)"
+# btrc_stdlib.h and link libbtrc.a. No --no-stdlib: it switches off the Core
+# prelude that supplies Vector, Map, Bytes, Strings and JSON to every file.
+TRANSPILER_FLAGS ?= --strict-imports --stdlib "$(CURDIR)/$(STDLIB_DIR)"
 NIXOSCTL_LIBS ?= -lm -lpthread -lutil -lcrypt
 TRAY_LIBS ?= $(shell pkg-config --cflags --libs dbus-1) -lm -lpthread
 
@@ -87,7 +88,7 @@ TESTS_TARGETS := installer-download download install-system \
 all: build
 
 .PHONY: lint
-lint: tests/testkit
+lint: tests/testkit config/pkgs/gaming/steam/steam-cli
 	nix-shell ci/tools.nix -A shell --run 'repo-tools lint'
 
 help:
@@ -130,6 +131,13 @@ dirs: | tests/testkit
 # tests/testkit, and here it is linked there from the btrc this repository's lock names.
 tests/testkit: flake.lock
 	ln -sfn "$$(nix eval --raw --no-warn-dirty --inputs-from . 'btrc#lib.testkit')" $@
+
+# The steam tools read and write Steam's shortcut file through the Steam package of schiffy91/steam-cli. Their
+# manifest names it beside their sources: a Nix build places it there, and here it is linked there from the
+# steam-cli this repository's lock names.
+STEAM_PACKAGE := config/pkgs/gaming/steam/steam-cli
+$(STEAM_PACKAGE): flake.lock
+	ln -sfn "$$(nix eval --raw --no-warn-dirty '.#lib.steamPackage')" $@
 
 # Rewritten only when the compiler is another one, so a new compiler rebuilds everything and the same one nothing.
 .PHONY: FORCE

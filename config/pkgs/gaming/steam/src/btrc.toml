@@ -1,0 +1,10 @@
+manifest-version = 1
+
+# Steam's shortcut file is the Steam package of schiffy91/steam-cli. It is not in this repository: `make`
+# links it at config/pkgs/gaming/steam/steam-cli from the steam-cli input, and a Nix build places it there.
+[package]
+name = "nixos_steam"
+exports = ["DeclaredShortcuts", "SteamConfiguration", "SteamLibrary", "SteamVdf"]
+
+[dependencies]
+Steam = { path = "../steam-cli" }

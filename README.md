@@ -104,6 +104,11 @@ commit. A change to a product is made and tested there, pushed with `ci-local pu
 (`config/pkgs/dev/git.nix`); they are not kept in the Drive, where a pull on one machine arrives on the
 others as hundreds of file changes and deletions.
 
+One BTRC package comes from outside without being a product here: `Steam`, which reads and writes Steam's
+shortcut file, from [`schiffy91/steam-cli`](https://github.com/schiffy91/steam-cli). It is the `steam-cli`
+flake input; the steam tools' manifest (`config/pkgs/gaming/steam/src/btrc.toml`) names it beside their
+sources, where a Nix build places it and `make lint` links it, as with `tests/testkit`.
+
 The compiler is pinned in a lock file in each of those clones (this configuration, each product, and
 Semu's renderer and emulator flakes). `ci/btrc-pin.py status` lists each lock's revision, how far behind
 btrc's main it is and what hosted CI said of it; `ci/btrc-pin.py bump` sets them all to one revision, the

@@ -1,6 +1,6 @@
 import Library.Crypto.Hash;
 import Library.System.FileSystem;
-import Library.Steam.SteamShortcuts;
+import Steam.SteamShortcuts;
 import ../../lib/ModTree.btrc;
 import ./SteamLibrary.btrc;
 

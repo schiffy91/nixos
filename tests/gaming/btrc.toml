@@ -6,3 +6,4 @@ name = "nixos_unit_tests"
 [dependencies]
 testkit = { path = "../testkit" }
 assetto = { path = "../../config/pkgs/gaming/assettocorsa/src" }
+Steam = { path = "../../config/pkgs/gaming/steam/steam-cli" }

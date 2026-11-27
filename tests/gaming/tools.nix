@@ -21,6 +21,7 @@ in pkgs.stdenv.mkDerivation {
     export BTRC_CACHE_DIR="$TMPDIR/btrc-cache"
     export BTRC_STATE_DIR="$TMPDIR/btrc-state"
     export BTRC_PKG_CACHE="$TMPDIR/btrc-packages"
+    ln -s ${inputs.steam-cli} config/pkgs/gaming/steam/steam-cli  # where both manifests name the Steam package
     btrcpy --strict-imports tests/gaming/GamingTests.btrc -o gaming-tests.c
     $CC -std=c11 -O2 gaming-tests.c -lm -lpthread -llzf -lz -o gaming-tests
   '';

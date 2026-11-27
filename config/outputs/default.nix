@@ -14,6 +14,7 @@ let
 in {
   lib.hosts = publicHosts;
   lib.systemWith = systems.systemWith;
+  lib.steamPackage = inputs.steam-cli.outPath;  # `make` links it where the steam tools' manifest names it
   inherit (systems) nixosConfigurations darwinConfigurations;
   inherit (diskOperations) diskoConfigurations;
   packages = import ./packages.nix { inherit inputs systems; installerPackages = installers.packages; };

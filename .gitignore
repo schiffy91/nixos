@@ -21,3 +21,4 @@ bin/
 !config/pkgs/gaming/battlenet/tests/bin/
 tests/testkit
 /btrc.lock
+config/pkgs/gaming/steam/steam-cli
