@@ -1,9 +1,7 @@
-import Library.Console;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../core/NixosLog.btrc;
 import ./HardwareConfig.btrc;
 
@@ -68,14 +66,14 @@ class DisplayManager {
     public bool drmConnected(string name) {
         var status = PathTools.join(PathTools.join("/sys/class/drm", f"card*-{name}"), "status");
         var result = self.shell.run(f"cat {status} 2>/dev/null | head -n 1", logFailure=false);
-        return result.trimmed().equals("connected");
+        return result.trimmed() == "connected";
     }
 
     public string lineValue(string block, string prefix) {
         for line in Strings.split(block, "\n") {
             var trimmed = line.trim();
             if (trimmed.startsWith(prefix)) {
-                return trimmed.substring(prefix.len(), trimmed.len() - prefix.len()).trim();
+                return trimmed.substring(prefix.length, trimmed.length - prefix.length).trim();
             }
         }
         return "";
@@ -84,10 +82,10 @@ class DisplayManager {
     public DisplayOutput parseBlock(string block) {
         var output = DisplayOutput();
         var lines = Strings.split(block, "\n");
-        if (lines.len == 0) { return output; }
+        if (lines.length == 0) { return output; }
         var header = lines.get(0).trim();
         var headerParts = Strings.split(header, " ");
-        if (headerParts.len < 2) { return output; }
+        if (headerParts.length < 2) { return output; }
         output.name = headerParts.get(1);
         output.label = self.hardware.displayLabel(output.name);
         output.enabled = block.contains("\tenabled");
@@ -106,14 +104,14 @@ class DisplayManager {
         var geometry = self.lineValue(block, "Geometry: ");
         if (geometry.isEmpty()) { return; }
         var parts = Strings.split(geometry, " ");
-        if (parts.len < 2) { return; }
+        if (parts.length < 2) { return; }
         var xy = Strings.split(parts.get(0), ",");
         var wh = Strings.split(parts.get(1), "x");
-        if (xy.len >= 2) {
+        if (xy.length >= 2) {
             output.x = Strings.toInt(xy.get(0));
             output.y = Strings.toInt(xy.get(1));
         }
-        if (wh.len >= 2) {
+        if (wh.length >= 2) {
             output.width = Strings.toInt(wh.get(0));
             output.height = Strings.toInt(wh.get(1));
         }
@@ -134,7 +132,7 @@ class DisplayManager {
 
     public DisplayOutput findOutput(string name, Vector<DisplayOutput> outputs) {
         for output in outputs {
-            if (output.name.equals(name)) { return output; }
+            if (output.name == name) { return output; }
         }
         return DisplayOutput();
     }
@@ -177,7 +175,7 @@ class DisplayManager {
         var selected = DisplayLayoutRule();
         var rules = self.hardware.layoutRules();
         for rule in rules {
-            if (rule.display.equals(name)) { selected = rule; }
+            if (rule.display == name) { selected = rule; }
         }
         if (selected.display.isEmpty()) { return; }
         var all = self.outputs();
@@ -186,10 +184,10 @@ class DisplayManager {
         if (display.name.isEmpty() || anchor.name.isEmpty() || !display.enabled) { return; }
         var px = anchor.x;
         var py = anchor.y;
-        if (selected.position.equals("left-of")) { px = anchor.x - display.width; }
-        else if (selected.position.equals("right-of")) { px = anchor.x + anchor.width; }
-        else if (selected.position.equals("above")) { py = anchor.y - display.height; }
-        else if (selected.position.equals("below")) { py = anchor.y + anchor.height; }
+        if (selected.position == "left-of") { px = anchor.x - display.width; }
+        else if (selected.position == "right-of") { px = anchor.x + anchor.width; }
+        else if (selected.position == "above") { py = anchor.y - display.height; }
+        else if (selected.position == "below") { py = anchor.y + anchor.height; }
         self.run(f"output.{display.name}.position.{px},{py}");
     }
 

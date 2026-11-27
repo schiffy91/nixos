@@ -1,6 +1,6 @@
-import Library.CLI;
-import Library.Network;
-import Library.Platform;
+import Library.System.CLI;
+import Library.Net.Sockets;
+import Library.System.Platform;
 import testkit.OwnedProcess;
 import testkit.TestDirectory;
 

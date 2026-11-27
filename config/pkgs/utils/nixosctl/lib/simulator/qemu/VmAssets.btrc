@@ -1,5 +1,5 @@
-import Library.FileSystem;
-import Library.Process;
+import Library.System.FileSystem;
+import Library.System.Process;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 import ./QemuSerial.btrc;
@@ -74,9 +74,9 @@ class VmAssets {
         if (expectedHash.isEmpty() || expectedSize.isEmpty()) { return false; }
         if (!FileSystem.exists(self.spec.iso)) { return false; }
         if (!FileSystem.exists(self.isoHashPath()) || !FileSystem.exists(self.isoSizePath())) { return false; }
-        if (!Path.readAll(self.isoHashPath()).trim().equals(expectedHash)) { return false; }
-        if (!Path.readAll(self.isoSizePath()).trim().equals(expectedSize)) { return false; }
-        return self.fileSize(self.spec.iso).equals(expectedSize);
+        if (Path.readAll(self.isoHashPath()).trim() != expectedHash) { return false; }
+        if (Path.readAll(self.isoSizePath()).trim() != expectedSize) { return false; }
+        return self.fileSize(self.spec.iso) == expectedSize;
     }
 
     public void writeIsoMetadata(string expectedHash, string expectedSize) {
@@ -94,19 +94,19 @@ class VmAssets {
     public bool isoValid(string expectedHash, string expectedSize) {
         if (self.isoMetadataValid(expectedHash, expectedSize)) { return true; }
         if (!FileSystem.exists(self.spec.iso)) { return false; }
-        if (!expectedSize.isEmpty() && !self.fileSize(self.spec.iso).equals(expectedSize)) { return false; }
+        if (!expectedSize.isEmpty() && self.fileSize(self.spec.iso) != expectedSize) { return false; }
         if (expectedHash.isEmpty()) { return true; }
-        var valid = self.fileHash(self.spec.iso).equals(expectedHash);
+        var valid = self.fileHash(self.spec.iso) == expectedHash;
         if (valid) { self.writeIsoMetadata(expectedHash, expectedSize); }
         return valid;
     }
 
     public void installIso(string source, string expectedHash, string expectedSize) {
-        if (!expectedSize.isEmpty() && !self.fileSize(source).equals(expectedSize)) {
+        if (!expectedSize.isEmpty() && self.fileSize(source) != expectedSize) {
             VmFiles.remove(source);
             NixosLog.fatal("Downloaded installer ISO size did not match " + self.spec.isoUrl);
         }
-        if (!expectedHash.isEmpty() && !self.fileHash(source).equals(expectedHash)) {
+        if (!expectedHash.isEmpty() && self.fileHash(source) != expectedHash) {
             VmFiles.remove(source);
             NixosLog.fatal("Downloaded installer ISO checksum did not match " + self.spec.isoUrl);
         }

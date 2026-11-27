@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import testkit.TestDirectory;
 import testkit.CredentialDigest;
 import testkit.CommandLog;
@@ -15,7 +15,7 @@ class RuntimeTests {
         var result = ChildProcess.run(executable, arguments, stdinData=input, environment=environment, timeoutMilliseconds=20000);
         Check.that(!result.timedOut && !result.captureFailed && !result.captureExceeded && (result.code == 0) == success, f"{executable}: {result.code}\n{result.stdout()}\n{result.stderr()}"); return result;
     }
-    private void command(Vector<string> arguments) { Check.exited(ChildProcess.run(arguments.get(0), arguments.slice(1, arguments.len), timeoutMilliseconds=10000)); }
+    private void command(Vector<string> arguments) { Check.exited(ChildProcess.run(arguments.get(0), arguments.slice(1, arguments.length), timeoutMilliseconds=10000)); }
     private void waitFor(string path, bool exists = true, string contains = "") {
         var deadline = MonotonicClock.deadlineAfter(15000);
         while (true) {
@@ -68,12 +68,12 @@ class RuntimeTests {
         }
         for kind in ["symlink", "hardlink", "public", "fifo", "malformed"] {
             self.command(["rm", "-f", "--", target]);
-            if (kind.equals("symlink")) { self.command(["ln", "-s", legacy, target]); }
-            else if (kind.equals("fifo")) { self.command(["mkfifo", "-m", "600", target]); }
+            if (kind == "symlink") { self.command(["ln", "-s", legacy, target]); }
+            else if (kind == "fifo") { self.command(["mkfifo", "-m", "600", target]); }
             else {
-                Check.that(FileSystem.writeText(target, kind.equals("malformed") ? "{invalid" : current), "unsafe credential fixture");
-                Check.that(FileSystem.chmod(target, kind.equals("public") ? 0o644 : 0o600) == 0, "fixture permission");
-                if (kind.equals("hardlink")) { self.command(["ln", target, directory.path("alias")]); }
+                Check.that(FileSystem.writeText(target, kind == "malformed" ? "{invalid" : current), "unsafe credential fixture");
+                Check.that(FileSystem.chmod(target, kind == "public" ? 0o644 : 0o600) == 0, "fixture permission");
+                if (kind == "hardlink") { self.command(["ln", target, directory.path("alias")]); }
             }
             self.run(self.tool("credentials"), [args.get(0), "provision"], payload, success=false);
             Check.equal(Path.readAll(legacy), original, "hostile credentials cannot alter pairing state");
@@ -96,7 +96,7 @@ class RuntimeTests {
             var pinned = args.copy(); pinned.push("--certificate"); pinned.push(directory.path("tls.crt"));
             self.run(self.ssh, pinned);
             var requests = CommandLog.read(directory.path("requests"));
-            Check.that(requests.len == 2, "two login requests");
+            Check.that(requests.length == 2, "two login requests");
             Check.equal(requests.get(0).at(0).asString(), "/api/ssh/challenge", "challenge before signing");
             Check.equal(requests.get(1).at(0).asString(), "/api/ssh/complete", "signature completion");
             directory.write("requests", "");
@@ -107,7 +107,7 @@ class RuntimeTests {
                 directory.write("mode", mode); directory.write("requests", "");
                 self.run(self.ssh, pinned, success=false);
                 requests = CommandLog.read(directory.path("requests"));
-                Check.that(requests.len == 1 && requests.get(0).at(0).asString().equals("/api/ssh/challenge"), f"reject {mode} before signing");
+                Check.that(requests.length == 1 && requests.get(0).at(0).asString() == "/api/ssh/challenge", f"reject {mode} before signing");
             }
             for invalid in ["http://127.0.0.1", "https://user@127.0.0.1", origin + "/path", origin + "?query", origin + "#fragment"] {
                 directory.write("requests", "");
@@ -158,7 +158,7 @@ class RuntimeTests {
                 var commands = CommandLog.read(directory.path("calls"));
                 var ups = 0;
                 for command in CommandLog.named(commands, "podman-compose") { if (command.stringify().contains("\"up\"")) { ups++; } }
-                Check.that(ups == 1 && CommandLog.named(commands, "xdg-open").len == 2, "single session and duplicate browser launch");
+                Check.that(ups == 1 && CommandLog.named(commands, "xdg-open").length == 2, "single session and duplicate browser launch");
                 Check.that(Path.readAll(directory.path("slopsmith/slopsmith.log")).contains("service log"), "service log preserved");
             } finally { session.close(); FileSystem.removeRecursivePath(directory.path("up")); }
         }

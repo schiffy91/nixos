@@ -1,7 +1,5 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Platform;
-import Library.Timer;
+import Library.System.FileSystem;
+import Library.System.Platform;
 import testkit.Check;
 
 class ProcessIdentity {
@@ -16,18 +14,18 @@ class ProcessIdentity {
         var text = Path.readAll(path);
         var end = text.lastIndexOf(")");
         if (end < 0) { return []; }
-        return Strings.split(text.substring(end + 1, text.len() - end - 1).trim(), " ");
+        return Strings.split(text.substring(end + 1, text.length - end - 1).trim(), " ");
     }
 
     class string stamp(int pid) {
         var fields = ProcessIdentity.fields(pid);
-        Check.that(fields.len > 19, "record process start identity");
+        Check.that(fields.length > 19, "record process start identity");
         return fields.get(19);
     }
 
     public bool running() {
         var fields = ProcessIdentity.fields(self.pid);
-        return fields.len > 19 && fields.get(19).equals(self.started) && !fields.get(0).equals("Z") && !fields.get(0).equals("X");
+        return fields.length > 19 && fields.get(19) == self.started && fields.get(0) != "Z" && fields.get(0) != "X";
     }
 
     public void stop() { if (self.running()) { testKillProcess(self.pid); } }
@@ -49,7 +47,7 @@ class ProcessTree {
     class Vector<ProcessIdentity> read(string marker) {
         Vector<ProcessIdentity> processes = [];
         if (!FileSystem.exists(marker)) { return processes; }
-        var records = JSONValue.readFile(marker);
+        var records = JSONValue.parse(Path.readAll(marker));
         for pid in records.keys() { processes.push(ProcessIdentity(Strings.toInt(pid), records.get(pid).asString())); }
         return processes;
     }

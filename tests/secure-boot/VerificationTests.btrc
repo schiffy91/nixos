@@ -1,4 +1,3 @@
-import Library.JSON;
 import Library.Testing;
 import ../../config/pkgs/utils/nixosctl/lib/hardware/SecureBootVerification.btrc;
 

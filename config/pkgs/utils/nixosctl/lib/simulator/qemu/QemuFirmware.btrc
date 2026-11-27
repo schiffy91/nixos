@@ -1,5 +1,5 @@
-import Library.FileSystem;
-import Library.Process;
+import Library.System.FileSystem;
+import Library.System.Process;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 
@@ -27,7 +27,7 @@ class QemuFirmware {
     }
 
     public bool argEnabled(string key) {
-        return self.spec.args.getOrDefault(key, "false").equals("true");
+        return self.spec.args.getOrDefault(key, "false") == "true";
     }
 
     public bool tpm2Enabled() {
@@ -39,7 +39,7 @@ class QemuFirmware {
     }
 
     public bool bootloaderRequiresUefi() {
-        return self.spec.args.getOrDefault("bootloader", "").equals("systemd-boot");
+        return self.spec.args.getOrDefault("bootloader", "") == "systemd-boot";
     }
 
     public bool uefiEnabled() {
@@ -47,7 +47,7 @@ class QemuFirmware {
     }
 
     public bool shouldUseUefi(bool fromIso) {
-        if (self.spec.arch.equals("aarch64")) { return true; }
+        if (self.spec.arch == "aarch64") { return true; }
         if (self.argEnabled("uefi")) { return true; }
         if (!fromIso && self.uefiEnabled()) { return true; }
         if (fromIso && self.argEnabled("uefiIso")) { return true; }
@@ -55,7 +55,7 @@ class QemuFirmware {
     }
 
     public bool hostArchMatchesGuest() {
-        return VmSpecArgs.hostArch().equals(self.spec.arch);
+        return VmSpecArgs.hostArch() == self.spec.arch;
     }
 
     public string qemuSharePath(string fileName) {
@@ -102,14 +102,14 @@ class QemuFirmware {
         if (self.secureBootEnabled()) {
             return self.secureFirmwareCodePath();
         }
-        if (self.spec.arch.equals("aarch64")) {
+        if (self.spec.arch == "aarch64") {
             var packaged = self.qemuSharePath("edk2-aarch64-code.fd");
             if (!packaged.isEmpty()) { return packaged; }
             if (FileSystem.exists("/opt/homebrew/share/qemu/edk2-aarch64-code.fd")) {
                 return "/opt/homebrew/share/qemu/edk2-aarch64-code.fd";
             }
         }
-        if (self.spec.arch.equals("x86_64")) {
+        if (self.spec.arch == "x86_64") {
             var packaged = self.qemuSharePath("edk2-x86_64-code.fd");
             if (!packaged.isEmpty()) { return packaged; }
         }
@@ -117,29 +117,29 @@ class QemuFirmware {
     }
 
     public string secureFirmwareCodePath() {
-        if (self.spec.arch.equals("aarch64")) {
+        if (self.spec.arch == "aarch64") {
             var store = self.findFirst("/nix/store -path '*aavmf-secboot*/AAVMF_CODE.secboot.fd'");
             if (!store.isEmpty()) { return store; }
             return self.findFirst("\"$(pwd)/.vm/firmware\" -name AAVMF_CODE.secboot.fd");
         }
-        if (!self.spec.arch.equals("x86_64")) { return ""; }
+        if (self.spec.arch != "x86_64") { return ""; }
         var packaged = self.qemuSharePath("edk2-x86_64-secure-code.fd");
         if (!packaged.isEmpty()) { return packaged; }
         return self.findFirst("/nix/store -maxdepth 5 \\( -name OVMF_CODE.secboot.fd -o -name OVMF_CODE_4M.secboot.fd -o -name '*secure*CODE*.fd' \\)");
     }
 
     public string firmwareVarsTemplatePath() {
-        if (self.secureBootEnabled() && self.spec.arch.equals("aarch64")) {
+        if (self.secureBootEnabled() && self.spec.arch == "aarch64") {
             var store = self.findFirst("/nix/store -path '*aavmf-secboot*/AAVMF_VARS.fd'");
             if (!store.isEmpty()) { return store; }
             var deb = self.findFirst("\"$(pwd)/.vm/firmware\" -name AAVMF_VARS.fd");
             if (!deb.isEmpty()) { return deb; }
         }
-        if (self.spec.arch.equals("aarch64")) {
+        if (self.spec.arch == "aarch64") {
             var packaged = self.qemuSharePath("edk2-arm-vars.fd");
             if (!packaged.isEmpty()) { return packaged; }
         }
-        if (self.spec.arch.equals("x86_64")) {
+        if (self.spec.arch == "x86_64") {
             var packaged = self.qemuSharePath("edk2-i386-vars.fd");
             if (!packaged.isEmpty()) { return packaged; }
         }
@@ -196,7 +196,7 @@ class QemuFirmware {
     }
 
     public string tpmQemuDevice() {
-        if (self.spec.arch.equals("aarch64")) { return "tpm-tis-device"; }
+        if (self.spec.arch == "aarch64") { return "tpm-tis-device"; }
         return "tpm-tis";
     }
 
@@ -248,7 +248,7 @@ class QemuFirmware {
 
     public bool isDarwin() {
         var result = self.shell.run("uname -s");
-        return result.trimmed().equals("Darwin");
+        return result.trimmed() == "Darwin";
     }
 
     public void startSwtpm() {
@@ -299,7 +299,7 @@ class QemuFirmware {
         if (!self.shouldUseUefi(fromIso)) { return; }
         self.requireUefiCapability();
         if (self.secureBootEnabled()) { self.requireSecureBootCapability(); }
-        if (self.spec.arch.equals("x86_64")) {
+        if (self.spec.arch == "x86_64") {
             command.args(["-machine", "q35"]);
         }
         self.setupFirmwareVars();

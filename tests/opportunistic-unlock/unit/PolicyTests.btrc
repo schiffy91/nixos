@@ -1,4 +1,4 @@
-import Library.Console;
+import Library.System.Terminal.Console;
 import Library.Testing;
 import unlock.Devices;
 import unlock.Secrets;

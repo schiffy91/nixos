@@ -1,6 +1,5 @@
-import Library.CLI;
-import Library.JSON;
-import Library.FileSystem;
+import Library.System.CLI;
+import Library.System.FileSystem;
 import ./TLS.btrc;
 import testkit.CommandLog;
 
@@ -20,12 +19,12 @@ int main(int argc, char** argv) {
         var message = f"Sunshine Web UI login\nOrigin: {origin}\nChallenge: {identifier}\n";
         var mode = Path.readAll(PathTools.join(root, "mode"));
         var body = "";
-        if (request.path.equals("/api/ssh/challenge")) {
+        if (request.path == "/api/ssh/challenge") {
             var response = JSONValue.makeObject();
-            response.set("challenge", JSONValue.makeString(mode.equals("wrong-id") ? Strings.repeat("b", 64) : identifier));
-            response.set("namespace", JSONValue.makeString(mode.equals("wrong-purpose") ? "different-purpose" : "sunshine-web-login"));
-            response.set("message", JSONValue.makeString(mode.equals("wrong-origin") ? message.replace(origin, "https://attacker.invalid") : message));
-            body = mode.equals("oversized") ? Strings.repeat(" ", 20001) : response.stringify();
+            response.set("challenge", JSONValue.makeString(mode == "wrong-id" ? Strings.repeat("b", 64) : identifier));
+            response.set("namespace", JSONValue.makeString(mode == "wrong-purpose" ? "different-purpose" : "sunshine-web-login"));
+            response.set("message", JSONValue.makeString(mode == "wrong-origin" ? message.replace(origin, "https://attacker.invalid") : message));
+            body = mode == "oversized" ? Strings.repeat(" ", 20001) : response.stringify();
         } else {
             Check.equal(request.path, "/api/ssh/complete", "login completion path");
             var signature = PathTools.join(root, "login.sig");
@@ -33,7 +32,7 @@ int main(int argc, char** argv) {
             Check.exited(ChildProcess.run("ssh-keygen", ["-Y", "verify", "-f", PathTools.join(root, "allowed_signers"), "-I", "test", "-n", "sunshine-web-login", "-s", signature], stdinData=message, timeoutMilliseconds=10000));
             body = "{\"status\":true}";
         }
-        connection.respond(mode.equals("redirect") ? 302 : 200, body);
+        connection.respond(mode == "redirect" ? 302 : 200, body);
     }
     return 0;
 }

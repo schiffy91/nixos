@@ -1,6 +1,6 @@
-import Library.CLI;
-import Library.FileSystem;
-import Library.Console;
+import Library.System.CLI;
+import Library.System.FileSystem;
+import Library.System.Terminal.Console;
 import keys.Crypto;
 import testkit.Check;
 import ./AlarmState.btrc;
@@ -12,13 +12,13 @@ int main(int argc, char** argv) {
         try { KeyCrypto.guid(Bytes.fromString("not a GUID")); } catch (string error) { rejected = true; }
         Check.that(rejected, "reject invalid GUID");
         var args = CLIArgs(argc, argv);
-        if (args.count() == 1 && args.get(0).equals("--deadline")) {
+        if (args.length == 1 && args.get(0) == "--deadline") {
             AlarmState.ignoreAndBlock();
             KeyCrypto.limitVerification(1);
             AlarmState.wait();
             return 99;
         }
-        if (args.count() != 2) { throw "Usage: crypto-tests <private-key> <certificate>"; }
+        if (args.length != 2) { throw "Usage: crypto-tests <private-key> <certificate>"; }
         var fingerprint = KeyCrypto.verifyPair(FileSystem.readBytes(args.get(0)), FileSystem.readBytes(args.get(1)));
         Check.that(AlarmState.remainingSeconds() == 0, "verification disarmed alarm");
         print(fingerprint);

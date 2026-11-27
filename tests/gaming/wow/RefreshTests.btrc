@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import testkit.CommandLog;
 import testkit.TestDirectory;
 
@@ -43,7 +43,7 @@ class RefreshTests {
             Check.that(!failed.timedOut && failed.code != 0, "refresh rejects command failure");
             Check.equal(Path.readAll(path), contents, "failed refresh preserves lock bytes");
             for name in FileSystem.listDir(self.directory) { Check.that(!name.startsWith(".addons.lock."), "remove staging files"); }
-            if (failure.equals("FAIL_RELEASE")) {
+            if (failure == "FAIL_RELEASE") {
                 for command in CommandLog.read(self.fixture.path("calls.jsonl")) {
                     for argument in command.elements() { Check.that(!argument.asString().contains("expanded_assets/old"), "network errors cannot masquerade as absent assets"); }
                 }

@@ -1,12 +1,12 @@
-import Library.CLI;
-import Library.Console;
-import Library.JSON;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
 import recovery.Mount;
 
 int main(int argc, char** argv) {
     try {
         var args = CLIArgs(argc, argv);
-        var recovery = RecoveryMount(JSONValue.readFile(args.get(0)), args.get(1));
+        var recovery = RecoveryMount(JSONValue.parse(Path.readAll(args.get(0))), args.get(1));
         recovery.top = args.get(2);
         recovery.run();
         return 0;

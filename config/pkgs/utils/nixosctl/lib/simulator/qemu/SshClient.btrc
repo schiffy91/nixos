@@ -1,7 +1,6 @@
-import Library.FileSystem;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 

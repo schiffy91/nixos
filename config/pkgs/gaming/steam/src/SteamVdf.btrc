@@ -1,7 +1,4 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
 import ../../lib/ModTree.btrc;
 
 // Steam's text KeyValues format. Binary shortcuts.vdf is a different format.
@@ -12,29 +9,29 @@ class SteamVdf {
     public SteamVdf(string source) { self.source = source; self.offset = 0; }
 
     private void whitespace() {
-        while (self.offset < self.source.len()) {
+        while (self.offset < self.source.length) {
             var c = self.source[self.offset];
             if (c == ' ' || c == '\t' || c == '\r' || c == '\n') { self.offset++; }
-            else if (c == '/' && self.offset + 1 < self.source.len() && self.source[self.offset + 1] == '/') {
-                while (self.offset < self.source.len() && self.source[self.offset] != '\n') { self.offset++; }
+            else if (c == '/' && self.offset + 1 < self.source.length && self.source[self.offset + 1] == '/') {
+                while (self.offset < self.source.length && self.source[self.offset] != '\n') { self.offset++; }
             } else { return; }
         }
     }
 
     private string token() {
         self.whitespace();
-        if (self.offset >= self.source.len()) { throw "Unexpected end of Steam VDF"; }
+        if (self.offset >= self.source.length) { throw "Unexpected end of Steam VDF"; }
         var quoted = self.source[self.offset] == '"';
         if (quoted) { self.offset++; }
         var value = "";
-        while (self.offset < self.source.len()) {
+        while (self.offset < self.source.length) {
             var c = self.source[self.offset];
             if (quoted && c == '"') { self.offset++; return value; }
             if (!quoted && (c == '{' || c == '}' || c == ' ' || c == '\t' || c == '\r' || c == '\n')) {
                 if (value.isEmpty()) { throw "Expected Steam VDF token"; }
                 return value;
             }
-            if (quoted && c == '\\' && self.offset + 1 < self.source.len()) {
+            if (quoted && c == '\\' && self.offset + 1 < self.source.length) {
                 self.offset++;
                 c = self.source[self.offset];
                 if (c == 'n') { value = value + "\n"; }
@@ -54,7 +51,7 @@ class SteamVdf {
         var result = JSONValue.makeObject();
         while (true) {
             self.whitespace();
-            if (self.offset == self.source.len()) {
+            if (self.offset == self.source.length) {
                 if (nested) { throw "Unclosed Steam VDF object"; }
                 return result;
             }
@@ -66,7 +63,7 @@ class SteamVdf {
             var key = self.token();
             self.whitespace();
             if (result.has(key)) { throw f"Duplicate Steam VDF key: {key}"; }
-            if (self.offset < self.source.len() && self.source[self.offset] == '{') {
+            if (self.offset < self.source.length && self.source[self.offset] == '{') {
                 self.offset++;
                 result.set(key, self.object(true, depth + 1));
             } else { result.set(key, JSONValue.makeString(self.token())); }
@@ -94,7 +91,7 @@ class SteamVdf {
 
     class JSONValue section(JSONValue parent, string name) {
         for key in parent.keys() {
-            if (key.toLower().equals(name.toLower())) {
+            if (key.toLower() == name.toLower()) {
                 var child = parent.get(key);
                 if (!child.isObject()) { throw f"Expected Steam VDF object: {name}"; }
                 return child;

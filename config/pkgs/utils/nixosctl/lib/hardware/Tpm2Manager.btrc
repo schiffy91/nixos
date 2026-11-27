@@ -1,7 +1,7 @@
-import Library.Console;
-import Library.FileSystem;
-import Library.Process;
-import Library.Strings;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../NixosConfig.btrc;
 
 class Tpm2Manager {
@@ -36,14 +36,14 @@ class Tpm2Manager {
 
     public bool configuredVersionIsTpm2() {
         var version = Path.readAll(self.config.tpmVersionPath()).trim();
-        return version.equals("2");
+        return version == "2";
     }
 
     public bool sysfsVersionIsTpm2() {
         if (!FileSystem.isDir("/sys/class/tpm")) { return false; }
         for device in FileSystem.listDir("/sys/class/tpm") {
             var versionPath = PathTools.join(PathTools.join("/sys/class/tpm", device), "tpm_version_major");
-            if (Path.readAll(versionPath).trim().equals("2")) { return true; }
+            if (Path.readAll(versionPath).trim() == "2") { return true; }
         }
         return false;
     }

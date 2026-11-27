@@ -1,7 +1,3 @@
-import Library.Bytes;
-import Library.JSON;
-import Library.Map;
-import Library.Strings;
 
 class KeyCrypto {
     class void limitVerification(int seconds = 10) {
@@ -11,11 +7,11 @@ class KeyCrypto {
     class string guid(Bytes bytes) {
         if (!bytes.isNulFreeUtf8()) { throw "Invalid sbctl owner GUID"; }
         var text = bytes.toString().trim().toLower();
-        if (text.startsWith("urn:uuid:")) { text = text.substring(9, text.length() - 9); }
-        if (text.startsWith("{") && text.endsWith("}")) { text = text.substring(1, text.length() - 2); }
+        if (text.startsWith("urn:uuid:")) { text = text.substring(9, text.length - 9); }
+        if (text.startsWith("{") && text.endsWith("}")) { text = text.substring(1, text.length - 2); }
         text = text.replace("-", "");
-        if (text.length() != 32) { throw "Invalid sbctl owner GUID"; }
-        for (int index = 0; index < text.length(); index++) {
+        if (text.length != 32) { throw "Invalid sbctl owner GUID"; }
+        for (int index = 0; index < text.length; index++) {
             if (!((text[index] >= '0' && text[index] <= '9') || (text[index] >= 'a' && text[index] <= 'f'))) { throw "Invalid sbctl owner GUID"; }
         }
         return f"{text.substring(0, 8)}-{text.substring(8, 4)}-{text.substring(12, 4)}-{text.substring(16, 4)}-{text.substring(20, 12)}";

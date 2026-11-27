@@ -1,12 +1,13 @@
-import Library.CLI;
-import Library.Console;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
 import ./Launchers.btrc;
 
 int main(int argc, char** argv) {
     try {
         var args = CLIArgs(argc, argv);
-        if (args.count() != 2) { throw "Usage: chrome-launchers DECLARATION APPLICATIONS_DIRECTORY"; }
-        var declaration = JSONValue.readFile(args.get(0));
+        if (args.length != 2) { throw "Usage: chrome-launchers DECLARATION APPLICATIONS_DIRECTORY"; }
+        var declaration = JSONValue.parse(Path.readAll(args.get(0)));
         if (declaration.isError()) { throw "Cannot read Chrome app declaration"; }
         ChromeLaunchers.sync(args.get(1), declaration);
         return 0;

@@ -1,11 +1,8 @@
-import Library.Console;
-import Library.DateTime;
-import Library.Digest;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.Crypto.Hash;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 
 class RecoveryArtifacts {
     public JSONValue plan;
@@ -16,7 +13,7 @@ class RecoveryArtifacts {
         if (!plan.isObject() || !plan.get("artifacts").isArray() || plan.get("artifacts").elements().isEmpty()) { throw "Invalid recovery artifact plan"; }
         self.plan = plan;
         for root in [self.boot(), self.recovery()] {
-            if (!root.startsWith("/") || root.equals("/") || Strings.split(root, "/").contains("..")) { throw "Invalid recovery mount point"; }
+            if (!root.startsWith("/") || root == "/" || Strings.split(root, "/").contains("..")) { throw "Invalid recovery mount point"; }
         }
         Vector<string> destinations = [];
         for artifact in plan.get("artifacts").elements() {
@@ -91,7 +88,7 @@ class RecoveryArtifacts {
     public bool current(string manifest) {
         var installed = self.recovery() + "/.nixos-recovery-artifacts.manifest";
         var checksums = self.recovery() + "/.nixos-recovery-checksums";
-        if (!FileSystem.isFile(installed) || !Path.readAll(installed).equals(manifest) || !FileSystem.isFile(checksums)) { return false; }
+        if (!FileSystem.isFile(installed) || Path.readAll(installed) != manifest || !FileSystem.isFile(checksums)) { return false; }
         for artifact in self.plan.get("artifacts").elements() {
             var target = artifact.get("target").asString();
             if (!FileSystem.isFile(target)) { return false; }
@@ -122,7 +119,7 @@ class RecoveryArtifacts {
         var stamp = Path.readAll(self.stampFile());
         var firstLine = stamp.indexOf("\n");
         var shape = self.shape(manifest);
-        if (firstLine <= 0 || shape.isEmpty() || !stamp.substring(firstLine + 1, stamp.length - firstLine - 1).equals(shape)) { return false; }
+        if (firstLine <= 0 || shape.isEmpty() || stamp.substring(firstLine + 1, stamp.length - firstLine - 1) != shape) { return false; }
         var age = now - stamp.substring(0, firstLine).toLong();
         return age >= 0LL && age < RecoveryArtifacts.fullCheckSeconds();
     }

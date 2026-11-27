@@ -1,30 +1,28 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Platform;
-import Library.Process;
-import Library.Strings;
-import Library.Timer;
+import Library.System.FileSystem;
+import Library.System.Platform;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 
 class LspFrames {
     private Bytes pending = Bytes();
 
     class Bytes encode(JSONValue message) {
         var body = message.stringify();
-        return Bytes.fromString(f"Content-Length: {body.len()}\r\n\r\n{body}");
+        return Bytes.fromString(f"Content-Length: {body.length}\r\n\r\n{body}");
     }
 
     public void append(Bytes bytes) {
-        if (self.pending.length() + bytes.length() > 33554432) { throw "LSP frame exceeds 32 MiB"; }
+        if (self.pending.length + bytes.length > 33554432) { throw "LSP frame exceeds 32 MiB"; }
         self.pending.appendBytes(bytes);
     }
 
     public JSONValue? take() {
         var separator = -1;
-        for (int i = 0; i + 3 < self.pending.length(); i++) {
+        for (int i = 0; i + 3 < self.pending.length; i++) {
             if (self.pending.get(i) == 13 && self.pending.get(i + 1) == 10 && self.pending.get(i + 2) == 13 && self.pending.get(i + 3) == 10) { separator = i; break; }
         }
         if (separator < 0) {
-            if (self.pending.length() > 8192) { throw "LSP headers exceed 8 KiB"; }
+            if (self.pending.length > 8192) { throw "LSP headers exceed 8 KiB"; }
             return null;
         }
         if (separator > 8192) { throw "LSP headers exceed 8 KiB"; }
@@ -34,12 +32,12 @@ class LspFrames {
         for line in Strings.split(header.toString(), "\r\n") {
             var colon = line.find(":", 0);
             if (colon < 0) { throw "Malformed LSP header"; }
-            if (line.substring(0, colon).toLower().equals("content-length")) {
+            if (line.substring(0, colon).toLower() == "content-length") {
                 if (length >= 0) { throw "Duplicate LSP content length"; }
-                var value = line.substring(colon + 1, line.len() - colon - 1).trim();
+                var value = line.substring(colon + 1, line.length - colon - 1).trim();
                 if (value.isEmpty()) { throw "Empty LSP content length"; }
                 length = 0;
-                for (int i = 0; i < value.len(); i++) {
+                for (int i = 0; i < value.length; i++) {
                     if (value[i] < '0' || value[i] > '9') { throw "Invalid LSP content length"; }
                     length = length * 10 + (int)value[i] - (int)'0';
                     if (length > 33554432) { throw "LSP content exceeds 32 MiB"; }
@@ -47,9 +45,9 @@ class LspFrames {
             }
         }
         if (length < 0) { throw "Missing LSP content length"; }
-        if (self.pending.length() - separator - 4 < length) { return null; }
+        if (self.pending.length - separator - 4 < length) { return null; }
         var body = self.pending.slice(separator + 4, separator + 4 + length);
-        self.pending = self.pending.slice(separator + 4 + length, self.pending.length());
+        self.pending = self.pending.slice(separator + 4 + length, self.pending.length);
         if (!body.isNulFreeUtf8()) { throw "Invalid LSP content encoding"; }
         var message = JSONValue.parse(body.toString());
         if (!message.isObject()) { throw "LSP payload must be a JSON object"; }
@@ -64,7 +62,7 @@ class LspSession {
 
     public LspSession(string server, string language, string root, string log) {
         Vector<string> arguments = [];
-        if (language.equals("nix")) { arguments.push("--nixpkgs-expr={}"); }
+        if (language == "nix") { arguments.push("--nixpkgs-expr={}"); }
         self.child = PipeProcess(server, arguments, log);
         var params = JSONValue.makeObject();
         params.set("processId", JSONValue.makeInt(Platform.pid()));
@@ -82,7 +80,7 @@ class LspSession {
         var bytes = Bytes.fromString(PathTools.absolute(path));
         var encoded = "file://";
         var digits = "0123456789ABCDEF";
-        for (int i = 0; i < bytes.length(); i++) {
+        for (int i = 0; i < bytes.length; i++) {
             var c = bytes.get(i);
             if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 47 || c == 45 || c == 46 || c == 95 || c == 126) {
                 encoded = encoded + bytes.slice(i, i + 1).toString();
@@ -111,13 +109,13 @@ class LspSession {
                 self.frames.append(bytes);
                 continue;
             }
-            if (message.get("method").asString().equals("textDocument/publishDiagnostics")) {
+            if (message.get("method").asString() == "textDocument/publishDiagnostics") {
                 var params = message.get("params"); self.workspace.set(params.get("uri").asString(), params.get("diagnostics"));
             }
             if (message.has("method") && message.has("id")) {
                 var reply = JSONValue.makeObject(); reply.set("id", message.get("id"));
                 var result = JSONValue.makeNull();
-                if (message.get("method").asString().equals("workspace/configuration")) {
+                if (message.get("method").asString() == "workspace/configuration") {
                     result = JSONValue.makeArray();
                     for item in message.get("params").get("items").elements() { result.push(JSONValue.parse("{\"nixpkgs\":{\"expr\":\"{}\"},\"options\":{}}")); }
                 }
@@ -136,7 +134,7 @@ class LspSession {
         var params = JSONValue.makeObject(); params.set("textDocument", document); self.notify("textDocument/didOpen", params);
         while (true) {
             var message = self.receive();
-            if (message.get("method").asString().equals("textDocument/publishDiagnostics") && message.get("params").get("uri").asString().equals(uri)) {
+            if (message.get("method").asString() == "textDocument/publishDiagnostics" && message.get("params").get("uri").asString() == uri) {
                 var close = JSONValue.makeObject(); close.set("textDocument", JSONValue.parse("{\"uri\":" + JSONValue.makeString(uri).stringify() + "}")); self.notify("textDocument/didClose", close);
                 return message.get("params").get("diagnostics");
             }

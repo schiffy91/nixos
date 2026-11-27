@@ -1,6 +1,5 @@
-import Library.CLI;
-import Library.Process;
-import Library.Timer;
+import Library.System.CLI;
+import Library.System.Process;
 import testkit.TestDirectory;
 
 class InstallTests {
@@ -83,7 +82,7 @@ class InstallTests {
         var child = PipeProcess(self.installer, [self.fixture.path("settings.json")], self.fixture.path("lock-error.log"));
         var blocked = false;
         try { child.wait(MonotonicClock.deadlineAfter(200)); }
-        catch (string error) { blocked = error.equals("Child did not exit before deadline"); }
+        catch (string error) { blocked = error == "Child did not exit before deadline"; }
         Check.that(lock.close().ok(), "release installation lock");
         Check.that(blocked, "installer waits for lock");
         Check.that(child.wait(MonotonicClock.deadlineAfter(10000)) == 0, "installer resumes after lock release");
@@ -106,10 +105,10 @@ class InstallTests {
         self.run(); self.installed("new", true);
         Check.that(!FileSystem.isSymlink(self.path("Interface/AddOns")) && !FileSystem.exists(self.path("WTF")), "migrate only addons");
         var backups = self.backups();
-        Check.that(backups.len == 1, "single recovery backup");
+        Check.that(backups.length == 1, "single recovery backup");
         Check.equal(FileSystem.readLink(backups.get(0)), self.legacy, "preserve legacy link");
         Check.equal(Path.readAll(PathTools.join(backups.get(0), "Details/version")), "old", "backup remains usable");
-        self.run(); Check.that(self.backups().len == 1, "migration is idempotent");
+        self.run(); Check.that(self.backups().length == 1, "migration is idempotent");
         self.game = self.fixture.path("symlink game");
         Check.that(FileSystem.mkdirp(self.path("Interface")) == 0 && FileSystem.symlink(self.fixture.path("other bundle"), self.path("Interface/AddOns")) == 0, "unrelated whole-directory link");
         self.run(false);

@@ -1,4 +1,4 @@
-import Library.Image.Pixels;
+import Library.Media.Image.Pixels;
 import testkit.Check;
 import ./PanelEvidence.btrc;
 import ./BootHealth.btrc;

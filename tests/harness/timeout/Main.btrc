@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import testkit.TestDirectory;
 import ./ProcessTree.btrc;
 
@@ -35,7 +35,7 @@ class TimeoutTests {
 int main(int argc, char** argv) {
     try {
         var args = CLIArgs(argc, argv);
-        if (args.command().equals("--blocked")) { ProcessTree.block(args.require(1, "Supply PID marker"), args.get(2).equals("stubborn")); return 0; }
+        if (args.command() == "--blocked") { ProcessTree.block(args.require(1, "Supply PID marker"), args.get(2) == "stubborn"); return 0; }
         for mode in ["ordinary", "stubborn"] { TimeoutTests.check(PathTools.absolute(args.program), Platform.currentDirectory(), mode); }
         print("PASS: host deadlines stop commands and their children"); return 0;
     } catch (string error) { print(error); return 1; }

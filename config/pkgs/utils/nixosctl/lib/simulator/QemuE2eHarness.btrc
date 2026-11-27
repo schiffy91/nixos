@@ -1,7 +1,6 @@
-import Library.Console;
-import Library.Timer;
-import Library.FileSystem;
-import Library.Process;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
 import ../core/NixosLog.btrc;
 import ./Spec.btrc;
 import ./qemu/VmAssets.btrc;
@@ -361,7 +360,7 @@ class QemuE2eHarness {
             var result = self.sshWithTimeout("cat /proc/sys/kernel/random/boot_id", false, 5);
             if (result.ok()) {
                 var bootId = result.stdout().trim();
-                if (!bootId.isEmpty() && !bootId.equals(previousBootId)) {
+                if (!bootId.isEmpty() && bootId != previousBootId) {
                     return true;
                 }
             }

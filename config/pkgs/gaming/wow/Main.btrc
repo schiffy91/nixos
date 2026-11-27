@@ -1,10 +1,11 @@
-import Library.Console;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
 import ./Lock.btrc;
 
 int main() {
     try {
         var root = Environment.get("NIXOS_CONFIG_ROOT", "/etc/nixos") + "/config/pkgs/gaming/wow";
-        var result = AddonLock.refresh(JSONValue.readFile(root + "/addons.json"));
+        var result = AddonLock.refresh(JSONValue.parse(Path.readAll(root + "/addons.json")));
         AddonLock.publish(root + "/addons.lock.json", result);
         return 0;
     } catch (string error) { Console.error(f"wow-addons-lock: {error}"); return 1; }

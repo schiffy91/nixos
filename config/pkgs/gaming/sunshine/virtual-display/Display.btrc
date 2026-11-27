@@ -1,7 +1,5 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Timer;
+import Library.System.FileSystem;
+import Library.System.Process;
 
 class SunshineDisplay {
     class JSONValue snapshot(JSONValue inventory, string primary, string virtualOutput) {
@@ -11,13 +9,13 @@ class SunshineDisplay {
         var outputs = JSONValue.makeArray();
         for output in inventory.get("outputs").elements() {
             var enabled = output.get("enabled");
-            if ((!enabled.isNull() && !enabled.asBool()) || output.get("name").asString().equals(virtualOutput)) { continue; }
+            if ((!enabled.isNull() && !enabled.asBool()) || output.get("name").asString() == virtualOutput) { continue; }
             var state = JSONValue.makeObject();
             for field in ["name", "pos", "scale", "hdr", "wcg", "priority"] { state.set(field, output.get(field)); }
             state.set("mode", JSONValue.makeNull());
             // KScreen renumbers mode IDs across hotplug; save the mode name.
             for mode in output.get("modes").elements() {
-                if (mode.get("id").stringify().equals(output.get("currentModeId").stringify())) { state.set("mode", mode.get("name")); break; }
+                if (mode.get("id").stringify() == output.get("currentModeId").stringify()) { state.set("mode", mode.get("name")); break; }
             }
             outputs.push(state);
         }
@@ -45,8 +43,8 @@ class SunshineDisplay {
     }
 
     class int dimension(string value, int maximum) {
-        if (value.isEmpty() || value.length() > f"{maximum}".length()) { throw "Invalid streaming display dimensions"; }
-        for (int index = 0; index < value.length(); index++) { if (value[index] < '0' || value[index] > '9') { throw "Invalid streaming display dimensions"; } }
+        if (value.isEmpty() || value.length > f"{maximum}".length) { throw "Invalid streaming display dimensions"; }
+        for (int index = 0; index < value.length; index++) { if (value[index] < '0' || value[index] > '9') { throw "Invalid streaming display dimensions"; } }
         int number = Strings.toInt(value);
         if (number < 1 || number > maximum) { throw "Invalid streaming display dimensions"; }
         return number;
@@ -68,7 +66,7 @@ class SunshineDisplay {
 
     class bool connected(string name) {
         var document = JSONValue.parse(SunshineDisplay.doctor(["--json"]).stdout());
-        for output in document.get("outputs").elements() { if (output.get("name").asString().equals(name) && output.get("connected").asBool()) { return true; } }
+        for output in document.get("outputs").elements() { if (output.get("name").asString() == name && output.get("connected").asBool()) { return true; } }
         return false;
     }
 
@@ -103,7 +101,7 @@ class SunshineDisplay {
 
     class void stop(JSONValue config, string directory) {
         var state = directory + "/state.json";
-        if (FileSystem.isFile(state)) { var arguments = SunshineDisplay.restore(JSONValue.readFile(state)); if (!arguments.isEmpty()) { SunshineDisplay.doctor(arguments, false); } }
+        if (FileSystem.isFile(state)) { var arguments = SunshineDisplay.restore(JSONValue.parse(Path.readAll(state))); if (!arguments.isEmpty()) { SunshineDisplay.doctor(arguments, false); } }
         else { SunshineDisplay.doctor([f"output.{config.get("primary").asString()}.enable", f"output.{config.get("primary").asString()}.priority.1"], false); }
         SunshineDisplay.killMonitor(directory + "/krfb-virtualmonitor.pid");
         FileSystem.removeIfExists(state);

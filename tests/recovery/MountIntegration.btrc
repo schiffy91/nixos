@@ -1,5 +1,6 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
+import Library.System.FileSystem;
 import testkit.CommandLog;
 import testkit.TestDirectory;
 
@@ -31,7 +32,7 @@ class MountIntegration {
             environment=[f"PATH={self.fixture.path("bin")}:{Environment.get("PATH", "")}", f"MOUNT_FIXTURE_STATE={self.fixture.path("state.json")}"], timeoutMilliseconds=15000);
     }
 
-    private JSONValue state() { return JSONValue.readFile(self.fixture.path("state.json")); }
+    private JSONValue state() { return JSONValue.parse(Path.readAll(self.fixture.path("state.json"))); }
 
     private void resetCommands(JSONValue state) {
         state.set("commands", JSONValue.makeArray());
@@ -43,12 +44,12 @@ class MountIntegration {
         var state = self.state();
         var mounts = CommandLog.named(state.get("commands").elements(), "mount");
         var expected = ["target", "target/home", "top", "target/var/lib", "target/boot"];
-        Check.that(mounts.len == expected.len, "mount count excludes nested and absent persistence");
-        for (int i = 0; i < mounts.len; i++) {
+        Check.that(mounts.length == expected.length, "mount count excludes nested and absent persistence");
+        for (int i = 0; i < mounts.length; i++) {
             var mount = mounts.get(i);
             Check.equal(mount.at(mount.size() - 1).asString(), self.fixture.path(expected.get(i)), "mount order");
         }
-        Check.that(CommandLog.named(state.get("commands").elements(), "cryptsetup").len == 1, "unlock once");
+        Check.that(CommandLog.named(state.get("commands").elements(), "cryptsetup").length == 1, "unlock once");
         Check.equal(Check.exited(ChildProcess.run("stat", ["-c", "%a", self.fixture.path("target/tmp")])).trimmed(), "1777", "temporary directory mode");
         self.resetCommands(state);
         Check.exited(self.run());
@@ -58,7 +59,7 @@ class MountIntegration {
             // Parse a fresh observation for each adversary so mutations cannot
             // contaminate the baseline through JSONValue's shared objects.
             var changed = JSONValue.parse(state.stringify());
-            changed.get("mounts").get(self.fixture.path("target")).set(field, JSONValue.makeString(field.equals("source") ? self.fixture.path("boot") : field.equals("fstype") ? "ext4" : "subvol=@other"));
+            changed.get("mounts").get(self.fixture.path("target")).set(field, JSONValue.makeString(field == "source" ? self.fixture.path("boot") : field == "fstype" ? "ext4" : "subvol=@other"));
             self.resetCommands(changed);
             var result = self.run();
             Check.that(result.code != 0 && result.stderr().contains("mounted differently"), "reject conflicting mount");
@@ -66,7 +67,7 @@ class MountIntegration {
         }
         var remaining = JSONValue.makeObject();
         for target in state.get("mounts").keys() {
-            if (!target.equals(self.fixture.path("target/boot"))) { remaining.set(target, state.get("mounts").get(target)); }
+            if (target != self.fixture.path("target/boot")) { remaining.set(target, state.get("mounts").get(target)); }
         }
         state.set("mounts", remaining);
         self.resetCommands(state);

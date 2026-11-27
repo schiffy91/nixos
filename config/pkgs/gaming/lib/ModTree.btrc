@@ -1,7 +1,5 @@
-import Library.Bytes;
-import Library.FileSystem;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.Core.Text.Strings;
 
 class ModTree {
     class void directory(string path) {

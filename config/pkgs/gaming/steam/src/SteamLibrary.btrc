@@ -1,6 +1,4 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Vector;
+import Library.System.FileSystem;
 import ./SteamVdf.btrc;
 
 class SteamGame {
@@ -17,7 +15,7 @@ class SteamGame {
     }
 
     public string prefix() { return f"{self.library}/steamapps/compatdata/{self.id}/pfx"; }
-    public bool ready() { return self.manifest.get("StateFlags").asString().equals("4"); }
+    public bool ready() { return self.manifest.get("StateFlags").asString() == "4"; }
 }
 
 class SteamLibrary {
@@ -43,7 +41,7 @@ class SteamLibrary {
         for library in self.paths() {
             for name in FileSystem.listDir(f"{library}/steamapps").sorted() {
                 if (!name.startsWith("appmanifest_") || !name.endsWith(".acf")) { continue; }
-                var id = name.substring(12, name.len() - 16);
+                var id = name.substring(12, name.length - 16);
                 if (seen.contains(id)) { continue; }
                 seen.push(id);
                 games.push(SteamGame(id, library, SteamVdf.read(f"{library}/steamapps/{name}").get("AppState")));
@@ -53,7 +51,7 @@ class SteamLibrary {
     }
 
     public SteamGame game(string id) {
-        for game in self.games() { if (game.id.equals(id)) { return game; } }
+        for game in self.games() { if (game.id == id) { return game; } }
         throw f"Steam has not installed app {id} yet";
     }
 

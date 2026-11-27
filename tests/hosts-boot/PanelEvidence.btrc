@@ -1,4 +1,4 @@
-import Library.Image.Pixels;
+import Library.Media.Image.Pixels;
 
 class PanelEvidence {
     private int width;
@@ -35,10 +35,10 @@ class PanelEvidence {
         print(f"panel {self.width}x{self.height} agent={agent} near_black={self.black} top_band_bright={self.bright}");
         // An opaque keyboard hides earlier console output; only the uncovered
         // splash and post-unlock console can prove the top band stayed quiet.
-        if (agent.equals("unl0kr")) {
+        if (agent == "unl0kr") {
             if (self.black > 0.5) { throw "FAIL: unl0kr is not drawing its keyboard"; }
-        } else if (agent.equals("plymouth") || agent.equals("console-silent")) {
-            if (agent.equals("plymouth") && self.black < 0.5) { throw "FAIL: panel is not plymouth's dark splash"; }
+        } else if (agent == "plymouth" || agent == "console-silent") {
+            if (agent == "plymouth" && self.black < 0.5) { throw "FAIL: panel is not plymouth's dark splash"; }
             if (self.black > 0.5 && self.bright > 0.02) { throw "FAIL: panel top band contains bright console text"; }  // a drawn session is not a console
         } else { throw f"No panel expectation defined for {agent}"; }
     }

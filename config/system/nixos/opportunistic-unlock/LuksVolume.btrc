@@ -49,7 +49,7 @@ class LuksVolume {
     }
 
     class bool matches(string mapping, BlockVolume volume) {
-        return BlockVolume.formatNumber(unlockCryptMappingDeviceAt(mapping)).equals(volume.number);
+        return BlockVolume.formatNumber(unlockCryptMappingDeviceAt(mapping)) == volume.number;
     }
 
     class void unlock(BlockVolume volume, VolumeInventory inventory, BootPassphrase passphrase) {

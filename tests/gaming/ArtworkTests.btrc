@@ -1,7 +1,7 @@
-import Library.CLI;
-import Library.Image.SystemImageDecoder;
+import Library.System.CLI;
+import Library.Media.Image.SystemImageDecoder;
 import testkit.Check;
-import Library.FileSystem;
+import Library.System.FileSystem;
 
 class ArtworkTests {
     class Image png(string path) {
@@ -19,8 +19,8 @@ class ArtworkTests {
             for name in ["p", "landscape", "_hero"] {
                 var image = ArtworkTests.png(PathTools.join(directory, f"{name}.png"));
                 bool valid = false;
-                if (name.equals("p")) { valid = image.width == 600 && image.height == 900; }
-                else if (name.equals("landscape")) { valid = image.width == 920 && image.height == 430; }
+                if (name == "p") { valid = image.width == 600 && image.height == 900; }
+                else if (name == "landscape") { valid = image.width == 920 && image.height == 430; }
                 else { valid = (image.width == 1920 && image.height == 620) || (image.width == 3840 && image.height == 1240); }
                 Check.that(valid, f"{app} {name}: dimensions {image.width}x{image.height}");
             }

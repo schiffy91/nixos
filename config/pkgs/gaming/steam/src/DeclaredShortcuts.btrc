@@ -1,9 +1,6 @@
-import Library.Bytes;
-import Library.Digest;
-import Library.FileSystem;
-import Library.JSON;
+import Library.Crypto.Hash;
+import Library.System.FileSystem;
 import Library.Steam.SteamShortcuts;
-import Library.Vector;
 import ../../lib/ModTree.btrc;
 import ./SteamLibrary.btrc;
 
@@ -27,7 +24,7 @@ class DeclaredShortcuts {  // the shortcuts this configuration declares; the fil
         var legacy = FileSystem.isFile(legacyPath) ? JSONValue.parse(Path.readAll(legacyPath)) : JSONValue.makeObject();
         Vector<SteamPicture> kinds = [STEAM_PICTURE_PORTRAIT, STEAM_PICTURE_LANDSCAPE, STEAM_PICTURE_HERO, STEAM_PICTURE_LOGO];
         var filenames = ["p", "landscape", "_hero", "_logo"];
-        for (int index = 0; index < kinds.len; index++) {
+        for (int index = 0; index < kinds.length; index++) {
             var target = entry.picture(grid, kinds.get(index));
             var filename = filenames.get(index);
             var source = f"{artwork}/{filename}.png";
@@ -42,8 +39,8 @@ class DeclaredShortcuts {  // the shortcuts this configuration declares; the fil
             if (FileSystem.exists(f"{target}.png")) {
                 var digest = SHA256.digestBytes(ModTree.read(f"{target}.png"));
                 var previous = FileSystem.isFile(record) ? Path.readAll(record).trim() : "";
-                if (!digest.equals(previous) && !digest.equals(legacy.get(filename).asString())) { continue; }
-                if (ModTree.read(source).equals(ModTree.read(f"{target}.png"))) { continue; }
+                if (digest != previous && digest != legacy.get(filename).asString()) { continue; }
+                if (ModTree.read(source) == ModTree.read(f"{target}.png")) { continue; }
             }
             ModTree.copy(source, f"{target}.png");
             ModTree.write(record, SHA256.digestBytes(ModTree.read(source)));
@@ -63,7 +60,7 @@ class DeclaredShortcuts {  // the shortcuts this configuration declares; the fil
                 if (entry.id != 0) { DeclaredShortcuts.pictures(entry, SteamShortcuts.pictures(path), shortcut.get("artwork").asString()); }
             }
             var desired = shortcuts.render();
-            if (!desired.equals(current)) { ModTree.writeBytes(path, desired); }
+            if (desired != current) { ModTree.writeBytes(path, desired); }
         }
     }
 }

@@ -1,4 +1,3 @@
-import Library.Bytes;
 
 class NativeProbe {
     class bool ready() {
@@ -10,6 +9,6 @@ class NativeProbe {
         var buffer = probe_open();
         if (buffer == null) { return false; }
         var bytes = probe_bytes(buffer);
-        return bytes != null && bytes.length() > 0;
+        return bytes != null && bytes.length > 0;
     }
 }

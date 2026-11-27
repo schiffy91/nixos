@@ -1,8 +1,6 @@
-import Library.Console;
-import Library.Process;
-import Library.Strings;
-import Library.Timer;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../core/NixosLog.btrc;
 import ./Spec.btrc;
 import ./QemuE2eHarness.btrc;
@@ -107,70 +105,70 @@ class VmTestRunner {
     public void runOperation(VmOperation op) {
         NixosLog.info("e2e " + self.spec.name + ": " + op.kind);
 
-        if (op.kind.equals("download-iso")) {
+        if (op.kind == "download-iso") {
             self.vm.downloadIso();
             return;
         }
-        if (op.kind.equals("require-tpm2")) {
+        if (op.kind == "require-tpm2") {
             self.vm.requireTpm2Capability();
             return;
         }
-        if (op.kind.equals("require-secure-boot")) {
+        if (op.kind == "require-secure-boot") {
             self.vm.requireSecureBootCapability();
             return;
         }
-        if (op.kind.equals("probe-secure-boot")) {
+        if (op.kind == "probe-secure-boot") {
             Console.log(self.vm.secureBootCapabilityReport());
             return;
         }
-        if (op.kind.equals("require-state")) {
+        if (op.kind == "require-state") {
             self.vm.requireParentState();
             return;
         }
-        if (op.kind.equals("inherit-state")) {
+        if (op.kind == "inherit-state") {
             self.vm.inheritState();
             return;
         }
-        if (op.kind.equals("record-state")) {
+        if (op.kind == "record-state") {
             self.vm.recordState();
             return;
         }
-        if (op.kind.equals("validate-immutability-v2")) {
+        if (op.kind == "validate-immutability-v2") {
             var version = self.spec.args.getOrDefault("immutabilityVersion", "");
-            if (!version.equals("v2")) {
+            if (version != "v2") {
                 self.fail("btrc E2E specs must use immutabilityVersion=v2; v1 belongs only to the original Rust implementation");
             }
             return;
         }
-        if (op.kind.equals("reset-state")) {
+        if (op.kind == "reset-state") {
             self.vm.resetState();
             return;
         }
-        if (op.kind.equals("create-key")) {
+        if (op.kind == "create-key") {
             self.vm.createSshKey();
             return;
         }
-        if (op.kind.equals("create-disk")) {
+        if (op.kind == "create-disk") {
             self.vm.createDisk();
             return;
         }
-        if (op.kind.equals("boot-iso")) {
+        if (op.kind == "boot-iso") {
             self.vm.start(true);
             return;
         }
-        if (op.kind.equals("boot-disk")) {
+        if (op.kind == "boot-disk") {
             self.vm.start(false);
             return;
         }
-        if (op.kind.equals("up-iso")) {
+        if (op.kind == "up-iso") {
             self.vm.upFromIso();
             return;
         }
-        if (op.kind.equals("bootstrap-ssh")) {
+        if (op.kind == "bootstrap-ssh") {
             self.vm.bootstrapSsh();
             return;
         }
-        if (op.kind.equals("wait-ssh")) {
+        if (op.kind == "wait-ssh") {
             if (!self.vm.waitForSsh(op.timeout)) {
                 self.fail("SSH was not ready after " + Strings.fromInt(op.timeout) + " seconds; serial log: " + self.vm.serialLogPath());
             }
@@ -182,17 +180,17 @@ class VmTestRunner {
             }
             return;
         }
-        if (op.kind.equals("unlock-luks")) {
+        if (op.kind == "unlock-luks") {
             if (!self.vm.unlockLuks(op.command, op.timeout)) {
                 self.fail(f"LUKS unlock did not reach SSH within {op.timeout} seconds; serial log: {self.vm.serialLogPath()}");
             }
             return;
         }
-        if (op.kind.equals("send-keys")) {
+        if (op.kind == "send-keys") {
             if (!self.vm.sendKeys(op.command)) { self.fail("QMP refused the key events"); }
             return;
         }
-        if (op.kind.equals("serial-send")) {
+        if (op.kind == "serial-send") {
             self.vm.serialSend(op.command);
             return;
         }
@@ -202,24 +200,24 @@ class VmTestRunner {
             }
             return;
         }
-        if (op.kind.equals("sleep")) {
+        if (op.kind == "sleep") {
             self.vm.sleepSeconds(op.timeout);
             return;
         }
-        if (op.kind.equals("guest")) {
+        if (op.kind == "guest") {
             var result = self.vm.sshWithTimeout(op.command, false, op.timeout);
             self.assertResult("guest command", result, op.expect);
             return;
         }
-        if (op.kind.equals("reboot-disk")) {
+        if (op.kind == "reboot-disk") {
             self.vm.rebootDisk();
             return;
         }
-        if (op.kind.equals("reboot-recovery")) {
+        if (op.kind == "reboot-recovery") {
             self.vm.rebootRecovery();
             return;
         }
-        if (op.kind.equals("host")) {
+        if (op.kind == "host") {
             var result = self.vm.host(op.command, false, op.timeout);
             self.assertResult("host command", result, op.expect);
             return;
@@ -229,48 +227,48 @@ class VmTestRunner {
             self.assertResult("derivation build", result, op.expect);
             return;
         }
-        if (op.kind.equals("qmp")) {
+        if (op.kind == "qmp") {
             var result = self.vm.qmp(op.command, op.timeout);
             self.assertResult("qmp command", result, op.expect);
             return;
         }
-        if (op.kind.equals("copy-workspace")) {
+        if (op.kind == "copy-workspace") {
             self.vm.copyWorkspace(op.localPath, op.remotePath);
             return;
         }
-        if (op.kind.equals("configure-vm-host")) {
+        if (op.kind == "configure-vm-host") {
             self.vm.configureVmHost();
             return;
         }
-        if (op.kind.equals("install-nixos")) {
+        if (op.kind == "install-nixos") {
             self.vm.installNixosGuest();
             return;
         }
-        if (op.kind.equals("prepare-secure-boot-first-boot")) {
+        if (op.kind == "prepare-secure-boot-first-boot") {
             self.vm.prepareSecureBootFirstBootFallback();
             return;
         }
-        if (op.kind.equals("enroll-secure-boot")) {
+        if (op.kind == "enroll-secure-boot") {
             self.vm.enrollSecureBoot();
             return;
         }
-        if (op.kind.equals("copy-to")) {
+        if (op.kind == "copy-to") {
             self.vm.copyTo(op.localPath, op.remotePath);
             return;
         }
-        if (op.kind.equals("copy-from")) {
+        if (op.kind == "copy-from") {
             self.vm.copyFrom(op.remotePath, op.localPath);
             return;
         }
-        if (op.kind.equals("snapshot")) {
+        if (op.kind == "snapshot") {
             self.vm.snapshot(op.name);
             return;
         }
-        if (op.kind.equals("restore")) {
+        if (op.kind == "restore") {
             self.vm.restore(op.name);
             return;
         }
-        if (op.kind.equals("stop")) {
+        if (op.kind == "stop") {
             self.vm.stop();
             return;
         }
@@ -279,10 +277,10 @@ class VmTestRunner {
     }
 
     public int run() {
-        if (self.spec.operations.len == 0) {
+        if (self.spec.operations.length == 0) {
             NixosLog.fatal("VM spec has no operations");
         }
-        for (int index = 0; index < self.spec.operations.len; index++) {
+        for (int index = 0; index < self.spec.operations.length; index++) {
             if (self.failures > 0) { break; }
             var op = self.spec.operations.get(index);
             var started = MonotonicClock.milliseconds();

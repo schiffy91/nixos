@@ -1,6 +1,3 @@
-import Library.JSON;
-import Library.Strings;
-import Library.Vector;
 
 enum SleepPhase { SLEEP_ACQUIRING, SLEEP_LOCKED, SLEEP_AUTHENTICATED };
 
@@ -33,12 +30,12 @@ class SleepState {
     }
 
     class void validate(JSONValue state, int uid) {
-        if (!state.isObject() || !state.keys().sorted().join(",").equals("epoch,holds,phase,ready,sunshine,sysrq,uid,vt")
+        if (!state.isObject() || state.keys().sorted().join(",") != "epoch,holds,phase,ready,sunshine,sysrq,uid,vt"
             || !state.get("uid").isInt() || state.get("uid").asInt() < 0
             || !state.get("vt").isInt() || state.get("vt").asInt() < 1 || state.get("vt").asInt() >= 63
             || !state.get("sysrq").isInt() || state.get("sysrq").asInt() < 0
             || !state.get("ready").isBool()
-            || !state.get("epoch").isString() || state.get("epoch").asString().length() != 32
+            || !state.get("epoch").isString() || state.get("epoch").asString().length != 32
             || !SleepState.allowedArray(state.get("holds"), SleepState.sleepUnits())
             || (!state.get("sunshine").isNull() && !SleepState.allowedArray(state.get("sunshine"), SleepState.streamUnits()))
             || !state.get("phase").isString() || !["acquiring", "locked", "authenticated"].contains(state.get("phase").asString())) { throw "Invalid sleep-lock state"; }
@@ -55,8 +52,8 @@ class SleepState {
             for unit in value.get("sunshine").elements() { state.sunshine.push(unit.asString()); }
         }
         var phase = value.get("phase").asString();
-        if (phase.equals("locked")) { state.phase = SLEEP_LOCKED; }
-        if (phase.equals("authenticated")) { state.phase = SLEEP_AUTHENTICATED; }
+        if (phase == "locked") { state.phase = SLEEP_LOCKED; }
+        if (phase == "authenticated") { state.phase = SLEEP_AUTHENTICATED; }
         return state;
     }
 
@@ -81,7 +78,7 @@ class SleepState {
     public void hold(string unit, bool pending) {
         if (!SleepState.sleepUnits().contains(unit)) { throw "Invalid sleep-lock operation"; }
         Vector<string> holds = [];
-        for old in self.holds { if (!old.equals(unit)) { holds.push(old); } }
+        for old in self.holds { if (old != unit) { holds.push(old); } }
         if (pending) { holds.push(unit); }
         self.holds = holds.distinct().sorted();
     }
@@ -95,6 +92,6 @@ class SleepState {
     public void markAuthenticated() { self.phase = SLEEP_AUTHENTICATED; }
     public void invalidate(string epoch) { self.epoch = epoch; self.ready = false; }
     public void recover(string epoch) { self.phase = SLEEP_ACQUIRING; self.invalidate(epoch); }
-    public bool sameAttempt(string epoch) { return self.locked() && self.epoch.equals(epoch); }
+    public bool sameAttempt(string epoch) { return self.locked() && self.epoch == epoch; }
     public bool releaseAllowed() { return self.authenticated() && !self.pending(); }
 }

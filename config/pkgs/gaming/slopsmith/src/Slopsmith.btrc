@@ -1,18 +1,16 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Timer;
+import Library.System.FileSystem;
+import Library.System.Process;
 
 class Slopsmith {
     class string expand(string value) {
-        if (value.equals("$HOME")) { return Environment.get("HOME", ""); }
-        if (value.startsWith("$HOME/")) { return Environment.get("HOME", "") + value.substring(5, value.length() - 5); }
+        if (value == "$HOME") { return Environment.get("HOME", ""); }
+        if (value.startsWith("$HOME/")) { return Environment.get("HOME", "") + value.substring(5, value.length - 5); }
         return value;
     }
 
     class int port(string value) {
-        if (value.isEmpty() || value.length() > 5) { throw "Invalid Slopsmith port"; }
-        for (int index = 0; index < value.length(); index++) { if (value[index] < '0' || value[index] > '9') { throw "Invalid Slopsmith port"; } }
+        if (value.isEmpty() || value.length > 5) { throw "Invalid Slopsmith port"; }
+        for (int index = 0; index < value.length; index++) { if (value[index] < '0' || value[index] > '9') { throw "Invalid Slopsmith port"; } }
         var number = Strings.toInt(value);
         if (number < 1 || number > 65535) { throw "Invalid Slopsmith port"; }
         return number;
@@ -27,7 +25,7 @@ class Slopsmith {
         var volumes = JSONValue.makeArray();
         for pair in [[dlc, "/dlc"], [configuration, "/config"]] {
             var mount = JSONValue.makeObject();
-            mount.set("type", JSONValue.makeString("bind")); mount.set("source", JSONValue.makeString(pair.get(0))); mount.set("target", JSONValue.makeString(pair.get(1))); mount.set("read_only", JSONValue.makeBool(pair.get(1).equals("/dlc")));
+            mount.set("type", JSONValue.makeString("bind")); mount.set("source", JSONValue.makeString(pair.get(0))); mount.set("target", JSONValue.makeString(pair.get(1))); mount.set("read_only", JSONValue.makeBool(pair.get(1) == "/dlc"));
             volumes.push(mount);
         }
         service.set("volumes", volumes);

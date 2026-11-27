@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Process;
+import Library.System.CLI;
+import Library.System.Process;
 import testkit.TestDirectory;
 
 class SettingsTests {
@@ -43,7 +43,7 @@ class SettingsTests {
         self.run("capture", "desktop", "");
         Check.equal(self.read("repository/settings/bindings-cache.wtf"), "bindings", "capture layout");
         Check.equal(self.read("repository/settings/SavedVariables/Details.lua"), "layout", "capture managed addon");
-        Check.that(FileSystem.listDir(store).len == 3 && FileSystem.listDir(PathTools.join(store, "SavedVariables")).len == 1, "capture only layout and managed addons");
+        Check.that(FileSystem.listDir(store).length == 3 && FileSystem.listDir(PathTools.join(store, "SavedVariables")).length == 1, "capture only layout and managed addons");
         Check.equal(self.read("repository/settings/91/Character/SavedVariables/Details.lua"), "character", "capture character addon settings");
         Check.equal(self.read("repository/settings/91/Character/AddOns.txt"), "Details: disabled", "capture enabled addons");
         Check.that(!FileSystem.exists(self.fixture.path("repository/settings/91/Character/macros-cache.txt")) && !FileSystem.exists(self.fixture.path("repository/settings/91/Character/SavedVariables/Manual.lua")), "exclude character macros and unmanaged addons");

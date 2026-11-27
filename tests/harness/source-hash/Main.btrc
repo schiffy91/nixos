@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import testkit.TestDirectory;
 
 class SourceHashTests {
@@ -10,7 +10,7 @@ class SourceHashTests {
     public SourceHashTests(string root) {
         self.fixture = TestDirectory("nixos-source-hash"); self.root = root;
         for extension in self.extensions {
-            var declaration = extension.equals("js") ? "const revision" : "constexpr int revision";
+            var declaration = extension == "js" ? "const revision" : "constexpr int revision";
             self.fixture.write(f"fixtures with spaces/capture.{extension}", f"{declaration} = 1;\n");
         }
         Check.that(FileSystem.mkdirp(self.fixture.path(".vm")) == 0, "create state directory");
@@ -35,23 +35,23 @@ class SourceHashTests {
     public void check() {
         var previous = self.run(1);
         Check.equal(self.run(1), previous, "reuse unchanged sources");
-        for (int index = 0; index < self.extensions.len; index++) {
+        for (int index = 0; index < self.extensions.length; index++) {
             var extension = self.extensions.get(index);
             var path = f"fixtures with spaces/capture.{extension}";
             self.fixture.write(path, Path.readAll(self.fixture.path(path)).replace("= 1", "= 2"));
             var current = self.run(index + 2);
-            Check.that(!current.equals(previous), f".{extension} content invalidates state");
+            Check.that(current != previous, f".{extension} content invalidates state");
             Check.equal(self.run(index + 2), current, f"reuse unchanged .{extension}");
             Check.exited(ChildProcess.run("touch", [self.fixture.path(path)]));
             Check.equal(self.run(index + 2), current, f".{extension} mtime is not content identity");
             previous = current;
         }
         for excluded in ["build", ".vm"] { self.fixture.write(f"{excluded}/generated.cpp", "constexpr int generated = 1;\n"); }
-        Check.equal(self.run(self.extensions.len + 1), previous, "generated outputs excluded from source identity");
+        Check.equal(self.run(self.extensions.length + 1), previous, "generated outputs excluded from source identity");
         for cache in ["tests/suite/.btrc-cache/unit.c", "tests/suite/.btrc-cache/nested/manifest.json", "tools/__pycache__/helper.py"] { self.fixture.write(cache, "cached = 1\n"); }
-        Check.equal(self.run(self.extensions.len + 1), previous, "compiler and interpreter caches excluded from source identity");
+        Check.equal(self.run(self.extensions.length + 1), previous, "compiler and interpreter caches excluded from source identity");
         self.fixture.write("tests/suite/Unit.btrc", "int main() { return 0; }\n");
-        Check.that(!self.run(self.extensions.len + 2).equals(previous), "a source beside a cache still counts");
+        Check.that(self.run(self.extensions.length + 2) != previous, "a source beside a cache still counts");
         self.fixture.close();
     }
 }

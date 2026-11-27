@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import testkit.CommandLog;
 import testkit.TestDirectory;
 
@@ -28,8 +28,8 @@ class PublishTests {
 
     private void builds(Vector<JSONValue> commands, Vector<string> expected) {
         var actual = CommandLog.named(commands, "build");
-        Check.that(actual.len == expected.len, "number of builds");
-        for (int index = 0; index < actual.len; index++) {
+        Check.that(actual.length == expected.length, "number of builds");
+        for (int index = 0; index < actual.length; index++) {
             var command = actual.get(index);
             Check.equal(command.at(command.size() - 1).asString(), f"{self.fixture.path()}#{expected.get(index)}", "build target");
         }
@@ -40,9 +40,9 @@ class PublishTests {
         Check.equal(Check.exited(ChildProcess.run("stat", ["-c", "%a", self.fixture.path("private key")])).trimmed(), "600", "signing key mode");
         Check.equal(Path.readAll(self.fixture.path("private key")), "test-1:secret\n", "signing key contents");
         self.builds(commands, ["one"]);
-        Check.that(CommandLog.named(commands, "store").len == 1 && CommandLog.named(commands, "copy").len == 1, "sign and publish");
+        Check.that(CommandLog.named(commands, "store").length == 1 && CommandLog.named(commands, "copy").length == 1, "sign and publish");
         commands = self.run(["--all"]);
-        for command in CommandLog.named(commands, "key") { Check.that(!command.at(1).asString().equals("generate-secret"), "reuse existing key"); }
+        for command in CommandLog.named(commands, "key") { Check.that(command.at(1).asString() != "generate-secret", "reuse existing key"); }
         self.builds(commands, ["one", "two"]);
         self.builds(self.run(["explicit"]), ["explicit"]);
         self.builds(self.run([f"--dir={self.fixture.path("cache with spaces")}", f"--key={self.fixture.path("private key")}", "--", "explicit"]), ["explicit"]);

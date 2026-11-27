@@ -1,10 +1,9 @@
-import Library.CLI;
-import Library.FileSystem;
-import Library.Platform;
-import Library.Process;
-import Library.Strings;
+import Library.System.CLI;
+import Library.System.FileSystem;
+import Library.System.Platform;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import Library.Testing;
-import Library.Timer;
 
 class ProcessTests {
     private string executable;
@@ -62,16 +61,16 @@ class ProcessTests {
 
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    if (args.count() == 2 && args.get(0) == "--check-descriptor") {
+    if (args.length == 2 && args.get(0) == "--check-descriptor") {
         return sleepTestVerifyChildDescriptors(Strings.toInt(args.get(1)));
     }
-    if (args.count() == 3 && args.get(0) == "--arguments") {
+    if (args.length == 3 && args.get(0) == "--arguments") {
         Expect.strEq(args.get(1), "");
         Expect.strEq(args.get(2), "spaces ' quotes $() ;");
         Expect.strEq(Environment.get("BACKGROUND_PROCESS_TEST", ""), "literal value");
         return 37;
     }
-    if (args.count() == 2) {
+    if (args.length == 2) {
         sleepTestConfigureTermSignal(args.get(0) == "--ignore-term");
         Path.writeAll(args.get(1), "ready");
         while (!sleepTestWasTerminated()) { Timer.sleepMillis(10); }

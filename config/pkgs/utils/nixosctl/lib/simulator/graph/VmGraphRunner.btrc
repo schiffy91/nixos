@@ -1,16 +1,11 @@
-import Library.Console;
-import Library.Digest;
-import Library.FileSystem;
-import Library.Graph;
-import Library.JSON;
-import Library.Map;
-import Library.Network;
-import Library.Platform;
-import Library.Process;
-import Library.Set;
-import Library.Strings;
-import Library.Timer;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.Crypto.Hash;
+import Library.System.FileSystem;
+import Library.System.Graph;
+import Library.Net.Sockets;
+import Library.System.Platform;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 import ../VmTestRunner.btrc;
@@ -194,7 +189,7 @@ class VmGraphRunner {
         if (self.answersLoaded) { return; }
         self.answersLoaded = true;
         if (!FileSystem.exists(self.inputsFile())) { return; }
-        var saved = JSONValue.readFile(self.inputsFile());
+        var saved = JSONValue.parse(Path.readAll(self.inputsFile()));
         if (!saved.isObject() || !saved.has("tree") || saved.get("tree").asString() != self.treeState() || !saved.has("answers")) { return; }
         var found = saved.get("answers");
         for question in found.keys() {
@@ -282,7 +277,7 @@ class VmGraphRunner {
                 recorded = "disabled";
             } else if (FileSystem.exists(spec.stateHashFile())) {
                 var saved = Path.readAll(spec.stateHashFile()).trim();
-                recorded = saved.equals(spec.stateHash) ? "ready" : "stale";
+                recorded = saved == spec.stateHash ? "ready" : "stale";
             }
             Console.log(node.id + " " + recorded + " " + spec.stateHashShort + " " + spec.stateDir() + " " + self.lastDuration(spec));
         }
@@ -373,25 +368,25 @@ class VmGraphRunner {
             return 1;
         }
 
-        Console.log("E2E operation coverage: " + Strings.fromInt(covered.len) + "/" + Strings.fromInt(VmOperationCatalog.all().len));
-        int disabled = self.graph.required.len - self.graph.enabledTargets(self.graph.required).len;
-        Console.log("E2E required graph nodes: " + Strings.fromInt(seenRequired.len) + "/" + Strings.fromInt(self.graph.required.len) + (disabled > 0 ? f", {disabled} disabled" : ""));
+        Console.log("E2E operation coverage: " + Strings.fromInt(covered.length) + "/" + Strings.fromInt(VmOperationCatalog.all().length));
+        int disabled = self.graph.required.length - self.graph.enabledTargets(self.graph.required).length;
+        Console.log("E2E required graph nodes: " + Strings.fromInt(seenRequired.length) + "/" + Strings.fromInt(self.graph.required.length) + (disabled > 0 ? f", {disabled} disabled" : ""));
         return 0;
     }
 
     public bool force() {
-        return self.args.getOrDefault("force", "false").equals("true");
+        return self.args.getOrDefault("force", "false") == "true";
     }
 
     public bool ready(VmTestSpec spec) {
         if (!FileSystem.exists(spec.stateHashFile())) { return false; }
         var saved = Path.readAll(spec.stateHashFile()).trim();
-        return saved.equals(spec.stateHash);
+        return saved == spec.stateHash;
     }
 
     public bool hasNode(string id) {
         for node in self.graph.nodes {
-            if (node.id.equals(id)) { return true; }
+            if (node.id == id) { return true; }
         }
         return false;
     }
@@ -827,7 +822,7 @@ class VmGraphRunner {
     // or the nodes of an architecture this host only emulates.
     public Map<string, Vector<string>> sets() {
         Map<string, Vector<string>> result = {};
-        var declared = JSONValue.readFile(self.graph.path).get("sets");
+        var declared = JSONValue.parse(Path.readAll(self.graph.path)).get("sets");
         if (declared.isNull()) { return result; }
         for name in declared.keys() {
             Vector<string> members = [];

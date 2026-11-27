@@ -1,9 +1,9 @@
-import Library.CLI;
-import Library.Console;
-import Library.FileSystem;
-import Library.Platform;
-import Library.Process;
-import Library.Strings;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Platform;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ./lib/core/Interactive.btrc;
 import ./lib/core/NixosLog.btrc;
 import ./lib/core/Commands.btrc;
@@ -106,26 +106,26 @@ class NixosCtl {
     }
 
     public bool needsRoot(string command) {
-        if (NixosCtl.env("NIXOSCTL_ASSUME_ROOT_FOR_TESTS", "false").equals("true")) {
+        if (NixosCtl.env("NIXOSCTL_ASSUME_ROOT_FOR_TESTS", "false") == "true") {
             return false;
         }
-        return command.equals("update")
-            || command.equals("upgrade")
-            || command.equals("install")
-            || command.equals("diff")
-            || command.equals("persistence")
-            || command.equals("immutability")
-            || command.equals("fix-permissions")
-            || command.equals("secure-boot")
-            || command.equals("storage")
-            || command.equals("network")
-            || command.equals("tpm2");
+        return command == "update"
+            || command == "upgrade"
+            || command == "install"
+            || command == "diff"
+            || command == "persistence"
+            || command == "immutability"
+            || command == "fix-permissions"
+            || command == "secure-boot"
+            || command == "storage"
+            || command == "network"
+            || command == "tpm2";
     }
 
     public bool onlyReads(CLIArgs args) {  /* the tray asks these as the user */
-        if (args.count() < 2) { return false; }
-        if (args.get(0).equals("storage") && (args.get(1).equals("state") || args.get(1).equals("is"))) { return true; }
-        if (args.get(0).equals("network") && (args.get(1).equals("status") || args.get(1).equals("is-trusted"))) { return true; }
+        if (args.length < 2) { return false; }
+        if (args.get(0) == "storage" && (args.get(1) == "state" || args.get(1) == "is")) { return true; }
+        if (args.get(0) == "network" && (args.get(1) == "status" || args.get(1) == "is-trusted")) { return true; }
         return false;
     }
 
@@ -136,16 +136,16 @@ class NixosCtl {
     }
 
     public bool asksForHelp(CLIArgs args) {
-        for (int index = 1; index < args.count(); index++) {
-            if (args.get(index).equals("--help") || args.get(index).equals("-h")) { return true; }
+        for (int index = 1; index < args.length; index++) {
+            if (args.get(index) == "--help" || args.get(index) == "-h") { return true; }
         }
         return false;
     }
 
     public void requireRebuildArguments(CLIArgs args) {  // a mistyped option must not rebuild the machine
-        for (int index = 1; index < args.count(); index++) {
+        for (int index = 1; index < args.length; index++) {
             var argument = args.get(index);
-            if (!argument.equals("--clean") && !argument.equals("--upgrade") && !argument.equals("--rebuild-filesystem") && !argument.equals("--reboot")) {
+            if (argument != "--clean" && argument != "--upgrade" && argument != "--rebuild-filesystem" && argument != "--reboot") {
                 NixosLog.fatal(f"nixosctl {args.command()}: unknown argument '{argument}'. Run: nixosctl help");
             }
         }
@@ -190,89 +190,89 @@ class NixosCtl {
 
     public int runApp(CLIArgs args) {
         var registry = AppRegistry();
-        if (args.count() == 1) { Console.log(registry.help()); return 0; }
+        if (args.length == 1) { Console.log(registry.help()); return 0; }
         var app = args.get(1);
         if (!registry.has(app)) { NixosLog.fatal(f"Unknown application '{app}'. Run: nixosctl apps"); }
-        if (args.count() == 2 || args.get(2).equals("--help") || args.get(2).equals("help")) { Console.log(registry.help(app)); return 0; }
+        if (args.length == 2 || args.get(2) == "--help" || args.get(2) == "help") { Console.log(registry.help(app)); return 0; }
         var executable = registry.executable(app, args.get(2));
         if (executable.isEmpty()) { NixosLog.fatal(f"Unknown command '{args.get(2)}'. Run: nixosctl apps {app}"); }
         var invocation = ShellWords.quote(executable);
-        for (int index = 3; index < args.count(); index++) { invocation = f"{invocation} {ShellWords.quote(args.get(index))}"; }
+        for (int index = 3; index < args.length; index++) { invocation = f"{invocation} {ShellWords.quote(args.get(index))}"; }
         return UnixShell().run(invocation, stdout=COMMAND_OUTPUT_STREAM, stderr=COMMAND_OUTPUT_STREAM, logFailure=false, foreground=true).code;
     }
 
     public int run(CLIArgs args) {
         var line = CLICommandLine.parse(args);  // options moved off CLIArgs
-        if (args.count() == 0) {
+        if (args.length == 0) {
             self.usage();
             return 1;
         }
 
         var command = args.command();
-        if (command.equals("--help") || command.equals("-h") || command.equals("help")) {
+        if (command == "--help" || command == "-h" || command == "help") {
             self.usage();
             return 0;
         }
-        if (command.equals("complete")) {
+        if (command == "complete") {
             Vector<string> words = [];
-            for (int index = 1; index < args.count(); index++) { words.push(args.get(index)); }
+            for (int index = 1; index < args.length; index++) { words.push(args.get(index)); }
             for candidate in Completion.candidates(words, AppRegistry()) { Console.log(candidate); }
             return 0;
         }
-        if (command.equals("apps")) {
+        if (command == "apps") {
             return self.runApp(args);
         }
         if (self.asksForHelp(args)) {
             self.usage();
             return 0;
         }
-        if (command.equals("update") || command.equals("upgrade")) {
+        if (command == "update" || command == "upgrade") {
             self.requireRebuildArguments(args);
         }
-        if (command.equals("vm") || command.equals("e2e") || command.equals("graph")) { return self.lab(args); }
-        if (command.equals("secure-boot") && args.count() >= 2 && args.get(1).equals("keys") && !Platform.isRoot()) {
+        if (command == "vm" || command == "e2e" || command == "graph") { return self.lab(args); }
+        if (command == "secure-boot" && args.length >= 2 && args.get(1) == "keys" && !Platform.isRoot()) {
             NixosLog.fatal("Secure Boot key transfer requires root; use an existing root session or sudo -n explicitly.");
         }
         if (self.needsRoot(command) && !self.onlyReads(args) && !Platform.isRoot()) {
             return self.sudoSelf(args);
         }
 
-        if (command.equals("sunshine")) {
+        if (command == "sunshine") {
             var action = self.requireAction(args, "Usage: nixosctl sunshine <sync|provision|status>");
-            if (args.count() != 2 || (!action.equals("sync") && !action.equals("provision") && !action.equals("status"))) {
+            if (args.length != 2 || (action != "sync" && action != "provision" && action != "status")) {
                 NixosLog.fatal("Usage: nixosctl sunshine <sync|provision|status>");
             }
             return UnixShell().run(f"/run/current-system/sw/bin/nixosctl-sunshine {ShellWords.quote(action)}",
                 stdout=COMMAND_OUTPUT_STREAM, stderr=COMMAND_OUTPUT_STREAM, foreground=true).code;
         }
 
-        if (command.equals("eval")) {
+        if (command == "eval") {
             var attribute = self.requireArg(args, 1, "Usage: nixosctl eval <attribute>");
             Console.log(self.config.evalRaw(attribute));
             return 0;
         }
 
-        if (command.equals("update") || command.equals("upgrade")) {
+        if (command == "update" || command == "upgrade") {
             var options = RebuildOptions();
             options.rebuildFileSystem = line.has("--rebuild-filesystem");
             options.reboot = line.has("--reboot");
-            options.clean = line.has("--clean") || line.has("--upgrade") || command.equals("upgrade");
-            options.upgrade = line.has("--upgrade") || command.equals("upgrade");
+            options.clean = line.has("--clean") || line.has("--upgrade") || command == "upgrade";
+            options.upgrade = line.has("--upgrade") || command == "upgrade";
             NixosRebuilder(self.config).update(options);
             return 0;
         }
 
-        if (command.equals("pending")) {
+        if (command == "pending") {
             PendingChanges.report();
             return 0;
         }
 
-        if (command.equals("deploy")) {
+        if (command == "deploy") {
             var host = self.requireArg(args, 1, "Usage: nixosctl deploy <host> [--address <name>] [--anyway]");
             return RemoteUpdate(self.config, host, line.option("--address", "")).run(line.has("--anyway"));
         }
 
-        if (command.equals("install")) {
+        if (command == "install") {
             var installer = Installer(self.config);
             if (line.has("--collect-garbage")) {
                 installer.collectGarbage();
@@ -302,15 +302,15 @@ class NixosCtl {
             return 0;
         }
 
-        if (command.equals("diff")) {
+        if (command == "diff") {
             Vector<string> words = ["diff"];
-            for (int index = 1; index < args.count(); index++) { words.push(args.get(index)); }
+            for (int index = 1; index < args.length; index++) { words.push(args.get(index)); }
             return self.immutability(words);
         }
 
-        if (command.equals("persistence")) {
+        if (command == "persistence") {
             var action = self.requireAction(args, "Usage: nixosctl persistence <materialize>");
-            if (action.equals("materialize")) {
+            if (action == "materialize") {
                 Vector<string> words = ["materialize"];
                 if (line.has("--dry-run")) { words.push("--dry-run"); }
                 if (line.has("--refresh-clean")) { words.push("--refresh-clean"); }
@@ -319,9 +319,9 @@ class NixosCtl {
             NixosLog.fatal("Usage: nixosctl persistence <materialize>");
         }
 
-        if (command.equals("immutability")) {
+        if (command == "immutability") {
             var action = self.requireAction(args, "Usage: nixosctl immutability <plan|prepare>");
-            if (action.equals("plan") || action.equals("prepare")) {
+            if (action == "plan" || action == "prepare") {
                 Vector<string> words = [action];
                 if (line.has("--dry-run")) { words.push("--dry-run"); }
                 return self.immutability(words);
@@ -329,7 +329,7 @@ class NixosCtl {
             NixosLog.fatal("Usage: nixosctl immutability <plan|prepare>");
         }
 
-        if (command.equals("fix-permissions")) {
+        if (command == "fix-permissions") {
             var username = NixosCtl.env("SUDO_USER", "");
             if (username.isEmpty()) {
                 username = NixosCtl.env("USER", "root");
@@ -338,7 +338,7 @@ class NixosCtl {
             return 0;
         }
 
-        if (command.equals("change-password")) {
+        if (command == "change-password") {
             if (line.has("--full-disk-encryption-only") && line.has("--user-account-only")) {
                 NixosLog.fatal("Cannot use both --full-disk-encryption-only and --user-account-only");
             }
@@ -353,7 +353,7 @@ class NixosCtl {
                    parent already resolved these; env vars don't survive sudo's reset. */
                 var lines = Strings.split(Path.readAll(reexecSecretsPath), "\n");
                 newPassword = lines.get(0);
-                manager.suppliedCurrentPassword = lines.len > 1 ? lines.get(1) : "";
+                manager.suppliedCurrentPassword = lines.length > 1 ? lines.get(1) : "";
                 FileSystem.removeRecursive(reexecSecretsPath);
             } else {
                 manager.suppliedCurrentPassword = NixosCtl.env("NIXOS_OLD_PASSWORD", "");
@@ -365,52 +365,52 @@ class NixosCtl {
             return manager.change(args, newPassword, !line.has("--user-account-only"), !line.has("--full-disk-encryption-only"), line.has("--update-tpm2"));
         }
 
-        if (command.equals("secure-boot")) {
+        if (command == "secure-boot") {
             var action = self.requireAction(args, "Usage: nixosctl secure-boot <prepare|enable|disable|status>");
-            if (action.equals("keys")) {
-                if (args.count() != 4) { NixosLog.fatal("Usage: nixosctl secure-boot keys <export|import|verify> /absolute/bundle/path"); }
+            if (action == "keys") {
+                if (args.length != 4) { NixosLog.fatal("Usage: nixosctl secure-boot keys <export|import|verify> /absolute/bundle/path"); }
                 // Preserve the actual pipe/terminal descriptors; never collect secret stdout.
                 Process.exec(["nixosctl-secure-boot-keys", args.get(2), args.get(3)]);
             }
             if (line.has("--microsoft")) { throw "This configuration enrolls only its own keys; --microsoft is unsupported"; }
-            for (int index = 2; index < args.count(); index++) {
-                if (!args.get(index).equals("--no-reboot") || (!action.equals("enable") && !action.equals("disable"))) {
+            for (int index = 2; index < args.length; index++) {
+                if (args.get(index) != "--no-reboot" || (action != "enable" && action != "disable")) {
                     throw f"Unexpected Secure Boot argument: {args.get(index)}";
                 }
             }
             var manager = SecureBootManager(self.config);
-            if (action.equals("prepare")) { manager.prepare(); return 0; }
-            if (action.equals("enable")) { manager.enable(!line.has("--no-reboot")); return 0; }
-            if (action.equals("disable")) { manager.disable(!line.has("--no-reboot")); return 0; }
-            if (action.equals("status")) { return manager.status() ? 0 : 1; }
+            if (action == "prepare") { manager.prepare(); return 0; }
+            if (action == "enable") { manager.enable(!line.has("--no-reboot")); return 0; }
+            if (action == "disable") { manager.disable(!line.has("--no-reboot")); return 0; }
+            if (action == "status") { return manager.status() ? 0 : 1; }
             NixosLog.fatal("Usage: nixosctl secure-boot <prepare|enable|disable|status>");
         }
 
-        if (command.equals("tpm2")) {
+        if (command == "tpm2") {
             var action = self.requireAction(args, "Usage: nixosctl tpm2 <enable|disable|status>");
             var tpm = Tpm2Manager(self.config);
-            if (action.equals("status")) {
+            if (action == "status") {
                 tpm.status();
                 return 0;
             }
-            if (action.equals("enable")) {
+            if (action == "enable") {
                 if (!tpm.exists()) { NixosLog.fatal("TPM2 does not exist"); }
                 if (!tpm.diskEncrypted()) { NixosLog.fatal("Root disk is not LUKS encrypted"); }
                 if (!tpm.enroll()) { NixosLog.fatal("TPM2 enrollment failed"); }
                 return 0;
             }
-            if (action.equals("disable")) {
+            if (action == "disable") {
                 if (!tpm.wipe()) { NixosLog.fatal("TPM2 wipe failed"); }
                 return 0;
             }
         }
 
-        if (command.equals("displays")) {
+        if (command == "displays") {
             var action = self.requireAction(args, "Usage: nixosctl displays <list|layout|enable|disable|primary|dpms|brightness> [args]");
             var displays = DisplayManager();
-            if (action.equals("list")) { displays.list(); return 0; }
-            if (action.equals("layout")) { displays.layout(); return 0; }
-            if (action.equals("brightness")) {
+            if (action == "list") { displays.list(); return 0; }
+            if (action == "layout") { displays.layout(); return 0; }
+            if (action == "brightness") {
                 var direction = self.requireArg(args, 2, "Usage: nixosctl displays brightness <up|down> [step-percent] [repeat-ms]");
                 var step = args.length > 3 ? Strings.toInt(args.get(3)) : 5;
                 var repeat = args.length > 4 ? Strings.toInt(args.get(4)) : 150;
@@ -418,81 +418,81 @@ class NixosCtl {
                 return 0;
             }
             var display = self.requireArg(args, 2, "Missing display argument");
-            if (action.equals("enable")) { displays.enable(display); return 0; }
-            if (action.equals("disable")) { displays.disable(display); return 0; }
-            if (action.equals("primary")) { displays.primary(display); return 0; }
-            if (action.equals("dpms")) { displays.dpms(display); return 0; }
+            if (action == "enable") { displays.enable(display); return 0; }
+            if (action == "disable") { displays.disable(display); return 0; }
+            if (action == "primary") { displays.primary(display); return 0; }
+            if (action == "dpms") { displays.dpms(display); return 0; }
         }
 
-        if (command.equals("audio")) {
+        if (command == "audio") {
             var action = self.requireAction(args, "Usage: nixosctl audio <list|current|set> [sink]");
             var audio = AudioManager();
-            if (action.equals("list")) { audio.list(); return 0; }
-            if (action.equals("current")) { Console.log(audio.current()); return 0; }
-            if (action.equals("set")) {
+            if (action == "list") { audio.list(); return 0; }
+            if (action == "current") { Console.log(audio.current()); return 0; }
+            if (action == "set") {
                 var sink = self.requireArg(args, 2, "Usage: nixosctl audio set <sink>");
                 audio.set(sink);
                 return 0;
             }
         }
 
-        if (command.equals("power")) {
+        if (command == "power") {
             var action = self.requireAction(args, "Usage: nixosctl power <list|current|set|is> [profile]");
             var power = PowerManager();
-            if (action.equals("list")) {
+            if (action == "list") {
                 for profile in power.profiles() { Console.log(profile); }
                 return 0;
             }
-            if (action.equals("current")) {
+            if (action == "current") {
                 var profile = power.current();
                 if (profile.isEmpty()) { throw "Power profiles are unavailable"; }
                 Console.log(profile);
                 return 0;
             }
-            if (action.equals("set") || action.equals("is")) {
+            if (action == "set" || action == "is") {
                 var profile = self.requireArg(args, 2, "Supply a power profile: performance, balanced, or power-saver");
-                if (action.equals("is")) { return power.current().equals(profile) ? 0 : 1; }
+                if (action == "is") { return power.current() == profile ? 0 : 1; }
                 power.set(profile);
                 return 0;
             }
         }
 
-        if (command.equals("storage")) {
+        if (command == "storage") {
             var action = self.requireAction(args, "Usage: nixosctl storage <status|state|is|prepare|password|open|key> [volume] [device]");
-            if (action.equals("state")) {
-                Console.log((args.count() > 2 ? StorageManager(args.get(2)) : StorageManager()).state());
+            if (action == "state") {
+                Console.log((args.length > 2 ? StorageManager(args.get(2)) : StorageManager()).state());
                 return 0;
             }
-            if (action.equals("is")) {
-                if (args.count() != 4) { throw "Usage: nixosctl storage is <volume> <open|locked|absent>"; }
-                return StorageManager(args.get(2)).state().equals(args.get(3)) ? 0 : 1;
+            if (action == "is") {
+                if (args.length != 4) { throw "Usage: nixosctl storage is <volume> <open|locked|absent>"; }
+                return StorageManager(args.get(2)).state() == args.get(3) ? 0 : 1;
             }
-            if (action.equals("status")) { return args.count() > 2 ? StorageManager(args.get(2)).status() : StorageManager.overview(); }
+            if (action == "status") { return args.length > 2 ? StorageManager(args.get(2)).status() : StorageManager.overview(); }
             // The volume's name may be left out on a machine that declares one volume: a device is a path.
-            bool named = args.count() > 2 && !args.get(2).startsWith("/");
+            bool named = args.length > 2 && !args.get(2).startsWith("/");
             var volume = named ? StorageManager(args.get(2)) : StorageManager();
             var device = self.requireArg(args, named ? 3 : 2, f"Usage: nixosctl storage {action} [volume] <device>");
-            if (action.equals("prepare")) { return volume.prepare(device); }
-            if (action.equals("password")) { return volume.password(device); }
-            if (action.equals("open")) { return volume.open(device); }
-            if (action.equals("key")) { return volume.key(device); }
+            if (action == "prepare") { return volume.prepare(device); }
+            if (action == "password") { return volume.password(device); }
+            if (action == "open") { return volume.open(device); }
+            if (action == "key") { return volume.key(device); }
         }
 
-        if (command.equals("caffeine")) {
+        if (command == "caffeine") {
             var action = self.requireAction(args, "Usage: nixosctl caffeine <status|enable|disable|toggle>");
             var caffeine = CaffeineManager();
-            if (action.equals("status")) { return caffeine.enabled() ? 0 : 1; }
-            if (action.equals("enable")) { caffeine.enable(); return 0; }
-            if (action.equals("disable")) { caffeine.disable(); return 0; }
-            if (action.equals("toggle")) { caffeine.toggle(); return 0; }
+            if (action == "status") { return caffeine.enabled() ? 0 : 1; }
+            if (action == "enable") { caffeine.enable(); return 0; }
+            if (action == "disable") { caffeine.disable(); return 0; }
+            if (action == "toggle") { caffeine.toggle(); return 0; }
         }
 
-        if (command.equals("network")) {
+        if (command == "network") {
             var action = self.requireAction(args, "Usage: nixosctl network <status|is-trusted|trust|untrust|toggle> [connection]");
-            if (!action.equals("status") && !action.equals("is-trusted") && !action.equals("trust") && !action.equals("untrust") && !action.equals("toggle")) {
+            if (action != "status" && action != "is-trusted" && action != "trust" && action != "untrust" && action != "toggle") {
                 NixosLog.fatal("Usage: nixosctl network <status|is-trusted|trust|untrust|toggle> [connection]");
             }
-            if (args.count() > 3) {
+            if (args.length > 3) {
                 NixosLog.fatal("Usage: nixosctl network <status|is-trusted|trust|untrust|toggle> [connection]");
             }
             var configPath = NixosCtl.env("NIXOS_TRUSTED_CONNECTIONS_CONFIG", "/etc/trusted-connections.json");
@@ -502,7 +502,7 @@ class NixosCtl {
             var binary = NixosCtl.env("NIXOS_TRUSTED_CONNECTIONS_BIN", "/run/current-system/sw/bin/trusted-connections");
             if (!FileSystem.isFile(binary)) { binary = "trusted-connections"; }
             var invocation = f"{ShellWords.quote(binary)} {ShellWords.quote(configPath)} --{action}";
-            if (args.count() == 3) { invocation = f"{invocation} {ShellWords.quote(args.get(2))}"; }
+            if (args.length == 3) { invocation = f"{invocation} {ShellWords.quote(args.get(2))}"; }
             return UnixShell().run(invocation, stdout=COMMAND_OUTPUT_STREAM, stderr=COMMAND_OUTPUT_STREAM, logFailure=false, foreground=true).code;
         }
 

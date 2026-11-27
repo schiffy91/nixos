@@ -1,3 +1,4 @@
+import Library.System.FileSystem;
 import ../sunshine/Fixture.btrc;
 
 class BrowserChallenge {
@@ -47,7 +48,7 @@ class SunshineSSHTests {
     public void check(bool reboot) {
         self.start();
         if (reboot) {
-            var saved = JSONValue.readFile("/var/tmp/ssh-login-session.json");
+            var saved = JSONValue.parse(Path.readAll("/var/tmp/ssh-login-session.json"));
             self.status(self.request("/api/config", cookie=saved.get("cookie").asString()), 401);
             self.status(self.request("/api/config", basic="admin:fixture-password"), 200); return;
         }
@@ -81,15 +82,15 @@ class SunshineSSHTests {
             self.status(self.request("/api/config", cookie=cookie), 401); self.status(self.request("/api/config", basic="admin:fixture-password"), 200);
             cookie = self.authenticate(); var saved = JSONValue.makeObject(); saved.set("cookie", JSONValue.makeString(cookie)); SunshineFixture.write("/var/tmp/ssh-login-session.json", saved.stringify());
             self.status(self.request("/api/config", cookie=cookie), 200); SunshineFixture.user(["systemctl", "--user", "stop", "sunshine"]);
-            var password = JSONValue.readFile(credentials);
+            var password = JSONValue.parse(Path.readAll(credentials));
             Check.equal(Check.exited(ChildProcess.run("stat", ["-c", "%a", credentials])).trimmed(), "600", "password record mode");
-            SunshineFixture.user(["nixosctl-sunshine", "prepare"]); Check.equal(JSONValue.readFile(credentials).stringify(), password.stringify(), "preparation preserves password record");
+            SunshineFixture.user(["nixosctl-sunshine", "prepare"]); Check.equal(JSONValue.parse(Path.readAll(credentials)).stringify(), password.stringify(), "preparation preserves password record");
             var state = self.home + "/.config/sunshine/sunshine_state.json";
-            var legacy = FileSystem.exists(state) ? JSONValue.readFile(state) : JSONValue.makeObject();
+            var legacy = FileSystem.exists(state) ? JSONValue.parse(Path.readAll(state)) : JSONValue.makeObject();
             for key in password.keys() { legacy.set(key, password.get(key)); }
             SunshineFixture.write(state, legacy.stringify()); SunshineFixture.owned(state); SunshineFixture.command(["rm", credentials]);
-            SunshineFixture.user(["nixosctl-sunshine", "prepare"]); Check.equal(JSONValue.readFile(credentials).stringify(), password.stringify(), "legacy transition preserves password record");
-            Check.equal(JSONValue.readFile(state).stringify(), legacy.stringify(), "legacy transition preserves pairing state");
+            SunshineFixture.user(["nixosctl-sunshine", "prepare"]); Check.equal(JSONValue.parse(Path.readAll(credentials)).stringify(), password.stringify(), "legacy transition preserves password record");
+            Check.equal(JSONValue.parse(Path.readAll(state)).stringify(), legacy.stringify(), "legacy transition preserves pairing state");
         } finally { agent.close(); }
     }
 }

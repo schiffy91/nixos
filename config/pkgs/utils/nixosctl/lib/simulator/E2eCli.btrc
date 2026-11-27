@@ -1,9 +1,7 @@
-import Library.CLI;
-import Library.Console;
-import Library.Graph;
-import Library.Map;
-import Library.Strings;
-import Library.Vector;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.Graph;
+import Library.Core.Text.Strings;
 import ../core/NixosLog.btrc;
 import ./Spec.btrc;
 import ./QemuE2eHarness.btrc;
@@ -27,7 +25,7 @@ class E2eCli {
 
     public string tail(CLIArgs args, int startIndex) {
         Vector<string> parts = [];
-        for (int i = startIndex; i < args.count(); i++) {
+        for (int i = startIndex; i < args.length; i++) {
             parts.push(args.get(i));
         }
         return parts.join(" ");
@@ -40,7 +38,7 @@ class E2eCli {
     }
 
     public int runVm(CLIArgs args) {
-        if (args.count() < 3) {
+        if (args.length < 3) {
             NixosLog.fatal(self.vmUsage());
         }
         var spec = VmSpecParser.readFile(args.get(1));
@@ -49,54 +47,54 @@ class E2eCli {
         var vm = QemuE2eHarness(spec);
         var action = args.get(2);
 
-        if (action.equals("status")) { vm.printStatus(); return 0; }
-        if (action.equals("hash")) { Console.log(spec.stateHash); return 0; }
-        if (action.equals("setup")) { vm.setup(); return 0; }
-        if (action.equals("download-iso")) { vm.downloadIso(); return 0; }
-        if (action.equals("create-key")) { vm.createSshKey(); return 0; }
-        if (action.equals("create-disk")) { vm.createDisk(); return 0; }
-        if (action.equals("up")) { vm.upFromIso(); return 0; }
-        if (action.equals("boot-iso")) { vm.start(true); return 0; }
-        if (action.equals("boot-disk")) { vm.start(false); return 0; }
-        if (action.equals("bootstrap-ssh")) { vm.bootstrapSsh(); return 0; }
-        if (action.equals("wait-ssh")) {
+        if (action == "status") { vm.printStatus(); return 0; }
+        if (action == "hash") { Console.log(spec.stateHash); return 0; }
+        if (action == "setup") { vm.setup(); return 0; }
+        if (action == "download-iso") { vm.downloadIso(); return 0; }
+        if (action == "create-key") { vm.createSshKey(); return 0; }
+        if (action == "create-disk") { vm.createDisk(); return 0; }
+        if (action == "up") { vm.upFromIso(); return 0; }
+        if (action == "boot-iso") { vm.start(true); return 0; }
+        if (action == "boot-disk") { vm.start(false); return 0; }
+        if (action == "bootstrap-ssh") { vm.bootstrapSsh(); return 0; }
+        if (action == "wait-ssh") {
             var timeout = Strings.toInt(line.option("--timeout", "180"));
             if (!vm.waitForSsh(timeout)) { return 1; }
             return 0;
         }
-        if (action.equals("ssh")) {
+        if (action == "ssh") {
             var command = self.tail(args, 3);
             if (command.isEmpty()) { NixosLog.fatal("Usage: nixosctl vm <spec.json> ssh <command>"); }
             var result = vm.ssh(command, false);
             Console.log(result.trimmed());
             return result.code;
         }
-        if (action.equals("host")) {
+        if (action == "host") {
             var command = self.tail(args, 3);
             if (command.isEmpty()) { NixosLog.fatal("Usage: nixosctl vm <spec.json> host <command>"); }
             var result = vm.host(command, false);
             Console.log(result.trimmed());
             return result.code;
         }
-        if (action.equals("copy-workspace")) {
+        if (action == "copy-workspace") {
             vm.copyWorkspace(line.option("--local", ".."), line.option("--remote", "/etc/nixos"));
             return 0;
         }
-        if (action.equals("configure-vm-host")) { vm.configureVmHost(); return 0; }
-        if (action.equals("install-nixos")) { vm.installNixosGuest(); return 0; }
-        if (action.equals("reboot-disk")) { vm.rebootDisk(); return 0; }
-        if (action.equals("send-keys")) {
+        if (action == "configure-vm-host") { vm.configureVmHost(); return 0; }
+        if (action == "install-nixos") { vm.installNixosGuest(); return 0; }
+        if (action == "reboot-disk") { vm.rebootDisk(); return 0; }
+        if (action == "send-keys") {
             var text = self.tail(args, 3);
             if (text.isEmpty()) { NixosLog.fatal("Usage: nixosctl vm <spec.json> send-keys <text>"); }
             return vm.sendKeys(text) ? 0 : 1;
         }
-        if (action.equals("reboot-recovery")) { vm.rebootRecovery(); return 0; }
-        if (action.equals("snapshot")) { vm.snapshot(line.option("--name", "manual")); return 0; }
-        if (action.equals("restore")) { vm.restore(line.option("--name", "manual")); return 0; }
-        if (action.equals("record-state")) { vm.recordState(); return 0; }
-        if (action.equals("stop")) { vm.stop(); return 0; }
-        if (action.equals("reset-state")) { vm.resetState(); return 0; }
-        if (action.equals("clean-state")) { vm.resetState(); vm.cleanStateRecord(); return 0; }
+        if (action == "reboot-recovery") { vm.rebootRecovery(); return 0; }
+        if (action == "snapshot") { vm.snapshot(line.option("--name", "manual")); return 0; }
+        if (action == "restore") { vm.restore(line.option("--name", "manual")); return 0; }
+        if (action == "record-state") { vm.recordState(); return 0; }
+        if (action == "stop") { vm.stop(); return 0; }
+        if (action == "reset-state") { vm.resetState(); return 0; }
+        if (action == "clean-state") { vm.resetState(); vm.cleanStateRecord(); return 0; }
 
         NixosLog.fatal("Unknown vm action: " + action);
         return 1;
@@ -111,34 +109,34 @@ class E2eCli {
     }
 
     public int runGraph(CLIArgs args) {
-        if (args.count() < 3) {
+        if (args.length < 3) {
             NixosLog.fatal("Usage: nixosctl graph <graph.json> <list|status|resolve|coverage|run|run-required|run-set|gc> [node or set ...] [--arg key=value] [--dry-run]");
         }
         var graph = GraphParser.readFile(args.get(1));
         var action = args.get(2);
         var overrides = self.graphArgs(args, 3);
         var runner = VmGraphRunner(graph, overrides);
-        if (action.equals("list")) {
+        if (action == "list") {
             runner.list();
             return 0;
         }
-        if (action.equals("status")) {
+        if (action == "status") {
             runner.status();
             return 0;
         }
-        if (action.equals("resolve")) {
+        if (action == "resolve") {
             runner.resolve(self.graphTargets(args, 3));
             return 0;
         }
-        if (action.equals("coverage")) {
+        if (action == "coverage") {
             var code = runner.operationCoverage();
             return code;
         }
-        if (action.equals("run")) {
+        if (action == "run") {
             var code = runner.run(self.graphTargets(args, 3));
             return code;
         }
-        if (action.equals("run-required")) {
+        if (action == "run-required") {
             var code = runner.runRequired();
             return code;
         }
@@ -159,7 +157,7 @@ class E2eCli {
     }
 
     public int runE2e(CLIArgs args) {
-        if (args.count() < 2) { NixosLog.fatal("Usage: nixosctl e2e <spec.json>"); }
+        if (args.length < 2) { NixosLog.fatal("Usage: nixosctl e2e <spec.json>"); }
         var spec = VmSpecParser.readFile(args.get(1));
         self.applySpecArgs(spec, args, 2);
         var runner = VmTestRunner(spec);

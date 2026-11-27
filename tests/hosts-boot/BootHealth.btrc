@@ -1,6 +1,4 @@
-import Library.Map;
-import Library.Strings;
-import Library.Vector;
+import Library.Core.Text.Strings;
 
 class BootHealth {
     private Map<string, string> values = {};
@@ -33,11 +31,11 @@ class BootHealth {
             var space = line.find(" ", 0);
             if (space < 0) { continue; }
             var tag = line.substring(4, space - 4);
-            var value = line.substring(space + 1, line.len() - space - 1).trim();
-            if (tag.equals("FAILED")) { self.failed.push(value); }
-            if (tag.equals("REFUSED")) { self.refused.push(value); }
-            if (tag.equals("TROUBLE")) { self.trouble.push(value); }
-            if (tag.equals("UNSIGNED")) { self.unsignedFiles.push(value); }
+            var value = line.substring(space + 1, line.length - space - 1).trim();
+            if (tag == "FAILED") { self.failed.push(value); }
+            if (tag == "REFUSED") { self.refused.push(value); }
+            if (tag == "TROUBLE") { self.trouble.push(value); }
+            if (tag == "UNSIGNED") { self.unsignedFiles.push(value); }
             if (!self.values.has(tag)) { self.values.put(tag, value); }
         }
     }
@@ -46,26 +44,26 @@ class BootHealth {
 
     public void verify(bool requireEnforced) {
         Vector<string> failures = [];
-        if (!self.value("STATE").equals("running")) {
+        if (self.value("STATE") != "running") {
             failures.push(f"system state: {self.value("STATE")}");
             for line in self.trouble { failures.push(f"in the journal: {line}"); }  // what failed, when nothing is in the failed list any more
         }
         for unit in self.failed { failures.push(f"failed unit: {unit}"); }
-        if (self.values.has("DRIVE") && !self.value("DRIVE").equals("1")) { failures.push("the Drive is not mounted for the user after this boot"); }  // only hosts that run the Drive client report it
+        if (self.values.has("DRIVE") && self.value("DRIVE") != "1") { failures.push("the Drive is not mounted for the user after this boot"); }  // only hosts that run the Drive client report it
         for unit in self.refused { failures.push(f"systemd refused: {unit}"); }
-        if (!self.value("HOMEMANAGER").equals("active")) { failures.push("home-manager is not active"); }
-        if (!self.value("TEXTPROMPT", "0").equals("0")) { failures.push("passphrase was asked on a text console"); }
-        if (!self.value("UNLOCKUNIT").equals("success")) { failures.push("unlock agent did not succeed"); }
+        if (self.value("HOMEMANAGER") != "active") { failures.push("home-manager is not active"); }
+        if (self.value("TEXTPROMPT", "0") != "0") { failures.push("passphrase was asked on a text console"); }
+        if (self.value("UNLOCKUNIT") != "success") { failures.push("unlock agent did not succeed"); }
         var agent = Strings.split(self.value("UNLOCKAGENT").replace("\t", " "), " ").filter(bool function(string part) { return !part.isEmpty(); });
-        if (agent.len < 2 || Strings.toInt(agent.get(1)) < 1) { failures.push("no graphical unlock agent ran"); }
+        if (agent.length < 2 || Strings.toInt(agent.get(1)) < 1) { failures.push("no graphical unlock agent ran"); }
         if (Strings.toInt(self.value("SNAPSHOTS", "0")) < 1) { failures.push("no reset snapshot exists (CLEAN or generation-1)"); }
         if (self.value("SWAP").isEmpty()) { failures.push("no swap is active"); }
         if (requireEnforced && !self.value("SECUREBOOT").toLower().contains("enabled")) { failures.push("secure boot is not enforcing"); }
         if (requireEnforced && Strings.toInt(self.value("SIGNED", "0")) < 3) { failures.push("expected three signed EFI binaries"); }
-        if (!self.value("VENDORKEYS", "0").equals("0")) { failures.push("Microsoft keys are enrolled"); }
-        if (self.value("CMDLINE-QUIET", "0").equals("0")) { failures.push("quiet is not in effect"); }
-        if (self.value("CMDLINE-LOGLEVEL", "0").equals("0")) { failures.push("the effective loglevel is above 3"); }
-        if (requireEnforced && !self.value("SBCTL").equals("0") && !self.value("SBCTL").equals("unavailable")) {
+        if (self.value("VENDORKEYS", "0") != "0") { failures.push("Microsoft keys are enrolled"); }
+        if (self.value("CMDLINE-QUIET", "0") == "0") { failures.push("quiet is not in effect"); }
+        if (self.value("CMDLINE-LOGLEVEL", "0") == "0") { failures.push("the effective loglevel is above 3"); }
+        if (requireEnforced && self.value("SBCTL") != "0" && self.value("SBCTL") != "unavailable") {
             failures.push(f"sbctl reports unsigned: {self.unsignedFiles.join("; ")}");
         }
         if (!failures.isEmpty()) { throw f"FAIL: {failures.join("; ")}"; }

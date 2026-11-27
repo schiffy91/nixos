@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import testkit.Lab;
 
 int main(int argc, char** argv) {

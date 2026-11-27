@@ -1,10 +1,9 @@
-import Library.Bytes;
-import Library.CLI;
-import Library.FileSystem;
+import Library.System.CLI;
+import Library.System.FileSystem;
 
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    if (args.count() != 2 || args.get(0) != "ask-for-password") { return 1; }
+    if (args.length != 2 || args.get(0) != "ask-for-password") { return 1; }
     var mode = args.get(1);
     if (mode == "success") {
         return FileSystem.writeBytes("/proc/self/fd/1", Bytes.fromString("fixture-password")) ? 0 : 1;

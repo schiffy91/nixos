@@ -1,7 +1,6 @@
-import Library.Console;
-import Library.FileSystem;
-import Library.Process;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
 import ./core/Interactive.btrc;
 import ./core/NixosLog.btrc;
 import ./NixosConfig.btrc;
@@ -174,7 +173,7 @@ class NixosRebuilder {
         var result = self.shell.run("journalctl -u 'home-manager-*.service' --no-pager -o cat -q -r", logFailure=false);
         Vector<string> lines = [];
         for line in Strings.split(result.stdout(), "\n") {
-            if (line.equals("Starting Home Manager activation")) { break; }
+            if (line == "Starting Home Manager activation") { break; }
             var systemdNoise = line.startsWith("Starting ")
                 || line.startsWith("Stopping ")
                 || line.startsWith("Stopped ")
@@ -191,7 +190,7 @@ class NixosRebuilder {
 
     public void update(RebuildOptions options) {
         self.bootstrapConfigIfMissing(options);
-        if (self.config.target().equals(self.config.standardTarget())) {
+        if (self.config.target() == self.config.standardTarget()) {
             SecureBootVerification.requireDisabled();
         }
         var username = self.config.username();

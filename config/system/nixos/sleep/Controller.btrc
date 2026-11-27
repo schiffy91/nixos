@@ -1,9 +1,6 @@
-import Library.Bytes;
-import Library.Console;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Timer;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
 import nixosctl.lib.RootSecretFile;
 import nixosctl.lib.accounts.UserAccount;
 import ./State.btrc;
@@ -53,7 +50,7 @@ class SleepController {
         // This kernel interface supplies a fresh UUID for each read. It is an
         // attempt identity, never password material.
         var epoch = Path.readAll("/proc/sys/kernel/random/uuid").trim().replace("-", "");
-        if (epoch.length() != 32) { throw "Cannot create an authentication attempt"; }
+        if (epoch.length != 32) { throw "Cannot create an authentication attempt"; }
         return epoch;
     }
 
@@ -77,7 +74,7 @@ class SleepController {
         var values = JSONValue.makeObject();
         for line in Strings.split(text, "\n") {
             int delimiter = line.indexOf("=");
-            if (delimiter > 0) { values.set(line.substring(0, delimiter), JSONValue.makeString(line.substring(delimiter + 1, line.length() - delimiter - 1))); }
+            if (delimiter > 0) { values.set(line.substring(0, delimiter), JSONValue.makeString(line.substring(delimiter + 1, line.length - delimiter - 1))); }
         }
         return values;
     }
@@ -89,25 +86,25 @@ class SleepController {
         var sessions = JSONValue.parse(listed.stdout());
         if (!sessions.isArray()) { throw "Invalid login session inventory"; }
         for entry in sessions.elements() {
-            if (!entry.get("class").asString().equals("user")) { continue; }
+            if (entry.get("class").asString() != "user") { continue; }
             var shown = ChildProcess.run(self.executable("loginctl"), ["--no-ask-password", "show-session", entry.get("session").asString(), "--property=User", "--property=Type", "--property=Desktop"], environment=["LANG=C.UTF-8"], timeoutMilliseconds=3000);
             if (!shown.ok()) { throw "Cannot inspect login session"; }
             var state = SleepController.properties(shown.stdout());
-            if (state.get("User").asString().equals(f"{self.uid}") && state.get("Type").asString().equals("wayland") && Strings.split(state.get("Desktop").asString().toLower(), ":").contains("gamescope")) { return true; }
+            if (state.get("User").asString() == f"{self.uid}" && state.get("Type").asString() == "wayland" && Strings.split(state.get("Desktop").asString().toLower(), ":").contains("gamescope")) { return true; }
         }
         return false;
     }
 
     public JSONValue streamState(string unit) {
         var state = SleepController.properties(self.userService(["show", unit, "-p", "LoadState,ActiveState,MainPID"]));
-        if (state.get("LoadState").asString().equals("not-found")) { return JSONValue.makeNull(); }
+        if (state.get("LoadState").asString() == "not-found") { return JSONValue.makeNull(); }
         var pid = state.get("MainPID").asString();
         if (state.get("ActiveState").asString().isEmpty() || pid.isEmpty()) { throw "Cannot determine Sunshine service state"; }
-        for (int index = 0; index < pid.length(); index++) { if (pid[index] < '0' || pid[index] > '9') { throw "Cannot determine Sunshine service state"; } }
+        for (int index = 0; index < pid.length; index++) { if (pid[index] < '0' || pid[index] > '9') { throw "Cannot determine Sunshine service state"; } }
         return state;
     }
 
-    class bool streamStopped(JSONValue state) { return state.isNull() || (["inactive", "failed"].contains(state.get("ActiveState").asString()) && state.get("MainPID").asString().equals("0")); }
+    class bool streamStopped(JSONValue state) { return state.isNull() || (["inactive", "failed"].contains(state.get("ActiveState").asString()) && state.get("MainPID").asString() == "0"); }
     class void marker() {
         if (!RootSecretFile.publicMarkerValid("/run/nixos-gaming-locked")) { throw "Unsafe gaming lock marker"; }
     }
@@ -163,8 +160,8 @@ class SleepController {
         if (state == null) {
             var console = Path.readAll("/sys/class/tty/tty0/active").trim();
             if (!console.startsWith("tty")) { throw "Cannot identify the session console"; }
-            var number = console.substring(3, console.length() - 3);
-            for (int index = 0; index < number.length(); index++) { if (number[index] < '0' || number[index] > '9') { throw "Cannot identify the session console"; } }
+            var number = console.substring(3, console.length - 3);
+            for (int index = 0; index < number.length; index++) { if (number[index] < '0' || number[index] > '9') { throw "Cannot identify the session console"; } }
             int vt = Strings.toInt(number);
             if (vt < 1 || vt >= 63) { throw "Cannot identify the session console"; }
             state = SleepState(self.uid, vt, Strings.toInt(Path.readAll("/proc/sys/kernel/sysrq").trim()));

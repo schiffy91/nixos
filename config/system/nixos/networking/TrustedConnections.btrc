@@ -1,8 +1,6 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 
 import ./NetworkPrefix.btrc;
 
@@ -26,24 +24,24 @@ class ConnectionInfo {
     }
 
     public bool isPhysical() {
-        return self.type.equals("802-11-wireless")
-            || self.type.equals("802-3-ethernet")
-            || self.type.equals("gsm")
-            || self.type.equals("cdma");
+        return self.type == "802-11-wireless"
+            || self.type == "802-3-ethernet"
+            || self.type == "gsm"
+            || self.type == "cdma";
     }
 
     public bool isDefaultTrusted(Vector<string> uuids, Vector<string> wifiSsids) {
         if (!self.uuid.isEmpty() && uuids.contains(self.uuid)) { return true; }
         // SSID matching requires WPA2/WPA3 personal auth so open or enterprise evil twins cannot trigger trust.
-        return self.type.equals("802-11-wireless")
+        return self.type == "802-11-wireless"
             && !self.ssid.isEmpty()
             && wifiSsids.contains(self.ssid)
-            && (self.keyMgmt.equals("wpa-psk") || self.keyMgmt.equals("sae"));
+            && (self.keyMgmt == "wpa-psk" || self.keyMgmt == "sae");
     }
 
     public bool isTrusted(Vector<string> uuids, Vector<string> wifiSsids) {
-        if (self.zone.equals("untrusted")) { return false; }
-        if (self.zone.equals("trusted")) { return true; }
+        if (self.zone == "untrusted") { return false; }
+        if (self.zone == "trusted") { return true; }
         return self.isDefaultTrusted(uuids, wifiSsids);
     }
 
@@ -54,10 +52,10 @@ class ConnectionInfo {
     public string statusLabel(Vector<string> uuids, Vector<string> wifiSsids) {
         var label = self.displayName();
         var byDefault = self.isDefaultTrusted(uuids, wifiSsids);
-        if (self.zone.equals("untrusted")) {
+        if (self.zone == "untrusted") {
             return byDefault ? f"{label} (untrusted, override)" : f"{label} (untrusted)";
         }
-        if (self.zone.equals("trusted")) {
+        if (self.zone == "trusted") {
             return byDefault ? f"{label} (trusted, default)" : f"{label} (trusted)";
         }
         if (byDefault) { return f"{label} (trusted, default)"; }
@@ -85,7 +83,7 @@ class TrustedRules {
     class bool safeInterface(string device) {
         // iptables treats a trailing '+' as an interface prefix wildcard.
         if (device.isEmpty() || device.endsWith("+")) { return false; }
-        for (int i = 0; i < device.len(); i++) {
+        for (int i = 0; i < device.length; i++) {
             var c = device[i];
             if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
                   (c >= '0' && c <= '9') || c == '_' || c == '.' || c == ':' || c == '+' || c == '-')) {
@@ -160,14 +158,14 @@ class TrustedConnections {
         var basic = shell.run(f"nmcli --get-values connection.id,connection.uuid,connection.type,connection.zone connection show uuid {quoted}", logFailure=false);
         if (!basic.ok()) { return null; }
         var lines = Strings.split(basic.stdout(), "\n");
-        if (lines.len < 3) { return null; }
+        if (lines.length < 3) { return null; }
         var name = lines.get(0).trim();
         var resolvedUuid = lines.get(1).trim();
         var type = lines.get(2).trim();
-        var zone = lines.len >= 4 ? lines.get(3).trim() : "";
+        var zone = lines.length >= 4 ? lines.get(3).trim() : "";
         var ssid = "";
         var keyMgmt = "";
-        if (type.equals("802-11-wireless")) {
+        if (type == "802-11-wireless") {
             var ssidResult = shell.run(f"nmcli --get-values 802-11-wireless.ssid connection show uuid {quoted}", logFailure=false);
             if (ssidResult.ok()) { ssid = ssidResult.stdout().trim(); }
             var keyResult = shell.run(f"nmcli --get-values 802-11-wireless-security.key-mgmt connection show uuid {quoted}", logFailure=false);
@@ -207,7 +205,7 @@ class TrustedConnections {
             var uuid = profile.stdout().trim();
             if (uuid.isEmpty()) { continue; }
             var info = self.inspectProfile(shell, uuid, device);
-            if (info == null || info.type.equals("loopback")) { continue; }
+            if (info == null || info.type == "loopback") { continue; }
             result.push(info);
         }
         return result;
@@ -218,7 +216,7 @@ class TrustedConnections {
         for info in active {
             if (info.isPhysical()) { return info; }
         }
-        if (active.len > 0) { return active.get(0); }
+        if (active.length > 0) { return active.get(0); }
         return null;
     }
 
@@ -229,7 +227,7 @@ class TrustedConnections {
             return primary;
         }
         for info in self.activeConnections(shell) {
-            if (info.uuid.equals(target) || info.name.equals(target)) { return info; }
+            if (info.uuid == target || info.name == target) { return info; }
         }
         var quoted = ShellWords.quote(target);
         var byUuid = shell.run(f"nmcli --get-values connection.uuid connection show uuid {quoted}", logFailure=false);
@@ -244,8 +242,8 @@ class TrustedConnections {
                 var trimmed = line.trim();
                 if (!trimmed.isEmpty()) { matches.push(trimmed); }
             }
-            if (matches.len > 1) { throw f"Multiple NetworkManager connections match '{target}'; specify a UUID"; }
-            if (matches.len == 1) {
+            if (matches.length > 1) { throw f"Multiple NetworkManager connections match '{target}'; specify a UUID"; }
+            if (matches.length == 1) {
                 var info = self.inspectProfile(shell, matches.get(0));
                 if (info != null) { return info; }
             }
@@ -290,8 +288,8 @@ class TrustedConnections {
         var wifi = self.configuredWiFi();
         var info = self.resolveTarget(shell, target);
         bool wantTrusted = !info.isTrusted(uuids, wifi);
-        if (mode.equals("trust")) { wantTrusted = true; }
-        else if (mode.equals("untrust")) { wantTrusted = false; }
+        if (mode == "trust") { wantTrusted = true; }
+        else if (mode == "untrust") { wantTrusted = false; }
         var nextZone = info.targetZone(wantTrusted, uuids, wifi);
         shell.run(f"nmcli connection modify uuid {ShellWords.quote(info.uuid)} connection.zone {ShellWords.quote(nextZone)}", throwOnFailure=true);
         info.zone = nextZone;

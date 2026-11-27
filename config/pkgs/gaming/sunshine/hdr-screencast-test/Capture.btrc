@@ -1,7 +1,6 @@
-import Library.FileSystem;
-import Library.Map;
-import Library.Process;
-import Library.Strings;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 
 class CaptureMode {
     private string _name;
@@ -25,10 +24,10 @@ class CaptureMode {
     public string name { get { return self._name; } }
 
     class CaptureMode named(string name) {
-        if (name.equals("shm-sdr")) { return CaptureMode(name, 8, 1, 4, 0, 245, 255); }
+        if (name == "shm-sdr") { return CaptureMode(name, 8, 1, 4, 0, 245, 255); }
         // SDR reference white is 203 nits, approximately 0.583 after PQ encoding.
-        if (name.equals("shm-pq")) { return CaptureMode(name, 8, 7, 14, 0, 120, 190); }
-        if (name.equals("hdr10")) { return CaptureMode(name, 81, 7, 14, 1, -1, -1); }
+        if (name == "shm-pq") { return CaptureMode(name, 8, 7, 14, 0, 120, 190); }
+        if (name == "hdr10") { return CaptureMode(name, 81, 7, 14, 1, -1, -1); }
         throw f"Unknown capture mode: {name}";
     }
 
@@ -37,12 +36,12 @@ class CaptureMode {
         Vector<(string, int)> expected = [("negotiated_format", self.format), ("negotiated_primaries", self.primaries), ("negotiated_transfer", self.transfer), ("dmabuf", self.dmabuf)];
         for pair in expected {
             var actual = evidence.value(pair._0);
-            if (!actual.equals(f"{pair._1}")) { failures.push(f"{self.name} {pair._0}={actual}, expected {pair._1}"); }
+            if (actual != f"{pair._1}") { failures.push(f"{self.name} {pair._0}={actual}, expected {pair._1}"); }
         }
         if (evidence.number("frames") < 1) { failures.push(f"{self.name}: no captured frames"); }
         if (self.whiteLow >= 0) {
             var rgb = Strings.split(evidence.value("center_rgb"), ",");
-            var white = rgb.len == 3 ? CaptureEvidence.integer(rgb.get(0)) : -1;
+            var white = rgb.length == 3 ? CaptureEvidence.integer(rgb.get(0)) : -1;
             if (white < self.whiteLow || white > self.whiteHigh) { failures.push(f"{self.name} white={white}, expected {self.whiteLow}..{self.whiteHigh}"); }
         }
         return failures;
@@ -56,12 +55,12 @@ class CaptureEvidence {
         for line in Strings.split(log, "\n") {
             var marker = line.find("RESULT: ", 0);
             if (marker < 0) { continue; }
-            var field = line.substring(marker + 8, line.len() - marker - 8).trim();
+            var field = line.substring(marker + 8, line.length - marker - 8).trim();
             var equals = field.find("=", 0);
             if (equals < 1) { continue; }
-            var value = field.substring(equals + 1, field.len() - equals - 1);
+            var value = field.substring(equals + 1, field.length - equals - 1);
             var length = 0;
-            while (length < value.len() && !Strings.isSpace(value[length])) { length++; }
+            while (length < value.length && !Strings.isSpace(value[length])) { length++; }
             self.fields.put(field.substring(0, equals), value.substring(0, length));
         }
     }

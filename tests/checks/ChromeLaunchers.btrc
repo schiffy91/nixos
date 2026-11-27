@@ -1,7 +1,6 @@
-import Library.CLI;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
+import Library.System.CLI;
+import Library.System.FileSystem;
+import Library.System.Process;
 import testkit.Check;
 import testkit.TestDirectory;
 
@@ -39,8 +38,8 @@ class ChromeLaunchers {
     private string field(string section, string key) {
         var active = false;
         for line in Strings.split(Path.readAll(self.alias), "\n") {
-            if (line.startsWith("[")) { active = line.equals(f"[{section}]"); }
-            if (active && line.startsWith(f"{key}=")) { return line.substring(key.len() + 1, line.len() - key.len() - 1); }
+            if (line.startsWith("[")) { active = line == f"[{section}]"; }
+            if (active && line.startsWith(f"{key}=")) { return line.substring(key.length + 1, line.length - key.length - 1); }
         }
         throw f"Missing desktop field {section}/{key}";
     }

@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Console;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
 import ./SteamConfiguration.btrc;
 
 int main(int argc, char** argv) {

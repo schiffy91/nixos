@@ -1,7 +1,5 @@
-import Library.Bytes;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Strings;
+import Library.System.FileSystem;
+import Library.Core.Text.Strings;
 import ../../wine/src/WinePrefix.btrc;
 import ./AssettoMods.btrc;
 
@@ -34,7 +32,7 @@ class ContentManager {
     }
 
     class JSONValue entries(string text) {
-        if (!text.startsWith("version: 2\n") && !text.equals("version: 2")) { throw "Unsupported Content Manager settings format"; }
+        if (!text.startsWith("version: 2\n") && text != "version: 2") { throw "Unsupported Content Manager settings format"; }
         var result = JSONValue.makeObject();
         for line in Strings.split(text, "\n") {
             var tab = Strings.find(line, "\t", 0);

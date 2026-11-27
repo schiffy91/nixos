@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import testkit.Lab;
 
 class SecureBootScenario {
@@ -15,8 +15,8 @@ class SecureBootScenario {
     public SecureBootScenario(Guest machine) {
         self.machine = machine; machine.start(); machine.waitForUnit("multi-user.target");
         var architecture = machine.succeed("uname -m").trim();
-        Check.that(architecture.equals("x86_64") || architecture.equals("aarch64"), "supported EFI architecture");
-        self.architecture = architecture.equals("x86_64") ? "x64" : "aa64";
+        Check.that(architecture == "x86_64" || architecture == "aarch64", "supported EFI architecture");
+        self.architecture = architecture == "x86_64" ? "x64" : "aa64";
         self.buildTools = JSONValue.parse(machine.succeed("cat /etc/fixture-build-tools.json"));
         for name in ["stale", "maintenance", "recovery"] { self.systems.put(name, machine.succeed("readlink -f /run/current-system/specialisation/" + name).trim()); }
         self.systems.put("setup", machine.succeed("readlink -f /run/current-system").trim());
@@ -55,9 +55,9 @@ class SecureBootScenario {
     private JSONValue recoveryEntry(string generation) {
         Vector<JSONValue> matches = [];
         for entry in JSONValue.parse(self.machine.succeed("bootctl list --json=short")).elements() {
-            if (entry.get("type").asString().equals("type2") && entry.get("id").asString().startsWith(f"nixos-generation-{generation}-")) { matches.push(entry); }
+            if (entry.get("type").asString() == "type2" && entry.get("id").asString().startsWith(f"nixos-generation-{generation}-")) { matches.push(entry); }
         }
-        Check.that(matches.len == 1, "exactly one retained recovery UKI"); return matches.get(0);
+        Check.that(matches.length == 1, "exactly one retained recovery UKI"); return matches.get(0);
     }
     public void run() {
         var machine = self.machine; var setupGeneration = self.generation(); self.firmware(0, 1);
@@ -109,11 +109,11 @@ class SecureBootScenario {
         machine.succeed("nix-env -p /nix/var/nix/profiles/system --delete-generations " + staleGeneration); recoveryGeneration = self.select("recovery"); var maintenanceGeneration = self.select("maintenance");
         for line in Strings.split(machine.succeed("nix-env -p /nix/var/nix/profiles/system --list-generations").trim(), "\n") {
             var number = Strings.split(line.trim(), " ").get(0);
-            if (!number.equals(recoveryGeneration) && !number.equals(maintenanceGeneration)) { machine.succeed("nix-env -p /nix/var/nix/profiles/system --delete-generations " + ShellWords.quote(number)); }
+            if (number != recoveryGeneration && number != maintenanceGeneration) { machine.succeed("nix-env -p /nix/var/nix/profiles/system --delete-generations " + ShellWords.quote(number)); }
         }
         self.activate(); self.reboot("maintenance"); self.activate();
         machine.succeed("find /boot/loader/entries -name 'nixos-*.conf' ! -name nixos-recovery.conf -delete"); self.recoveryEntry(recoveryGeneration);
-        Check.that(Strings.split(machine.succeed("find /boot/EFI/Linux -name '*.efi' -printf '%f\\n'").trim(), "\n").len == 2, "exact retained boot images");
+        Check.that(Strings.split(machine.succeed("find /boot/EFI/Linux -name '*.efi' -printf '%f\\n'").trim(), "\n").length == 2, "exact retained boot images");
         machine.succeed("grep -q '^secure-boot-enroll off$' /boot/loader/loader.conf; test ! -e /boot/loader/keys/auto; bootctl set-oneshot nixos-recovery.conf"); self.reboot("recovery"); self.firmware(1, 0); self.reboot("maintenance"); self.firmware(1, 0);
         print("Foreign keys, stale enrollment and ambiguous retained images refused without firmware mutation");
         before = self.bootHashes(); self.cli("disable --no-reboot"); machine.succeed("test ! -e " + self.pk);

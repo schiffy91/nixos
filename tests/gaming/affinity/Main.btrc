@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import testkit.CommandLog;
 import ./Affinity.btrc;
 
@@ -20,11 +20,11 @@ class AffinityTests {
 int main(int argc, char** argv) {
     try {
         var args = CLIArgs(argc, argv);
-        if (args.command().equals("--exit")) { return 37; }
-        if (args.command().equals("--probe")) {
+        if (args.command() == "--exit") { return 37; }
+        if (args.command() == "--probe") {
             var result = JSONValue.makeArray();
             result.push(AffinityTests.cpus());
-            result.push(CommandLog.arguments(args.values.slice(1, args.count())));
+            result.push(CommandLog.arguments(args.values.slice(1, args.length)));
             result.push(JSONValue.makeString(Environment.get("GAME_TEST", "")));
             print(result.stringify()); return 0;
         }

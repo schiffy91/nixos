@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Terminal;
+import Library.System.CLI;
+import Library.System.Terminal;
 import ../../../config/pkgs/utils/nixosctl/lib/SecretsManager.btrc;
 import ../../../config/pkgs/utils/nixosctl/lib/core/NixosLog.btrc;
 
@@ -13,7 +13,7 @@ int main(int argc, char** argv) {
         try {
             manager.createIfMissing(args.get(0));
             Terminal.prompt("prepared: ");
-            if (args.get(2).equals("fail")) { throw "Injected failure after preparation"; }
+            if (args.get(2) == "fail") { throw "Injected failure after preparation"; }
         } finally {
             manager.releaseInstallerPassword();
         }

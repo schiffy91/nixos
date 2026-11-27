@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import testkit.Lab;
 
 int main(int argc, char** argv) {
@@ -9,7 +9,7 @@ int main(int argc, char** argv) {
         machine.waitUntil(active + " | grep -Fx 'b false'");
         var session = "";
         for entry in JSONValue.parse(machine.succeed("loginctl list-sessions --json=short")).elements() {
-            if (entry.get("uid").asInt() == 1000 && entry.get("seat").asString().equals("seat0")) { session = entry.get("session").asString(); break; }
+            if (entry.get("uid").asInt() == 1000 && entry.get("seat").asString() == "seat0") { session = entry.get("session").asString(); break; }
         }
         Check.that(!session.isEmpty(), "Plasma seat session");
         var vt = machine.succeed(f"loginctl show-session {ShellWords.quote(session)} -p VTNr --value").trim();

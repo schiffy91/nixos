@@ -1,8 +1,5 @@
-import Library.Bytes;
-import Library.FileSystem;
-import Library.Map;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.Core.Text.Strings;
 import ./Archive.btrc;
 
 class KeyPublicationSignals {
@@ -27,14 +24,14 @@ class KeyPublicationSignals {
 
 class KeyFiles {
     class Vector<string> components(string path) {
-        if (!path.startsWith("/") || path.equals("/") || path.equals("/nix/store") || path.startsWith("/nix/store/")) {
+        if (!path.startsWith("/") || path == "/" || path == "/nix/store" || path.startsWith("/nix/store/")) {
             throw "Use an absolute bundle path outside the Nix store";
         }
         Vector<string> parts = [];
         var all = Strings.split(path, "/");
         for (int index = 1; index < all.length; index++) {
             var part = all.get(index);
-            if (part.isEmpty() || part.equals(".") || part.equals("..")) { throw "Bundle paths cannot contain empty or relative components"; }
+            if (part.isEmpty() || part == "." || part == "..") { throw "Bundle paths cannot contain empty or relative components"; }
             parts.push(part);
         }
         return parts;

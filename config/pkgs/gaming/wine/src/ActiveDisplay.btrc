@@ -1,5 +1,4 @@
-import Library.JSON;
-import Library.Process;
+import Library.System.Process;
 
 class ActiveDisplay {
     class int dpi(string inventory, int declared) {

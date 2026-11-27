@@ -1,17 +1,16 @@
 import ./Files.btrc;
-import Library.Console;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Platform;
-import Library.Process;
-import Library.Regex;
-import Library.Strings;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Platform;
+import Library.System.Process;
+import Library.Core.Text.Regex;
+import Library.Core.Text.Strings;
 
 class AddonLock {
     class Vector<string> feedTags(string feed) {
         Vector<string> result = [];
         for match in Regex.findAll("releases/tag/[^\"<[:space:]]+", feed) {
-            var tag = match.substring(13, match.len() - 13).replace("%2F", "/").replace("%2B", "+");
+            var tag = match.substring(13, match.length - 13).replace("%2F", "/").replace("%2B", "+");
             if (!result.contains(tag)) { result.push(tag); }
         }
         return result;
@@ -20,9 +19,9 @@ class AddonLock {
         Vector<string> result = [];
         for line in Strings.split(references, "\n") {
             int start = line.find("refs/tags/", 0); if (start < 0) { continue; }
-            var tag = line.substring(start + 10, line.len() - start - 10).trim();
+            var tag = line.substring(start + 10, line.length - start - 10).trim();
             if (!tag.startsWith(train + "/") || tag.endsWith("^{}")) { continue; }
-            if (!tag.substring(train.len() + 1, tag.len() - train.len() - 1).contains("/") && !result.contains(tag)) { result.push(tag); }
+            if (!tag.substring(train.length + 1, tag.length - train.length - 1).contains("/") && !result.contains(tag)) { result.push(tag); }
         }
         return result;
     }
@@ -34,9 +33,9 @@ class AddonLock {
         var flavours = ["bcc", "cata", "classic", "forever", "mists", "titan", "titanreforged", "wrath", "retail", "nolib"];
         var selected = "";
         for candidate in candidates.sorted() {
-            var name = PathTools.basename(candidate); name = name.substring(0, name.len() - 4);
-            var pieces = Strings.split(name, "-"); var suffix = pieces.get(pieces.len - 1);
-            if (wanted.isEmpty() ? !flavours.contains(suffix) : suffix.equals(wanted)) {
+            var name = PathTools.basename(candidate); name = name.substring(0, name.length - 4);
+            var pieces = Strings.split(name, "-"); var suffix = pieces.get(pieces.length - 1);
+            if (wanted.isEmpty() ? !flavours.contains(suffix) : suffix == wanted) {
                 if (!selected.isEmpty()) { throw "Ambiguous addon assets in " + repository + ": " + selected + " and " + candidate; }
                 selected = candidate;
             }

@@ -1,6 +1,6 @@
-import Library.CLI;
-import Library.Console;
-import Library.JSON;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
 import ./Mount.btrc;
 
 class RecoveryMountCommand {
@@ -10,14 +10,14 @@ class RecoveryMountCommand {
 
     public void run() {
         var usage = "Usage: nixos-mount [target]";
-        if (self.args.count() == 2 && self.args.get(1).equals("--help")) {
+        if (self.args.length == 2 && self.args.get(1) == "--help") {
             CLIHelp().line(usage).blank()
                 .line("Unlocks and mounts the installed NixOS system at target, defaulting to /mnt.").print();
             return;
         }
-        if (self.args.count() < 1 || self.args.count() > 2) { throw usage; }
-        var plan = JSONValue.readFile(self.args.require(0, usage));
-        var target = self.args.count() == 2 ? self.args.get(1) : "/mnt";
+        if (self.args.length < 1 || self.args.length > 2) { throw usage; }
+        var plan = JSONValue.parse(Path.readAll(self.args.require(0, usage)));
+        var target = self.args.length == 2 ? self.args.get(1) : "/mnt";
         RecoveryMount(plan, target).run();
     }
 }

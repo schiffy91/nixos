@@ -1,5 +1,6 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
+import Library.System.FileSystem;
 import ./Controller.btrc;
 
 int main(int argc, char** argv) {
@@ -7,12 +8,12 @@ int main(int argc, char** argv) {
         if (!Platform.isRoot() || Platform.uid() != 0) { throw "Session locking requires root"; }
         Platform.setUmask(0o077);
         var args = CLIArgs(argc, argv);
-        if (args.count() < 2) { throw "Invalid sleep-lock operation"; }
-        var controller = SleepController(JSONValue.readFile(args.get(0)));
-        if (args.count() == 2 && args.get(1).equals("run")) { controller.run(); }
-        else if (args.count() == 3 && SleepState.sleepUnits().contains(args.get(2))) {
-            if (args.get(1).equals("prepare")) { controller.prepare(args.get(2)); }
-            else if (args.get(1).equals("resume")) { controller.resume(args.get(2)); }
+        if (args.length < 2) { throw "Invalid sleep-lock operation"; }
+        var controller = SleepController(JSONValue.parse(Path.readAll(args.get(0))));
+        if (args.length == 2 && args.get(1) == "run") { controller.run(); }
+        else if (args.length == 3 && SleepState.sleepUnits().contains(args.get(2))) {
+            if (args.get(1) == "prepare") { controller.prepare(args.get(2)); }
+            else if (args.get(1) == "resume") { controller.resume(args.get(2)); }
             else { throw "Invalid sleep-lock operation"; }
         } else { throw "Invalid sleep-lock operation"; }
         return 0;

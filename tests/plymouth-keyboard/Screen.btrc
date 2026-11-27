@@ -1,4 +1,4 @@
-import Library.Image.Pixels;
+import Library.Media.Image.Pixels;
 import testkit.Check;
 
 class TouchPoint {
@@ -18,24 +18,24 @@ class KeyboardGeometry {
     public KeyboardGeometry(int width, int height) { self.width = width; self.height = height; }
     public TouchPoint key(string name) {
         var x = 0; var y = 0; var width = 4;
-        if (name.equals("TLDE")) {}
-        else if (name.equals("BKSP")) { x = 52; width = 8; }
-        else if (name.equals("TAB")) { y = 4; }
-        else if (name.equals("CAPS")) { y = 8; width = 7; }
-        else if (name.equals("LFSH")) { y = 12; width = 6; }
-        else if (name.equals("LSGT")) { x = 6; y = 12; }
-        else if (name.equals("RTSH")) { x = 50; y = 12; width = 10; }
-        else if (name.equals("GROUP")) { y = 16; width = 10; }
-        else if (name.equals("RALT")) { x = 10; y = 16; width = 8; }
-        else if (name.equals("SPCE")) { x = 18; y = 16; width = 24; }
-        else if (name.equals("RTRN")) { x = 42; y = 16; width = 18; }
+        if (name == "TLDE") {}
+        else if (name == "BKSP") { x = 52; width = 8; }
+        else if (name == "TAB") { y = 4; }
+        else if (name == "CAPS") { y = 8; width = 7; }
+        else if (name == "LFSH") { y = 12; width = 6; }
+        else if (name == "LSGT") { x = 6; y = 12; }
+        else if (name == "RTSH") { x = 50; y = 12; width = 10; }
+        else if (name == "GROUP") { y = 16; width = 10; }
+        else if (name == "RALT") { x = 10; y = 16; width = 8; }
+        else if (name == "SPCE") { x = 18; y = 16; width = 24; }
+        else if (name == "RTRN") { x = 42; y = 16; width = 18; }
         else {
-            Check.that(name.len() == 4, "ISO key name");
+            Check.that(name.length == 4, "ISO key name");
             var prefix = name.substring(0, 2); var number = Strings.toInt(name.substring(2, 2)); var count = 12; var first = 4;
-            if (prefix.equals("AE")) { y = 0; }
-            else if (prefix.equals("AD")) { y = 4; }
-            else if (prefix.equals("AC")) { y = 8; count = 11; first = 7; }
-            else if (prefix.equals("AB")) { y = 12; count = 10; first = 10; }
+            if (prefix == "AE") { y = 0; }
+            else if (prefix == "AD") { y = 4; }
+            else if (prefix == "AC") { y = 8; count = 11; first = 7; }
+            else if (prefix == "AB") { y = 12; count = 10; first = 10; }
             else { throw "Unknown ISO key row"; }
             Check.that(number >= 1 && number <= count, "ISO key number"); x = first + (number - 1) * 4;
         }

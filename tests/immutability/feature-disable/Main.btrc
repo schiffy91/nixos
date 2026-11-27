@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import testkit.Lab;
 
 class FeaturePersistence {
@@ -23,10 +23,10 @@ class FeaturePersistence {
         var profiles = JSONValue.parse(self.machine.succeed("cat /etc/persistence-features/profiles.json"));
         for name in ["enabled", "disabled", "retained"] {
             var profile = profiles.get(name);
-            Check.that(profile.get("enabled").asBool() == name.equals("enabled"), "feature enablement");
+            Check.that(profile.get("enabled").asBool() == (name == "enabled"), "feature enablement");
             var persists = false;
-            for path in profile.get("paths").elements() { if (path.asString().equals(self.feature)) { persists = true; } }
-            Check.that(persists == !name.equals("disabled"), "feature persistence contribution");
+            for path in profile.get("paths").elements() { if (path.asString() == self.feature) { persists = true; } }
+            Check.that(persists == (name != "disabled"), "feature persistence contribution");
         }
         self.machine.succeed(f"mkfs.btrfs -f /dev/vdb && mkdir -p {self.top} /fixture && mount -t btrfs -o subvolid=5 /dev/vdb {self.top} && btrfs subvolume create {self.top}/@fixture && btrfs subvolume create {self.top}/@snapshots && mkdir -p {self.top}/@snapshots/@fixture {self.top}/@fixture/user/.config/example {self.top}/@fixture/shared && btrfs subvolume snapshot -r {self.top}/@fixture {self.top}/@snapshots/@fixture/CLEAN && printf original-feature-state > {self.top}/@fixture/user/.config/example/token && printf host-owned-state > {self.top}/@fixture/shared/token");
         print("Enabled feature and host contributions persist together");

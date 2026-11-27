@@ -1,5 +1,4 @@
 import Library.Testing;
-import Library.Vector;
 import ../../config/pkgs/utils/nixosctl/lib/simulator/qemu/VmProvisioner.btrc;
 
 int main() {

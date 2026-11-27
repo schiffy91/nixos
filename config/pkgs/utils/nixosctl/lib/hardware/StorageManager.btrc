@@ -1,8 +1,7 @@
-import Library.Console;
-import Library.FileSystem;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../core/Interactive.btrc;
 import ../core/NixosLog.btrc;
 
@@ -25,7 +24,7 @@ class StorageManager {
         if (!FileSystem.exists("/etc/nixos-storage")) { return volumes; }
         for line in Strings.split(FileSystem.readText("/etc/nixos-storage"), "\n") {
             Vector<string> fields = Strings.split(line, "\t");
-            if (fields.len >= 4 && !fields.get(0).trim().isEmpty()) { volumes.push(fields); }
+            if (fields.length >= 4 && !fields.get(0).trim().isEmpty()) { volumes.push(fields); }
         }
         return volumes;
     }
@@ -40,18 +39,18 @@ class StorageManager {
     public StorageManager(string name = "") {
         self.shell = UnixShell();
         Vector<Vector<string>> volumes = StorageManager.declared();
-        if (volumes.len == 0) { throw "This machine declares no external storage (settings.disk.storage)."; }
+        if (volumes.length == 0) { throw "This machine declares no external storage (settings.disk.storage)."; }
         string known = Strings.join(StorageManager.names(), ", ");
-        if (name.isEmpty() && volumes.len > 1) { throw f"This machine declares several volumes; name one: {known}."; }
+        if (name.isEmpty() && volumes.length > 1) { throw f"This machine declares several volumes; name one: {known}."; }
         for fields in volumes {
-            if (!name.isEmpty() && !fields.get(0).equals(name)) { continue; }
+            if (!name.isEmpty() && fields.get(0) != name) { continue; }
             self.name = fields.get(0);
             self.label = fields.get(1);
             self.mountPoint = fields.get(2);
             self.keyFile = fields.get(3);
-            if (fields.len > 4) { self.library = fields.get(4); }
-            if (fields.len > 5) { self.driveFolder = fields.get(5); }
-            if (fields.len > 6 && !fields.get(6).trim().isEmpty()) { self.owner = fields.get(6).trim(); }
+            if (fields.length > 4) { self.library = fields.get(4); }
+            if (fields.length > 5) { self.driveFolder = fields.get(5); }
+            if (fields.length > 6 && !fields.get(6).trim().isEmpty()) { self.owner = fields.get(6).trim(); }
             return;
         }
         throw f"This machine declares no volume named {name}; it declares: {known}.";
@@ -73,7 +72,7 @@ class StorageManager {
 
     class int overview() {
         Vector<string> names = StorageManager.names();
-        if (names.len == 0) {
+        if (names.length == 0) {
             Console.log("This machine declares no external storage (settings.disk.storage).");
             return 1;
         }
@@ -109,7 +108,7 @@ class StorageManager {
         }
         string disk = self.output(f"lsblk -ndo PKNAME {ShellWords.quote(device)}");
         string whole = disk.isEmpty() ? device : "/dev/" + disk;
-        if (!self.output(f"lsblk -nro MOUNTPOINTS {ShellWords.quote(whole)} | grep -v '^/run/media/' | grep -c . || true").equals("0")) { throw f"{whole} holds a mounted filesystem; it is not a device to format."; }
+        if (self.output(f"lsblk -nro MOUNTPOINTS {ShellWords.quote(whole)} | grep -v '^/run/media/' | grep -c . || true") != "0") { throw f"{whole} holds a mounted filesystem; it is not a device to format."; }
     }
 
     // What is on the device now, and whether all of it is safe to lose: only the library, and all of it on the Drive.
@@ -121,10 +120,10 @@ class StorageManager {
         }
         Vector<string> foreign = [];
         for name in FileSystem.listDir(mount) {
-            if (!name.equals(self.library) && !name.equals("lost+found") && !name.startsWith(".Trash")) { foreign.push(name); }
+            if (name != self.library && name != "lost+found" && !name.startsWith(".Trash")) { foreign.push(name); }
         }
-        if (foreign.len > 0 && self.library.isEmpty()) { throw f"The device holds files: {Strings.join(foreign.sorted(), ", ")}. Move them off it first."; }
-        if (foreign.len > 0) { throw f"The device holds more than {self.library}: {Strings.join(foreign.sorted(), ", ")}. Move it off the device first."; }
+        if (foreign.length > 0 && self.library.isEmpty()) { throw f"The device holds files: {Strings.join(foreign.sorted(), ", ")}. Move them off it first."; }
+        if (foreign.length > 0) { throw f"The device holds more than {self.library}: {Strings.join(foreign.sorted(), ", ")}. Move it off the device first."; }
         if (self.library.isEmpty() || !FileSystem.isDir(f"{mount}/{self.library}")) { return; }
         NixosLog.info(f"Checking that everything in {mount}/{self.library} is on the Drive (every file is read once)...");
         if (!self.shell.run(f"drive adopt {ShellWords.quote(mount + "/" + self.library)} {ShellWords.quote(self.driveFolder)} --check", stdout=COMMAND_OUTPUT_STREAM, stderr=COMMAND_OUTPUT_STREAM, logFailure=false).ok()) {

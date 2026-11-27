@@ -1,9 +1,7 @@
-import Library.Console;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 import ./QemuFirmware.btrc;
@@ -70,7 +68,7 @@ class VmStateStore {
     }
 
     public void requireParentState() {
-        if (self.spec.parentState.equals("root") || self.spec.parentState.isEmpty()) { return; }
+        if (self.spec.parentState == "root" || self.spec.parentState.isEmpty()) { return; }
         if (!FileSystem.exists(self.spec.parentHashFile())) {
             NixosLog.fatal(f"Missing parent state {self.spec.parentState}; run its test first");
         }
@@ -91,21 +89,21 @@ class VmStateStore {
 
     public void inheritParentFirmwareArgs() {
         if (!FileSystem.exists(self.parentMetadataPath())) { return; }
-        var metadata = JSONValue.readFile(self.parentMetadataPath());
-        if ((metadata.has("uefi") ? metadata.get("uefi").asString() : "false").equals("true") && !self.spec.args.has("uefi") && !self.spec.args.has("uefiDisk")) {
+        var metadata = JSONValue.parse(Path.readAll(self.parentMetadataPath()));
+        if ((metadata.has("uefi") ? metadata.get("uefi").asString() : "false") == "true" && !self.spec.args.has("uefi") && !self.spec.args.has("uefiDisk")) {
             self.spec.setArg("uefiDisk", "true");
         }
-        if ((metadata.has("secureBoot") ? metadata.get("secureBoot").asString() : "false").equals("true") && !self.spec.args.has("secureBoot")) {
+        if ((metadata.has("secureBoot") ? metadata.get("secureBoot").asString() : "false") == "true" && !self.spec.args.has("secureBoot")) {
             self.spec.setArg("secureBoot", "true");
         }
-        if ((metadata.has("tpm2") ? metadata.get("tpm2").asString() : "false").equals("true") && !self.spec.args.has("tpm2")) {
+        if ((metadata.has("tpm2") ? metadata.get("tpm2").asString() : "false") == "true" && !self.spec.args.has("tpm2")) {
             self.spec.setArg("tpm2", "true");
         }
     }
 
     public void inheritState() {
         self.requireParentState();
-        if (self.spec.parentState.equals("root") || self.spec.parentState.isEmpty()) { return; }
+        if (self.spec.parentState == "root" || self.spec.parentState.isEmpty()) { return; }
         if (!FileSystem.exists(self.parentWorkDirFile())) {
             NixosLog.fatal(f"Parent state {self.spec.parentState} has no workDir record");
         }
@@ -202,7 +200,7 @@ class VmStateStore {
         var lines = Strings.split(result.stdout(), "\n");
         for line in lines {
             var fields = self.words(line);
-            if (fields.len >= 2 && fields.get(1).equals(name)) { return true; }
+            if (fields.length >= 2 && fields.get(1) == name) { return true; }
         }
         return false;
     }
@@ -215,7 +213,7 @@ class VmStateStore {
         var recorded = "no";
         if (FileSystem.exists(self.spec.stateHashFile())) {
             var savedHash = Path.readAll(self.spec.stateHashFile()).trim();
-            recorded = savedHash.equals(self.spec.stateHash) ? "yes" : "stale";
+            recorded = savedHash == self.spec.stateHash ? "yes" : "stale";
         }
         Console.log("State:     " + self.spec.state);
         Console.log("Hash:      " + self.spec.stateHash);

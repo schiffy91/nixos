@@ -1,7 +1,4 @@
-import Library.CLI;
-import Library.JSON;
-import Library.Strings;
-import Library.Vector;
+import Library.System.CLI;
 import ./SteamLibrary.btrc;
 
 class SteamConfiguration {
@@ -35,9 +32,9 @@ class SteamConfiguration {
     }
 
     class string inputValue(string mode) {
-        if (mode.equals("disabled")) { return "0"; }
-        if (mode.equals("default")) { return "1"; }
-        if (mode.equals("enabled")) { return "2"; }
+        if (mode == "disabled") { return "0"; }
+        if (mode == "default") { return "1"; }
+        if (mode == "enabled") { return "2"; }
         throw f"Invalid Steam Input mode: {mode}";
     }
 
@@ -68,8 +65,8 @@ class SteamConfiguration {
         Vector<string> ids = [];
         for game in self.library.games() {
             var name = game.manifest.get("name").asString();
-            if (name.equals("Steamworks Common Redistributables") || name.startsWith("Proton ") || name.startsWith("Steam Linux Runtime")) { continue; }
-            if (self.selected.len == 0 || self.selected.contains(game.id)) { ids.push(game.id); }
+            if (name == "Steamworks Common Redistributables" || name.startsWith("Proton ") || name.startsWith("Steam Linux Runtime")) { continue; }
+            if (self.selected.length == 0 || self.selected.contains(game.id)) { ids.push(game.id); }
         }
         return ids;
     }
@@ -88,7 +85,7 @@ class SteamConfiguration {
             var before = document.stringify();
             var mapping = SteamVdf.at(document, ["InstallConfigStore", "Software", "Valve", "Steam", "CompatToolMapping"]);
             // A wildcard priority of 250 also hijacks native Steam runtimes.
-            if (self.selected.len == 0) { mapping.set("0", SteamConfiguration.compatibility(self.defaultTool, "75")); }
+            if (self.selected.length == 0) { mapping.set("0", SteamConfiguration.compatibility(self.defaultTool, "75")); }
             for id in ids {
                 var app = self.declared.get(id);
                 if (app.has("compatTool") && app.get("compatTool").isNull()) { continue; }

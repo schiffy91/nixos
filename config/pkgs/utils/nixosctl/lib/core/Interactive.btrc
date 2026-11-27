@@ -1,10 +1,8 @@
-import Library.Console;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
-import Library.Terminal;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
+import Library.System.Terminal;
 import ./NixosLog.btrc;
 
 class Interactive {
@@ -22,16 +20,16 @@ class Interactive {
 
     class string confirmationFor(string response) {
         var normalized = response.toLower().trim();
-        if (normalized.equals("y") || normalized.equals("yes")) { return "yes"; }
-        if (normalized.equals("n") || normalized.equals("no")) { return "no"; }
+        if (normalized == "y" || normalized == "yes") { return "yes"; }
+        if (normalized == "n" || normalized == "no") { return "no"; }
         return "";
     }
 
     public bool confirm(string prompt) {
         for (int attempt = 0; attempt < Interactive.maxPromptAttempts(); attempt++) {
             var answer = Interactive.confirmationFor(self.ask(f"{prompt} (y/n):"));
-            if (answer.equals("yes")) { return true; }
-            if (answer.equals("no")) { return false; }
+            if (answer == "yes") { return true; }
+            if (answer == "no") { return false; }
             Console.error("Invalid input. Enter 'y' or 'n'.");
         }
         NixosLog.error("No answer; taking that as no.");
@@ -46,7 +44,7 @@ class Interactive {
         while (true) {
             var first = self.askPassword(prompt);
             var second = self.askPassword("Confirm password");
-            if (first.equals(second)) { return first; }
+            if (first == second) { return first; }
             NixosLog.error("Passwords do not match.");
         }
         return "";
@@ -66,18 +64,18 @@ class Interactive {
         for entry in registry.elements() {
             candidates.push(PathTools.join(hostsPath, entry.get("path").asString()));
         }
-        if (candidates.len == 0) {
+        if (candidates.length == 0) {
             NixosLog.fatal(f"No host files found under {hostsPath}");
         }
         for (int attempt = 0; attempt < Interactive.maxPromptAttempts(); attempt++) {
-            for (int i = 0; i < candidates.len; i++) {
+            for (int i = 0; i < candidates.length; i++) {
                 var path = candidates.get(i);
                 var hostName = PathTools.basename(PathTools.dirname(path));
                 var arch = PathTools.basename(PathTools.dirname(PathTools.dirname(path)));
                 Console.error(f"{i + 1}) {hostName} ({arch})");
             }
             var selected = Strings.toInt(self.ask(">").trim()) - 1;
-            if (selected >= 0 && selected < candidates.len) {
+            if (selected >= 0 && selected < candidates.length) {
                 return candidates.get(selected);
             }
             NixosLog.error("Invalid choice.");

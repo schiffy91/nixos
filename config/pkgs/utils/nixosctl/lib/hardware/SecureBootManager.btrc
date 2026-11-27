@@ -1,8 +1,5 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Map;
-import Library.Process;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
 import ../core/Interactive.btrc;
 import ../core/NixosLog.btrc;
 import ../NixosConfig.btrc;
@@ -36,7 +33,7 @@ class SecureBootManager {
         var parent = "/";
         for component in Strings.split(bundle, "/") {
             if (component.isEmpty()) { continue; }
-            if (component.equals(".") || component.equals("..")) { throw "Invalid Secure Boot key bundle path"; }
+            if (component == "." || component == "..") { throw "Invalid Secure Boot key bundle path"; }
             parent = PathTools.join(parent, component);
             if (!FileStatus(parent).isMissing()) { RootSecretFile.requireRootDirectory(parent); }
         }
@@ -75,7 +72,7 @@ class SecureBootManager {
 
     public void requireUnchanged(Map<string, Bytes> expected, Map<string, Bytes> actual, Vector<string> names) {
         for name in names {
-            if (!expected.get(name).equals(actual.get(name))) { throw f"Firmware {name} changed unexpectedly"; }
+            if (expected.get(name) != actual.get(name)) { throw f"Firmware {name} changed unexpectedly"; }
         }
     }
 
@@ -105,7 +102,7 @@ class SecureBootManager {
             if (!read.ok()) { throw "Cannot read retained image command line"; }
             bytes = read.value();
         } finally { file.close(); }
-        int end = bytes.len;
+        int end = bytes.length;
         while (end > 0 && bytes.get(end - 1) == 0) { end--; }
         var text = bytes.slice(0, end);
         if (!text.isNulFreeUtf8()) { throw "Invalid retained image command line"; }
@@ -115,9 +112,9 @@ class SecureBootManager {
         for word in Strings.split(commandLine, " ") {
             if (!word.startsWith("init=")) { continue; }
             if (!system.isEmpty() || !word.startsWith("init=/nix/store/") || !word.endsWith("/init")) { throw "Ambiguous retained image init"; }
-            system = word.substring(5, word.length() - 10);
+            system = word.substring(5, word.length - 10);
         }
-        if (system.isEmpty() || system.contains("/../") || !FileSystem.realPath(system).equals(system)) { throw "Cannot identify retained image system"; }
+        if (system.isEmpty() || system.contains("/../") || FileSystem.realPath(system) != system) { throw "Cannot identify retained image system"; }
         return system;
     }
 
@@ -143,11 +140,11 @@ class SecureBootManager {
                 var generation = SecureBootVerification.generation(image);
                 var profile = f"/nix/var/nix/profiles/system-{generation}-link";
                 var system = self.imageSystem(boot + "/EFI/Linux/" + image, scratch.path());
-                var matches = system.equals(FileSystem.realPath(profile));
+                var matches = system == FileSystem.realPath(profile);
                 var specialisations = profile + "/specialisation";
                 if (FileSystem.isDir(specialisations)) {
                     for name in FileSystem.listDir(specialisations) {
-                        if (system.equals(FileSystem.realPath(specialisations + "/" + name))) { matches = true; }
+                        if (system == FileSystem.realPath(specialisations + "/" + name)) { matches = true; }
                     }
                 }
                 if (!matches) { throw f"Orphaned or mismatched retained image {image}; boot the signed generation and rebuild/prune the old boot menu"; }
@@ -166,7 +163,7 @@ class SecureBootManager {
             for name in FileSystem.listDir(boot + "/loader/entries") {
                 if (!name.toLower().endsWith(".conf")) { continue; }
                 var text = Path.readAll(boot + "/loader/entries/" + name);
-                if (!self.config.evalBool("config.settings.disk.recovery.enable") || !name.equals("nixos-recovery.conf") || !SecureBootVerification.recoveryEntry(text)) {
+                if (!self.config.evalBool("config.settings.disk.recovery.enable") || name != "nixos-recovery.conf" || !SecureBootVerification.recoveryEntry(text)) {
                     throw "Retire legacy loader entries before removing PK; keep the verified signed recovery entry";
                 }
             }
@@ -222,7 +219,7 @@ class SecureBootManager {
         NixosRebuilder(self.config).update(options);
         self.requireVerified();
         var checked = self.keys(false);
-        if (!checked.stringify().equals(report.stringify())) { throw "Signing keys changed during preparation"; }
+        if (checked.stringify() != report.stringify()) { throw "Signing keys changed during preparation"; }
         Console.log(report.document());
         if (self.config.evalBool("config.settings.disk.recovery.enable")) {
             var recovery = self.config.evalString("config.settings.disk.recovery.mountPoint");
@@ -245,13 +242,13 @@ class SecureBootManager {
         var before = self.databases();
         var report = self.keys(false);
         self.requireOwnership(before, report);
-        if (action.equals("prepare")) {
+        if (action == "prepare") {
             self.prepareImages();
             self.requireUnchanged(before, self.databases(), ["PK", "KEK", "db"]);
             return;
         }
         var present = !before.get("PK").isEmpty();
-        if (action.equals("enable")) {
+        if (action == "enable") {
             if (present) {
                 for name in ["PK", "KEK", "db"] {
                     if (!self.owns(before, report, name)) { throw f"Our PK is enrolled but {name} is missing; inspect and restore the incomplete firmware policy before enabling"; }
@@ -275,14 +272,14 @@ class SecureBootManager {
                 self.sbctl(f"enroll-keys --partial {name} --ignore-immutable");
                 var after = self.databases();
                 for other in ["PK", "KEK", "db"] {
-                    if (!other.equals(name)) { self.requireUnchanged(current, after, [other]); }
+                    if (other != name) { self.requireUnchanged(current, after, [other]); }
                 }
                 if (!self.owns(after, report, name)) { throw f"Enrollment did not establish our {name}; inspect firmware state before retrying"; }
                 current = after;
             }
             NixosLog.info("Our keys are enrolled. Reboot, then check secure-boot status for enforcement");
-        } else if (action.equals("disable")) {
-            if (!self.config.target().equals(self.config.secureBootTarget())) { throw "Prepare and boot the signed configuration before removing PK"; }
+        } else if (action == "disable") {
+            if (self.config.target() != self.config.secureBootTarget()) { throw "Prepare and boot the signed configuration before removing PK"; }
             self.requireVerified();
             self.requireNoEnrollment(true);
             if (!present) {

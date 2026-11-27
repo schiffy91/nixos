@@ -1,14 +1,12 @@
-import Library.Bytes;
-import Library.CLI;
-import Library.Process;
-import Library.Strings;
+import Library.System.CLI;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import Library.Testing;
-import Library.Timer;
 import ./ProcessProbe.btrc;
 
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    if (args.count() == 2 && args.get(0) == "--check-fd") {
+    if (args.length == 2 && args.get(0) == "--check-fd") {
         return ProcessProbe.descriptorClosed(Strings.toInt(args.get(1))) ? 0 : 1;
     }
     ProcessProbe.ignoreBrokenPipe();

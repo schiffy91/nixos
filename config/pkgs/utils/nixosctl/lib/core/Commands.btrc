@@ -1,9 +1,6 @@
-import Library.CLI;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Platform;
-import Library.Strings;
-import Library.Vector;
+import Library.System.CLI;
+import Library.System.FileSystem;
+import Library.System.Platform;
 
 class CommandEntry {
     public string name;
@@ -55,7 +52,7 @@ class AppRegistry {
         var path = Environment.get("NIXOSCTL_APPS", "/etc/nixosctl/apps.json");
         self.apps = JSONValue.makeObject();
         if (FileSystem.isFile(path)) {
-            var parsed = JSONValue.readFile(path);
+            var parsed = JSONValue.parse(Path.readAll(path));
             if (parsed.isObject()) { self.apps = parsed; }
         }
     }
@@ -94,24 +91,24 @@ class Completion {
     class Vector<string> candidates(Vector<string> words, AppRegistry registry) {
         Vector<string> result = [];
         var current = "";
-        if (!words.isEmpty()) { current = words.get(words.len - 1); }
-        if (words.len <= 1) {
+        if (!words.isEmpty()) { current = words.get(words.length - 1); }
+        if (words.length <= 1) {
             for entry in CommandCatalog.commands() { Completion.offer(result, current, entry.name, entry.description); }
             return result;
         }
         var command = words.get(0);
-        if (command.equals("apps")) {
-            if (words.len == 2) { for app in registry.names() { Completion.offer(result, current, app, registry.description(app)); } }
-            if (words.len == 3) {
+        if (command == "apps") {
+            if (words.length == 2) { for app in registry.names() { Completion.offer(result, current, app, registry.description(app)); } }
+            if (words.length == 3) {
                 var app = words.get(1);
                 for name in registry.commands(app) { Completion.offer(result, current, name, registry.commandDescription(app, name)); }
             }
             return result;
         }
         for entry in CommandCatalog.commands() {
-            if (!entry.name.equals(command)) { continue; }
+            if (entry.name != command) { continue; }
             for word in entry.words {
-                if (word.startsWith("--") || words.len == 2) { Completion.offer(result, current, word, ""); }  // actions only directly after the command
+                if (word.startsWith("--") || words.length == 2) { Completion.offer(result, current, word, ""); }  // actions only directly after the command
             }
         }
         return result;

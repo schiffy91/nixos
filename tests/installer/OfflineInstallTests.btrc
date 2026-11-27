@@ -1,5 +1,5 @@
 
-import Library.Strings;
+import Library.Core.Text.Strings;
 import ../../config/pkgs/utils/nixosctl/lib/Installer.btrc;
 
 string manifest() {
@@ -14,7 +14,7 @@ string manifest() {
 }
 
 void expectEntry(string host, string target, string field, string expected) {
-    assert(Installer.prebuiltEntryIn(manifest(), host, target, field).equals(expected));
+    assert(Installer.prebuiltEntryIn(manifest(), host, target, field) == expected);
 }
 
 int main() {
@@ -28,10 +28,10 @@ int main() {
     expectEntry("STEAM-DECK-OLED", "Standard-Boot", "toplevel", "");
     expectEntry("STEAM-DECK-OLED-x86_64", "Standard-Boot", "system", "");  /* the bug that shipped */
 
-    assert(Installer.prebuiltEntryIn("{}", "STEAM-DECK-OLED", "Standard-Boot", "system").equals(""));
-    assert(Installer.prebuiltEntryIn("[]", "STEAM-DECK-OLED", "Standard-Boot", "system").equals(""));
+    assert(Installer.prebuiltEntryIn("{}", "STEAM-DECK-OLED", "Standard-Boot", "system") == "");
+    assert(Installer.prebuiltEntryIn("[]", "STEAM-DECK-OLED", "Standard-Boot", "system") == "");
     assert(Installer.prebuiltEntryIn("{\"STEAM-DECK-OLED-Standard-Boot\":\"/nix/store/old-flat-format\"}",
-        "STEAM-DECK-OLED", "Standard-Boot", "system").equals(""));
+        "STEAM-DECK-OLED", "Standard-Boot", "system") == "");
 
     var source = Installer.installSourceFor("/nix/store/aaa-nixos-system", "'/mnt/etc/nixos#STEAM-DECK-OLED-Standard-Boot'");
     assert(Strings.find(source, "--system", 0) >= 0);
@@ -51,7 +51,7 @@ int main() {
     assert(Strings.find(mountCommand, "github:", 0) < 0);
     assert(Strings.find(mountCommand, "/nix/store/ccc-disko-mount", 0) >= 0);
 
-    assert(Installer.diskoCommandFor("", githubFallback).equals(githubFallback));
+    assert(Installer.diskoCommandFor("", githubFallback) == githubFallback);
 
     print("PASS: prebuilt manifest lookup, --system over --flake, disko formats without GitHub");
     return 0;

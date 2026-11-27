@@ -1,5 +1,5 @@
-import Library.Console;
-import Library.CLI;
+import Library.System.Terminal.Console;
+import Library.System.CLI;
 import ./lib/Checks.btrc;
 import ./lib/Publisher.btrc;
 
@@ -9,22 +9,22 @@ int main(int argc, char** argv) {
         var args = CLIArgs(argc, argv);
         var repository = Repository(Environment.get("NIXOS_CONFIG_ROOT", Platform.currentDirectory()));
         var checks = Checks(repository);
-        if (args.command().equals("lint")) { return checks.lint(!args.values.contains("--sources-only")); }
-        if (args.command().equals("publish")) { return CachePublisher(repository.root).run(args); }
-        if (args.command().equals("lsp")) {
+        if (args.command() == "lint") { return checks.lint(!args.values.contains("--sources-only")); }
+        if (args.command() == "publish") { return CachePublisher(repository.root).run(args); }
+        if (args.command() == "lsp") {
             var server = args.require(1, "lsp requires SERVER LANGUAGE [FILE...]");
             var language = args.require(2, "lsp requires SERVER LANGUAGE [FILE...]");
             Vector<string> paths = [];
-            for (int i = 3; i < args.count(); i++) { paths.push(args.get(i)); }
-            if (paths.isEmpty()) { repository.discover(); paths = repository.suffix(language.equals("nix") ? ".nix" : ".btrc"); }
+            for (int i = 3; i < args.length; i++) { paths.push(args.get(i)); }
+            if (paths.isEmpty()) { repository.discover(); paths = repository.suffix(language == "nix" ? ".nix" : ".btrc"); }
             return checks.lsp(server, language, paths) ? 0 : 1;
         }
         if (args.command() == "lsp-shard") {  // one server's share of a language's files; lint starts these
             var usage = "lsp-shard requires SERVER LANGUAGE SHARD COUNT";
             return checks.lspShard(args.require(1, usage), args.require(2, usage), Strings.toInt(args.require(3, usage)), Strings.toInt(args.require(4, usage))) ? 0 : 1;
         }
-        if (args.command().equals("nix-builtins")) { return checks.builtinRegression(args.count() > 1 ? args.get(1) : "nixd") ? 0 : 1; }
+        if (args.command() == "nix-builtins") { return checks.builtinRegression(args.length > 1 ? args.get(1) : "nixd") ? 0 : 1; }
         print("Usage: repo-tools lint [--sources-only] | lsp SERVER LANGUAGE [FILE...] | nix-builtins [SERVER] | publish [OPTIONS]");
-        return args.command().equals("--help") ? 0 : 1;
+        return args.command() == "--help" ? 0 : 1;
     } catch (string error) { Console.error(f"repo-tools: {error}"); return 1; }
 }

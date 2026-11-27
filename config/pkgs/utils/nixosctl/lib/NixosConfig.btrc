@@ -1,9 +1,6 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Map;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ./core/NixosLog.btrc;
 import ./core/NixosPaths.btrc;
 
@@ -60,7 +57,7 @@ class NixosConfig {
     }
 
     class string hostOf(string hostPath) {
-        if (PathTools.basename(hostPath).equals("default.nix")) {
+        if (PathTools.basename(hostPath) == "default.nix") {
             return PathTools.basename(PathTools.dirname(hostPath));
         }
         return Strings.replace(PathTools.basename(hostPath), ".nix", "");
@@ -70,7 +67,7 @@ class NixosConfig {
     class string architectureOf(string hostPath) {
         var parent = PathTools.dirname(hostPath);
         var hostDir = PathTools.basename(parent);
-        if (hostDir.equals(NixosConfig.hostOf(hostPath))) {
+        if (hostDir == NixosConfig.hostOf(hostPath)) {
             return PathTools.basename(PathTools.dirname(parent));
         }
         return hostDir;
@@ -113,7 +110,7 @@ class NixosConfig {
         if (!FileSystem.exists(lockPath)) {
             NixosLog.fatal(f"Missing flake lock: {lockPath}");
         }
-        var node = JSONValue.readFile(lockPath).get("nodes").get(inputName).get("locked");
+        var node = JSONValue.parse(Path.readAll(lockPath)).get("nodes").get(inputName).get("locked");
         var rev = node.has("rev") ? node.get("rev").asString() : "";
         if (rev.isEmpty()) {
             NixosLog.fatal(f"flake.lock is missing locked rev for input: {inputName}");
@@ -188,7 +185,7 @@ class NixosConfig {
 
     public bool evalBool(string attribute) {
         var value = self.evalJson(attribute);
-        return value.equals("true");
+        return value == "true";
     }
 
     public string standardTarget() { return "Standard-Boot"; }

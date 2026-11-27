@@ -1,9 +1,9 @@
-import Library.CLI;
+import Library.System.CLI;
 import unlock.LuksVolume;
 
 int main(int argc, char** argv) {
     var arguments = CLIArgs(argc, argv);
-    if (arguments.count() != 2) { return 2; }
+    if (arguments.length != 2) { return 2; }
     var unlocked = false;
     try {
         var volume = LuksVolume(arguments.get(0));
@@ -15,5 +15,5 @@ int main(int argc, char** argv) {
             key.close();
         } finally { passphrase.close(); volume.close(); }
     } catch (string error) {}
-    return unlocked == arguments.get(1).equals("1") ? 0 : 1;
+    return unlocked == (arguments.get(1) == "1") ? 0 : 1;
 }

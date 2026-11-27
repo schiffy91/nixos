@@ -1,17 +1,17 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import ./Capture.btrc;
 
 int main(int argc, char** argv) {
     try {
         var args = CLICommandLine.parseFrom(CLIArgs(argc, argv), 0);
         if (!args.ok()) { throw args.errors.join("; "); }
-        if (args.has("--help") || args.operand(0).equals("-h")) {
+        if (args.has("--help") || args.operand(0) == "-h") {
             print("Usage: hdr-screencast-test [--kwin STORE_PATH] [--mode shm-sdr|shm-pq|hdr10] [--timeout SECONDS] [--keep-going]");
             return 0;
         }
         for name in args.optionNames {
-            if (!name.equals("--kwin") && !name.equals("--mode") && !name.equals("--timeout") && !name.equals("--keep-going")) { throw f"Unknown option: {name}"; }
+            if (name != "--kwin" && name != "--mode" && name != "--timeout" && name != "--keep-going") { throw f"Unknown option: {name}"; }
         }
         if (args.operandCount() != 0) { throw "Unexpected positional argument"; }
         var timeout = CaptureEvidence.integer(args.option("--timeout", "240"));

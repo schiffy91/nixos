@@ -4,10 +4,10 @@ class PresetLinks {
     class string path(string prefix, string name) {
         var parent = PathTools.dirname(name);
         var leaf = PathTools.basename(name);
-        if (parent.equals("Controls") && leaf.endsWith(".ini")) {
+        if (parent == "Controls" && leaf.endsWith(".ini")) {
             return PathTools.join(ModTree.inside(prefix, "drive_c/users/steamuser/Documents/Assetto Corsa/cfg/controllers/savedsetups"), leaf);
         }
-        if (!name.endsWith(".cmpreset") || parent.equals(".") || leaf.isEmpty()) { throw f"Expected a CM category and .cmpreset filename: {name}"; }
+        if (!name.endsWith(".cmpreset") || parent == "." || leaf.isEmpty()) { throw f"Expected a CM category and .cmpreset filename: {name}"; }
         var folder = f"{prefix}/drive_c/users/steamuser/AppData/Local/AcTools Content Manager/Presets";
         return PathTools.join(ModTree.inside(folder, parent), leaf);
     }
@@ -37,8 +37,8 @@ class PresetLinks {
             if (previous.has(name) && (!previous.get(name).isString() || !PathTools.isAbsolute(previous.get(name).asString()))) { throw f"Invalid preset manifest entry: {name}"; }
             if (FileSystem.isSymlink(local)) {
                 var target = FileSystem.readLink(local);
-                if ((!previous.has(name) || !target.equals(previous.get(name).asString()))
-                    && (!desired.has(name) || !target.equals(desired.get(name).asString()))) { throw f"Unexpected preset symlink: {local}"; }
+                if ((!previous.has(name) || target != previous.get(name).asString())
+                    && (!desired.has(name) || target != desired.get(name).asString())) { throw f"Unexpected preset symlink: {local}"; }
                 if (!FileSystem.isFile(local)) { throw f"Preset symlink target is missing: {local}"; }
             } else if (FileSystem.exists(local) && !FileSystem.isFile(local)) { throw f"Expected a preset file: {local}"; }
             if (!desired.has(name)) { continue; }
@@ -46,7 +46,7 @@ class PresetLinks {
             if (FileSystem.exists(target) && !FileSystem.isFile(target)) { throw f"Expected a preset file: {target}"; }
             if (!FileSystem.isFile(local) && !FileSystem.isFile(target)) { throw f"Saved preset is missing from both {local} and {target}"; }
             if (FileSystem.isFile(local) && FileSystem.isFile(target)
-                && !AssettoMods.digest(local).equals(AssettoMods.digest(target))) { throw f"Preset copies differ; both are preserved: {local} and {target}"; }
+                && AssettoMods.digest(local) != AssettoMods.digest(target)) { throw f"Preset copies differ; both are preserved: {local} and {target}"; }
         }
         for name in names {
             var local = PresetLinks.path(prefix, name);
@@ -56,7 +56,7 @@ class PresetLinks {
             }
             var target = desired.get(name).asString();
             if (!FileSystem.isFile(target)) { ModTree.copy(local, target); }
-            if (FileSystem.isSymlink(local) && FileSystem.readLink(local).equals(target)) { continue; }
+            if (FileSystem.isSymlink(local) && FileSystem.readLink(local) == target) { continue; }
             ModTree.directory(PathTools.dirname(local));
             var temporary = f"{local}.nix-link";
             if (FileSystem.symlink(target, temporary) != 0 || FileSystem.rename(temporary, local) != 0) { throw f"Cannot link preset: {local}"; }

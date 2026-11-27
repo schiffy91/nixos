@@ -1,9 +1,7 @@
-import Library.Console;
-import Library.Timer;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 import ./SshClient.btrc;
@@ -23,16 +21,16 @@ class VmProvisioner {
     class string keyCodeFor(string character) {
         if (Strings.find("abcdefghijklmnopqrstuvwxyz", character, 0) >= 0) { return character; }
         if (Strings.find("0123456789", character, 0) >= 0) { return character; }
-        if (character.equals("-")) { return "minus"; }
-        if (character.equals(".")) { return "dot"; }
-        if (character.equals("/")) { return "slash"; }
-        if (character.equals(" ")) { return "spc"; }
+        if (character == "-") { return "minus"; }
+        if (character == ".") { return "dot"; }
+        if (character == "/") { return "slash"; }
+        if (character == " ") { return "spc"; }
         return "";
     }
 
     class Vector<string> keyCodesFor(string text) {
         Vector<string> codes = [];
-        for (int i = 0; i < text.len(); i++) {
+        for (int i = 0; i < text.length; i++) {
             var code = VmProvisioner.keyCodeFor(text.substring(i, 1));
             if (code.isEmpty()) { return []; }
             codes.push(code);
@@ -42,7 +40,7 @@ class VmProvisioner {
 
     public bool sendKeys(string text) {
         var codes = VmProvisioner.keyCodesFor(text);
-        if (codes.len != text.len()) { NixosLog.fatal(f"No key code for part of {text}"); }
+        if (codes.length != text.length) { NixosLog.fatal(f"No key code for part of {text}"); }
         for code in codes {
             var command = f"{{\"execute\":\"send-key\",\"arguments\":{{\"keys\":[{{\"type\":\"qcode\",\"data\":\"{code}\"}}],\"hold-time\":100}}}}";
             if (!self.remote.qmp(command, 10).ok()) { return false; }
@@ -155,7 +153,7 @@ class VmProvisioner {
         var bootTargetName = self.spec.args.getOrDefault("bootTarget", "Standard-Boot");
         var encryption = self.spec.args.getOrDefault("encryption", "false");
         var luksPass = "testpass123";
-        var secureBootTarget = bootTargetName.equals("Secure-Boot");
+        var secureBootTarget = bootTargetName == "Secure-Boot";
         var hostDir = "/etc/nixos/config/hosts/" + self.spec.arch + "/VM-TEST";
         var hostPath = hostDir + "/default.nix";
         var passwordHash = "$6$vmtest$R1jdYquxXuZE.kHaZb1YrcvsTVODhhOlZdmxLRBJaAcVvhF79ZCGL4vnxluk.OLQFZW.xXgHj.1HDRFmm5cdB.";  /* testpass123 */
@@ -168,7 +166,7 @@ class VmProvisioner {
         var localConfig = local.stringify() + "\n";
         Vector<string> commands = [];
         commands.push("set -e");
-        if (encryption.equals("true")) {
+        if (encryption == "true") {
             commands.push("install -d -m 700 /run/nixosctl-install");
             commands.push("(umask 077; " + self.writeTextCommand(luksPass, "/run/nixosctl-install/passphrase") + ")");
         }
@@ -258,7 +256,7 @@ class VmProvisioner {
     public bool installNixosGuest() {
         var diskTarget = "VM-TEST-Disk-Operation";
         var bootTargetName = self.spec.args.getOrDefault("bootTarget", "Standard-Boot");
-        var secureBootTarget = bootTargetName.equals("Secure-Boot");
+        var secureBootTarget = bootTargetName == "Secure-Boot";
         var bootTarget = "VM-TEST-" + bootTargetName;
         var substituter = self.spec.args.getOrDefault("substituter", "");
         var localStore = "";  // the options that add this host's store to where nix fetches from
@@ -295,7 +293,7 @@ class VmProvisioner {
             "export HOME",
             "rm -f /tmp/nixos-install.pipe",
             "mkfifo /tmp/nixos-install.pipe",
-            "tee /tmp/nixos-install.log < /tmp/nixos-install.pipe > /dev/" + (self.spec.arch.equals("aarch64") ? "ttyAMA0" : "ttyS0") + " & teepid=$!",
+            "tee /tmp/nixos-install.log < /tmp/nixos-install.pipe > /dev/" + (self.spec.arch == "aarch64" ? "ttyAMA0" : "ttyS0") + " & teepid=$!",
             "sh /tmp/nixos-install.sh > /tmp/nixos-install.pipe 2>&1 < /dev/null",
             "code=$?",
             "wait $teepid || true",

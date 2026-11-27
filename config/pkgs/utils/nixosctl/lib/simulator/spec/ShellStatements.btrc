@@ -1,5 +1,3 @@
-import Library.Strings;
-import Library.Vector;
 
 // A statement written `! command` does not stop a step: `set -e` ignores a negated command, so the script
 // goes on to print whatever the step expects. A check that something is absent is written

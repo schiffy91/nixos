@@ -1,4 +1,4 @@
-import Library.Graph;
+import Library.System.Graph;
 import Library.Testing;
 import ../../config/pkgs/utils/nixosctl/lib/simulator/spec/VmSpecParser.btrc;
 import ../../config/pkgs/utils/nixosctl/lib/simulator/spec/ShellStatements.btrc;

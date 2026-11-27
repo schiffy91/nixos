@@ -1,7 +1,6 @@
-import Library.FileSystem;
-import Library.Process;
-import Library.Strings;
-import Library.Timer;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 
@@ -28,7 +27,7 @@ class QemuSerial {
 
     public string stripLeadingSlash(string path) {
         if (path.startsWith("/")) {
-            return path.substring(1, path.len() - 1);
+            return path.substring(1, path.length - 1);
         }
         return path;
     }
@@ -36,7 +35,7 @@ class QemuSerial {
     public string valueAfterLinePrefix(string text, string prefix, int start) {
         var pos = Strings.find(text, prefix, start);
         if (pos < 0) { return ""; }
-        pos = pos + prefix.len();
+        pos = pos + prefix.length;
         var end = pos;
         while (text[end] != '\0' && text[end] != '\n') {
             end++;
@@ -45,7 +44,7 @@ class QemuSerial {
     }
 
     public void extractBootSerial() {
-        if (!self.spec.arch.equals("x86_64")) { return; }
+        if (self.spec.arch != "x86_64") { return; }
         if (FileSystem.exists(self.bootAppendFile())) { return; }
         FileSystem.mkdirp(self.bootDir());
 

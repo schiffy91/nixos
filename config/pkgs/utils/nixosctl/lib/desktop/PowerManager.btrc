@@ -1,7 +1,4 @@
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.Process;
 
 class PowerManager {
     class Vector<string> parseProfiles(string text) {
@@ -10,7 +7,7 @@ class PowerManager {
         if (!data.isArray()) { return profiles; }
         for entry in data.elements() {
             var profile = entry.get("Profile").get("data").asString();
-            if (profile.equals("performance") || profile.equals("balanced") || profile.equals("power-saver")) {
+            if (profile == "performance" || profile == "balanced" || profile == "power-saver") {
                 if (!profiles.contains(profile)) { profiles.push(profile); }
             }
         }
@@ -34,8 +31,8 @@ class PowerManager {
     }
 
     class string label(string profile) {
-        if (profile.equals("performance")) { return "Performance"; }
-        if (profile.equals("balanced")) { return "Balanced"; }
+        if (profile == "performance") { return "Performance"; }
+        if (profile == "balanced") { return "Balanced"; }
         return "Power Saver";
     }
 }

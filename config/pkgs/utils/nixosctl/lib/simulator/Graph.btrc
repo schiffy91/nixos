@@ -1,2 +1,2 @@
-import Library.Graph;
+import Library.System.Graph;
 import ./graph/VmGraphRunner.btrc;

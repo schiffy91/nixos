@@ -1,7 +1,6 @@
-import Library.FileSystem;
-import Library.Platform;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Platform;
+import Library.Core.Text.Strings;
 import ../../lib/ModTree.btrc;
 
 class WineRegistry {
@@ -41,7 +40,7 @@ class WineRegistry {
         for line in Strings.split(original, "\n") {
             if (line.startsWith("[")) {
                 if (inSection && !written) { result.push(desired); written = true; }
-                inSection = line.equals(header) || line.startsWith(header + " ");
+                inSection = line == header || line.startsWith(header + " ");
                 if (inSection) { foundSection = true; }
             }
             if (inSection && line.startsWith(key)) {
@@ -51,7 +50,7 @@ class WineRegistry {
         if (!foundSection) { result.push(header + " 0"); }
         if (!written) { result.push(desired); result.push(""); }
         var updated = result.join("\n");
-        if (!updated.equals(original)) { ModTree.write(path, updated); }
+        if (updated != original) { ModTree.write(path, updated); }
     }
 }
 
@@ -77,7 +76,7 @@ class WinePrefix {
     public int dpi() {
         for line in Strings.split(Path.readAll(f"{self.path}/user.reg"), "\n") {
             if (line.startsWith("\"LogPixels\"=dword:")) {
-                var digits = line.substring(18, line.len() - 18);
+                var digits = line.substring(18, line.length - 18);
                 return WineRegistry.parseHex(digits);
             }
         }

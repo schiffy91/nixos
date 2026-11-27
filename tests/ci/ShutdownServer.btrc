@@ -1,4 +1,4 @@
-import Library.Platform;
+import Library.System.Platform;
 import ../../ci/lib/Lsp.btrc;
 import testkit.Check;
 import ./ProcessProbe.btrc;
@@ -28,16 +28,16 @@ class ShutdownServer {
         while (true) {
             var message = self.receive();
             var method = message.get("method").asString();
-            if (method.equals("initialize") || method.equals("shutdown")) {
+            if (method == "initialize" || method == "shutdown") {
                 var reply = JSONValue.makeObject(); reply.set("id", message.get("id"));
-                reply.set("result", method.equals("initialize") ? JSONValue.parse("{\"capabilities\":{}}") : JSONValue.makeNull());
+                reply.set("result", method == "initialize" ? JSONValue.parse("{\"capabilities\":{}}") : JSONValue.makeNull());
                 self.send(reply);
-            } else if (method.equals("textDocument/didOpen")) {
+            } else if (method == "textDocument/didOpen") {
                 var notification = JSONValue.parse("{\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"diagnostics\":[]}}");
                 notification.get("params").set("uri", message.get("params").get("textDocument").get("uri"));
                 self.send(notification);
-            } else if (method.equals("exit")) {
-                if (Environment.get("LSP_SHUTDOWN_CASE", "").equals("wait-for-eof")) {
+            } else if (method == "exit") {
+                if (Environment.get("LSP_SHUTDOWN_CASE", "") == "wait-for-eof") {
                     while (ProcessProbe.readInputByte() >= 0) {}
                     throw "This server deliberately ignored exit";
                 }

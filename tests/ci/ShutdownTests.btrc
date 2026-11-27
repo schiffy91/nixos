@@ -1,5 +1,4 @@
-import Library.CLI;
-import Library.Timer;
+import Library.System.CLI;
 import testkit.TestDirectory;
 import ./ProcessProbe.btrc;
 
@@ -14,7 +13,7 @@ int main(int argc, char** argv) {
         for scenario in ["normal", "wait-for-eof"] {
             var deadline = MonotonicClock.deadlineAfter(10000);
             var result = ChildProcess.run(client, ["lsp", server, "nix", "sample.nix"], cwd=fixture.path(), environment=[f"LSP_SHUTDOWN_CASE={scenario}"], timeoutMilliseconds=12000);
-            if (scenario.equals("normal")) { Check.exited(result); }
+            if (scenario == "normal") { Check.exited(result); }
             else {
                 Check.that(!result.timedOut && result.code != 0 && result.stderr().contains("before deadline"), "unresponsive shutdown fails by deadline");
                 Check.that(MonotonicClock.before(deadline), "bounded shutdown");

@@ -1,6 +1,6 @@
-import Library.CLI;
-import Library.Console;
-import Library.Process;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.Process;
 import ./ActiveDisplay.btrc;
 import ./WinePrefix.btrc;
 
@@ -9,20 +9,20 @@ int main(int argc, char** argv) {
         var args = CLIArgs(argc, argv);
         var options = CLICommandLine.parseFrom(args, 1);
         var dpi = Strings.toInt(options.option("--dpi", "96"));
-        if (options.flag("--follow-display") || args.command().equals("display")) { dpi = ActiveDisplay.current(dpi); }
-        if (args.command().equals("display")) {
+        if (options.flag("--follow-display") || args.command() == "display") { dpi = ActiveDisplay.current(dpi); }
+        if (args.command() == "display") {
             print(f"{dpi}");
-        } else if (args.command().equals("exec")) {
+        } else if (args.command() == "exec") {
             WinePrefix.fromEnvironment().setDpi(dpi);
             // Existing callers can put environment assignments before the command.
             Vector<string> command = ["env"];
             for value in options.operands { command.push(value); }
             Process.exec(command);
-        } else if (args.command().equals("set") || args.command().equals("get")) {
+        } else if (args.command() == "set" || args.command() == "get") {
             if (options.operandCount() == 0) { throw "Supply at least one Wine prefix"; }
             for path in options.operands {
                 var prefix = WinePrefix(path);
-                if (args.command().equals("set")) { prefix.setDpi(dpi); }
+                if (args.command() == "set") { prefix.setDpi(dpi); }
                 print(f"{path}: {prefix.dpi()}");
             }
         } else { throw "Usage: wine-prefix-dpi <display|get|set|exec> [--dpi N] [--follow-display] [--] PREFIX/COMMAND..."; }

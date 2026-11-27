@@ -1,9 +1,8 @@
-import Library.CLI;
-import Library.Console;
-import Library.FileSystem;
-import Library.FileSystem.FileSystemHandles;
-import Library.JSON;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.FileSystem.FileSystemHandles;
+import Library.System.Platform;
 import ./Artifacts.btrc;
 
 class RecoveryArtifactInstaller {
@@ -11,11 +10,11 @@ class RecoveryArtifactInstaller {
     private bool strict;
 
     public RecoveryArtifactInstaller(CLIArgs args) {
-        if (args.count() != 2 || (!args.get(1).equals("--strict") && !args.get(1).equals("--optional"))) {
+        if (args.length != 2 || (args.get(1) != "--strict" && args.get(1) != "--optional")) {
             throw "Usage: nixos-recovery-artifacts PLAN --strict|--optional";
         }
-        self.artifacts = RecoveryArtifacts(JSONValue.readFile(args.get(0)));
-        self.strict = args.get(1).equals("--strict");
+        self.artifacts = RecoveryArtifacts(JSONValue.parse(Path.readAll(args.get(0))));
+        self.strict = args.get(1) == "--strict";
     }
 
     public void run() {

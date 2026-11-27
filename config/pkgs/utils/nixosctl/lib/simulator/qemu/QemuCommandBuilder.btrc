@@ -1,7 +1,6 @@
-import Library.FileSystem;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 import ./QemuFirmware.btrc;
@@ -43,7 +42,7 @@ class QemuCommandBuilder {
     }
 
     public void addMachine(Command command) {
-        if (!self.spec.arch.equals("aarch64")) { return; }
+        if (self.spec.arch != "aarch64") { return; }
         command.args([
             "-machine",
             "virt",
@@ -66,7 +65,7 @@ class QemuCommandBuilder {
     }
 
     public void addStorageAndNetwork(Command command) {
-        if (self.spec.diskInterface.equals("nvme")) {
+        if (self.spec.diskInterface == "nvme") {
             command.args([
                 "-drive",
                 f"file={self.diskPath()},format=qcow2,if=none,id=nvme0,cache=none",
@@ -90,8 +89,8 @@ class QemuCommandBuilder {
     }
 
     public void addConsole(Command command) {
-        if (self.spec.arch.equals("x86_64") && self.spec.graphics.equals("none")) { command.args(["-vga", "none"]); }
-        if (self.spec.graphics.equals("virtio")) {
+        if (self.spec.arch == "x86_64" && self.spec.graphics == "none") { command.args(["-vga", "none"]); }
+        if (self.spec.graphics == "virtio") {
             command.args(["-vga", "none", "-device", "virtio-gpu-pci", "-device", "qemu-xhci", "-device", "usb-kbd"]);
         }
         command.args([
@@ -108,7 +107,7 @@ class QemuCommandBuilder {
 
     public void addBootMedia(Command command, bool fromIso) {
         if (!fromIso) { return; }
-        if (self.spec.arch.equals("x86_64") && !self.firmware.shouldUseUefi(fromIso)) {
+        if (self.spec.arch == "x86_64" && !self.firmware.shouldUseUefi(fromIso)) {
             self.serial.extractBootSerial();
             command.args([
                 "-kernel",

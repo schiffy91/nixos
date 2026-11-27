@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import Library.Testing;
 import helpers.Authentication;
 import helpers.Display;
@@ -9,7 +9,7 @@ bool checkPassword(string label, string executable, string expected, int expecte
     PasswordResponse response = maybeResponse;
     bool ok = false;
     if (expectedLength >= 0) {
-        ok = response.length() == expectedLength;
+        ok = response.length == expectedLength;
     } else {
         ok = response.matches(expected);
     }
@@ -21,7 +21,7 @@ bool checkPassword(string label, string executable, string expected, int expecte
 
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    Expect.intEq(args.count(), 1);
+    Expect.intEq(args.length, 1);
     var promptBinary = args.get(0);
     testResetWipeCount();
     Expect.isTrue(checkPassword("success", promptBinary, "fixture-password", -1));

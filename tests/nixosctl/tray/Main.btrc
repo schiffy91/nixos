@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Process;
+import Library.System.CLI;
+import Library.System.Process;
 import testkit.Lab;
 
 // The tray in a Plasma session, read the way the desktop reads it: over the session bus, with nothing clicked.

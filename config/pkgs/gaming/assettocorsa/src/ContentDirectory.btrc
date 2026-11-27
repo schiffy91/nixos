@@ -1,11 +1,11 @@
-import Library.Platform;
+import Library.System.Platform;
 import ./AssettoMods.btrc;
 
 // Local downloads remain outside the Nix store. Only recognized AC content is
 // normalized; deployment still uses the same ownership and backup manifest.
 class ContentDirectory {
     class string expand(string directory) {
-        if (directory.startsWith("~/")) { return Environment.get("HOME", "") + directory.substring(1, directory.len() - 1); }
+        if (directory.startsWith("~/")) { return Environment.get("HOME", "") + directory.substring(1, directory.length - 1); }
         if (!directory.isEmpty() && !PathTools.isAbsolute(directory)) { throw "Assetto contentDirectory must be absolute or start with ~/"; }
         return directory;
     }
@@ -15,7 +15,7 @@ class ContentDirectory {
             var from = ModTree.inside(source, name);
             var to = ModTree.inside(destination, name);
             if (FileSystem.exists(to)) {
-                if (!AssettoMods.digest(from).equals(AssettoMods.digest(to))) { throw f"Conflicting content inside mod: {name}"; }
+                if (AssettoMods.digest(from) != AssettoMods.digest(to)) { throw f"Conflicting content inside mod: {name}"; }
             } else { ModTree.copy(from, to); }
         }
     }
@@ -28,7 +28,7 @@ class ContentDirectory {
             var ui = ModTree.inside(directory, "ui");
             if (FileSystem.isDir(ui)) {
                 for name in ModTree.files(ui) {
-                    if (PathTools.basename(name).equals("ui_track.json")) { kind = "tracks"; }
+                    if (PathTools.basename(name) == "ui_track.json") { kind = "tracks"; }
                 }
             }
         }

@@ -1,6 +1,5 @@
-import Library.IO;
-import Library.TOML;
-import Library.Vector;
+import Library.System.FileSystem.IO;
+import Library.Core.Data.TOML;
 import ../core/NixosPaths.btrc;
 
 class DisplayLayoutRule {

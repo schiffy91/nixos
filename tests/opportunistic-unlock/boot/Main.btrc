@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import testkit.Lab;
 
 class UnlockScenario {
@@ -31,7 +31,7 @@ class UnlockScenario {
     }
     private void closed(string device) { Check.that(self.mappings(device).isEmpty(), f"no mapping for {device}"); }
     private string opened(string device) {
-        var mappings = self.mappings(device); Check.that(mappings.len == 1, f"one mapping for {device}");
+        var mappings = self.mappings(device); Check.that(mappings.length == 1, f"one mapping for {device}");
         self.machine.succeed("cryptsetup status " + ShellWords.quote(mappings.get(0)));
         self.machine.fail("findmnt -rn --source " + ShellWords.quote(mappings.get(0))); return mappings.get(0);
     }
@@ -39,8 +39,8 @@ class UnlockScenario {
     private void waitWorker() {
         self.machine.waitUntil(f"test $(systemctl show {self.service} -p ActiveState --value) = inactive", 26);
         self.machine.succeed(f"test $(systemctl show {self.service} -p Result --value) = success"); self.noKey();
-        Check.that(self.mappings("/dev/vda").len == 1, "root backing not reopened");
-        if (self.machine.execute("cryptsetup status already-open-proof >/dev/null").code == 0) { Check.that(self.mappings("/dev/vdb").len == 1, "already-open backing not reopened"); }
+        Check.that(self.mappings("/dev/vda").length == 1, "root backing not reopened");
+        if (self.machine.execute("cryptsetup status already-open-proof >/dev/null").code == 0) { Check.that(self.mappings("/dev/vdb").length == 1, "already-open backing not reopened"); }
     }
     private void worker() {
         var began = MonotonicClock.milliseconds(); self.machine.succeed(f"touch /var/lib/test-auto-unlock; systemctl start {self.service}");
@@ -68,7 +68,7 @@ class UnlockScenario {
         var serial = self.key();
         machine.succeed(f"keyctl rdescribe {serial} | grep '3f0000.*{self.handoff}'");
         var ttl = machine.succeed(f"serial=$(printf '%08x' {serial}); awk -v serial=\"$serial\" '$1 == serial {{print $4}}' /proc/keys").trim();
-        Check.that(Regex.matches("^[0-9]+s$", ttl) && Strings.toInt(ttl.substring(0, ttl.len() - 1)) > 0 && Strings.toInt(ttl.substring(0, ttl.len() - 1)) <= 45, "bounded handoff expiry");
+        Check.that(Regex.matches("^[0-9]+s$", ttl) && Strings.toInt(ttl.substring(0, ttl.length - 1)) > 0 && Strings.toInt(ttl.substring(0, ttl.length - 1)) <= 45, "bounded handoff expiry");
         machine.fail(f"runuser -u volumeuser -- keyctl pipe {serial}"); machine.fail(f"runuser -u volumeuser -- keyctl update {serial} replaced"); machine.fail(f"runuser -u volumeuser -- unshare -Ur keyctl pipe {serial}");
         machine.succeed("umask 077; printf testpass123 > /run/fixture-pass; printf differentpass > /run/fixture-other");
         machine.succeed(f"keyctl pipe {serial} | cmp - /run/fixture-pass; mkfs.ext4 -q {sd}"); self.worker(); self.closed(sd); machine.fail("systemctl is-active udisks2");
@@ -97,7 +97,7 @@ class UnlockScenario {
         machine.waitUntil(f"test ! -e {sd}"); self.exportPassword(); self.worker();
         machine.succeed("cat /run/sd-controller > /sys/bus/pci/drivers/sdhci-pci/bind"); machine.waitUntil(f"test -b {sd}"); Timer.sleepMillis(1000); self.closed(sd); self.noKey(); self.closeDevices();
         machine.succeed(f"dd if={internal} of={usb} bs=4M count=64 conv=fsync status=none; test $(cryptsetup luksUUID {internal}) = $(cryptsetup luksUUID {usb})");
-        self.exportPassword(); self.worker(); var first = self.opened(internal); var second = self.opened(usb); Check.that(!first.equals(second), "duplicate UUIDs remain distinct physical candidates"); self.closeDevices();
+        self.exportPassword(); self.worker(); var first = self.opened(internal); var second = self.opened(usb); Check.that(first != second, "duplicate UUIDs remain distinct physical candidates"); self.closeDevices();
         self.format(usb, "luks1", cipher="aes-cbc-plain64");
         machine.succeed(f"wipefs -a {internal}; printf 'LUKS\\272\\276\\000\\002' | dd of={internal} conv=notrunc status=none");
         self.exportPassword(); self.worker(); self.opened(usb); self.closed(internal); self.opened(sd); self.opened(nvme); self.closeDevices(); self.format(internal, "luks1"); self.format(usb);

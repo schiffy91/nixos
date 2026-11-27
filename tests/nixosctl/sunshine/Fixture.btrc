@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import testkit.HTTPProbe;
 import testkit.CredentialDigest;
 import testkit.ParallelCommands;
@@ -13,7 +13,7 @@ class SunshineFixture {
         var result = ChildProcess.run("runuser", SunshineFixture.arguments(arguments), stdinData=data, timeoutMilliseconds=90000);
         Check.that(!result.timedOut && !result.captureFailed && (result.code == 0) == success, f"operator command: {result.stdout()} {result.stderr()}"); return result;
     }
-    class void command(Vector<string> arguments) { Check.exited(ChildProcess.run(arguments.get(0), arguments.slice(1, arguments.len), timeoutMilliseconds=10000)); }
+    class void command(Vector<string> arguments) { Check.exited(ChildProcess.run(arguments.get(0), arguments.slice(1, arguments.length), timeoutMilliseconds=10000)); }
     class void write(string path, string text) { Check.that(FileSystem.writeText(path, text), "write Sunshine fixture"); }
     class void owned(string path) { SunshineFixture.command(["chown", "1000:100", path]); SunshineFixture.command(["chmod", "600", path]); }
     class JSONValue password(string password) {

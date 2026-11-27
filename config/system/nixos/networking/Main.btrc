@@ -1,6 +1,6 @@
-import Library.CLI;
-import Library.Console;
-import Library.FileSystem;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
 import ./TrustedConnections.btrc;
 import ./TrustedFirewall.btrc;
 
@@ -11,10 +11,10 @@ class TrustedConnectionsCommand {
         var configuration = args.require(0, "Usage: trusted-connections CONFIG [--stop | --exclude-interface DEVICE | --status [CON] | --is-trusted [CON] | --trust [CON] | --untrust [CON] | --toggle [CON]]");
         Vector<string> excluded = [];
         var stop = false;
-        for (int index = 1; index < args.count(); index++) {
+        for (int index = 1; index < args.length; index++) {
             var option = args.get(index);
-            if (option.equals("--stop")) { stop = true; }
-            else if (option.equals("--exclude-interface") && index + 1 < args.count()) {
+            if (option == "--stop") { stop = true; }
+            else if (option == "--exclude-interface" && index + 1 < args.length) {
                 index++;
                 excluded.push(args.get(index));
             } else { throw "Unknown or incomplete argument"; }
@@ -26,14 +26,14 @@ class TrustedConnectionsCommand {
     public int runReadOnly(CLIArgs args) {
         var configuration = args.get(0);
         var option = args.get(1);
-        var target = args.count() >= 3 ? args.get(2) : "";
-        if (args.count() > 3) {
+        var target = args.length >= 3 ? args.get(2) : "";
+        if (args.length > 3) {
             Console.error("trusted-connections: too many arguments");
             return 1;
         }
         try {
             var connections = TrustedConnections(configuration);
-            if (option.equals("--status")) {
+            if (option == "--status") {
                 Console.log(connections.statusText(target));
                 return 0;
             }
@@ -46,8 +46,8 @@ class TrustedConnectionsCommand {
 
     public int runTrustMutation(CLIArgs args, string mode) {
         var configuration = args.get(0);
-        var target = args.count() >= 3 ? args.get(2) : "";
-        if (args.count() > 3) {
+        var target = args.length >= 3 ? args.get(2) : "";
+        if (args.length > 3) {
             Console.error("trusted-connections: too many arguments");
             return 1;
         }
@@ -77,18 +77,18 @@ class TrustedConnectionsCommand {
     }
 
     public int run(CLIArgs args) {
-        if (args.count() == 0) {
+        if (args.length == 0) {
             Console.error("Usage: trusted-connections CONFIG [--stop | --exclude-interface DEVICE | --status [CON] | --is-trusted [CON] | --trust [CON] | --untrust [CON] | --toggle [CON]]");
             return 1;
         }
-        if (args.count() >= 2) {
+        if (args.length >= 2) {
             var option = args.get(1);
-            if (option.equals("--status") || option.equals("--is-trusted")) {
+            if (option == "--status" || option == "--is-trusted") {
                 return self.runReadOnly(args);
             }
-            if (option.equals("--trust")) { return self.runTrustMutation(args, "trust"); }
-            if (option.equals("--untrust")) { return self.runTrustMutation(args, "untrust"); }
-            if (option.equals("--toggle")) { return self.runTrustMutation(args, "toggle"); }
+            if (option == "--trust") { return self.runTrustMutation(args, "trust"); }
+            if (option == "--untrust") { return self.runTrustMutation(args, "untrust"); }
+            if (option == "--toggle") { return self.runTrustMutation(args, "toggle"); }
         }
         var acquired = AdvisoryFileLock.acquire("/run/nixos-trusted-connections.lock", wait=true);
         if (!acquired.ok()) { Console.error("Cannot lock trusted network rules"); return 1; }

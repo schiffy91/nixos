@@ -1,11 +1,8 @@
 import ./Files.btrc;
-import Library.Console;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Platform;
-import Library.Regex;
-import Library.Strings;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Platform;
+import Library.Core.Text.Regex;
 
 class AddonSettings {
     private string bundle;
@@ -38,7 +35,7 @@ class AddonSettings {
     private bool gameRunning() {
         for name in FileSystem.listDir("/proc") {
             if (!Regex.matches("^[0-9]+$", name)) { continue; }
-            if (FileSystem.readText(f"/proc/{name}/comm").trim().equals("Wow.exe")) { return true; }
+            if (FileSystem.readText(f"/proc/{name}/comm").trim() == "Wow.exe") { return true; }
         }
         return false;
     }
@@ -47,7 +44,7 @@ class AddonSettings {
         Vector<string> result = [];
         if (!FileSystem.isDir(self.accounts)) { return result; }
         for name in FileSystem.listDir(self.accounts).sorted() {
-            if (name.equals("SavedVariables")) { continue; }  // shared Blizzard state, not an account
+            if (name == "SavedVariables") { continue; }  // shared Blizzard state, not an account
             if (FileSystem.isDir(PathTools.join(PathTools.join(self.accounts, name), "SavedVariables"))) { result.push(name); }
         }
         return result;
@@ -61,7 +58,7 @@ class AddonSettings {
         }
         for realm in FileSystem.listDir(account).sorted() {
             var realmPath = PathTools.join(account, realm);
-            if (realm.equals("SavedVariables") || !FileSystem.isDir(realmPath)) { continue; }
+            if (realm == "SavedVariables" || !FileSystem.isDir(realmPath)) { continue; }
             for character in FileSystem.listDir(realmPath).sorted() {
                 var relative = PathTools.join(realm, character);
                 if (!FileSystem.isDir(PathTools.join(account, relative))) { continue; }
@@ -98,7 +95,7 @@ class AddonSettings {
     public void capture() {
         if (self.gameRunning()) { throw "Quit World of Warcraft first; it rewrites its settings on exit"; }
         var names = self.accountNames();
-        if (names.len != 1) { throw f"Expected exactly one account in {self.accounts}"; }
+        if (names.length != 1) { throw f"Expected exactly one account in {self.accounts}"; }
         var account = PathTools.join(self.accounts, names.get(0));
         if (FileSystem.exists(self.destination) && FileSystem.removeRecursive(self.destination) != 0) {
             throw f"Cannot replace {self.destination}";
@@ -113,7 +110,7 @@ class AddonSettings {
 
     public void apply() {
         if (self.store.isEmpty() || !FileSystem.isDir(self.store)) { return; }
-        if (FileSystem.readText(self.marker).trim().equals(self.store)) { return; }
+        if (FileSystem.readText(self.marker).trim() == self.store) { return; }
         if (self.gameRunning()) { return; }
         Vector<string> files = [];
         self.collect(self.store, "", files);
@@ -124,7 +121,7 @@ class AddonSettings {
                 var source = PathTools.join(self.store, relative);
                 var target = PathTools.join(account, relative);
                 if (FileSystem.isFile(target)) {
-                    if (FileSystem.readText(target).equals(FileSystem.readText(source))) { continue; }
+                    if (FileSystem.readText(target) == FileSystem.readText(source)) { continue; }
                     self.copy(target, PathTools.join(PathTools.join(self.backups, name), relative));
                 }
                 self.copy(source, target);

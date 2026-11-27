@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import nixosctl.lib.PasswordManager;
 import testkit.TerminalSession;
 import testkit.TestDirectory;
@@ -68,22 +68,22 @@ class PasswordFileTests {
         for kind in ["writable-parent", "owned-parent", "symlink-parent", "symlink-leaf", "writable-leaf", "owned-leaf", "symlink-file", "hardlink-file", "public-file", "owned-file", "invalid-hash", "nul-hash", "missing-account"] {
             var parent = f"/var/lib/password-file-test/{kind}"; var leaf = parent + "/private"; var path = leaf + "/hash";
             self.run(f"mkdir -m755 {parent}; mkdir -m700 {leaf}; install -m600 /dev/null {path}"); self.write(path, original);
-            if (kind.equals("writable-parent")) { self.run(f"chmod 777 {parent}"); }
-            if (kind.equals("owned-parent")) { self.run(f"chown 1000:100 {parent}"); }
-            if (kind.equals("symlink-parent") || kind.equals("symlink-leaf")) { var link = kind.equals("symlink-parent") ? parent : leaf; self.run(f"mv {link} {link}.real; ln -s {link}.real {link}"); }
-            if (kind.equals("writable-leaf")) { self.run(f"chmod 750 {leaf}"); }
-            if (kind.equals("owned-leaf")) { self.run(f"chown 1000:100 {leaf}"); }
-            if (kind.equals("symlink-file")) { self.run(f"rm {path}; ln -s {self.target} {path}"); }
-            if (kind.equals("hardlink-file")) { self.run(f"ln {path} {leaf}/alias"); }
-            if (kind.equals("public-file")) { self.run(f"chmod 644 {path}"); }
-            if (kind.equals("owned-file")) { self.run(f"chown 1000:100 {path}"); }
-            if (kind.equals("invalid-hash")) { self.write(path, "not-a-hash\n"); }
-            if (kind.equals("nul-hash")) {
+            if (kind == "writable-parent") { self.run(f"chmod 777 {parent}"); }
+            if (kind == "owned-parent") { self.run(f"chown 1000:100 {parent}"); }
+            if (kind == "symlink-parent" || kind == "symlink-leaf") { var link = kind == "symlink-parent" ? parent : leaf; self.run(f"mv {link} {link}.real; ln -s {link}.real {link}"); }
+            if (kind == "writable-leaf") { self.run(f"chmod 750 {leaf}"); }
+            if (kind == "owned-leaf") { self.run(f"chown 1000:100 {leaf}"); }
+            if (kind == "symlink-file") { self.run(f"rm {path}; ln -s {self.target} {path}"); }
+            if (kind == "hardlink-file") { self.run(f"ln {path} {leaf}/alias"); }
+            if (kind == "public-file") { self.run(f"chmod 644 {path}"); }
+            if (kind == "owned-file") { self.run(f"chown 1000:100 {path}"); }
+            if (kind == "invalid-hash") { self.write(path, "not-a-hash\n"); }
+            if (kind == "nul-hash") {
                 var bytes = Bytes.fromString(original.trim()); bytes.append(0); bytes.appendBytes(Bytes.fromString("extra\n"));
                 var file = File(path, "w"); Check.that(file.ok() && file.writeBytes(bytes) && file.close(), "embedded NUL hash fixture");
             }
-            if (kind.equals("missing-account")) { self.run(f"rm {path}"); }
-            var account = kind.equals("missing-account") ? "does-not-exist" : "admin";
+            if (kind == "missing-account") { self.run(f"rm {path}"); }
+            var account = kind == "missing-account" ? "does-not-exist" : "admin";
             self.run(f"nixosctl-password-file {path} {account}", false); self.unchanged(original);
         }
         self.run(f"chmod 644 {self.target}"); self.run(f"{protected}/activate", false); self.authenticate("testpass123"); self.run(f"chmod 600 {self.target}");
@@ -94,8 +94,8 @@ class PasswordFileTests {
 int main(int argc, char** argv) {
     try {
         var args = CLIArgs(argc, argv);
-        if (args.count() > 0 && args.get(0).equals("recover")) { PasswordFileTests().recover(); }
-        else { PasswordFileTests().check(args.count() > 0); }
+        if (args.length > 0 && args.get(0) == "recover") { PasswordFileTests().recover(); }
+        else { PasswordFileTests().check(args.length > 0); }
         print("PASS: password migration, authentication, concurrency, permissions and activation failures"); return 0;
     }
     catch (string error) { print(error); return 1; }

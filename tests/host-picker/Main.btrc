@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import testkit.TestDirectory;
 import ../../config/pkgs/utils/nixosctl/lib/core/Interactive.btrc;
 
@@ -15,7 +15,7 @@ class HostPickerTests {
         var registry = Check.exited(ChildProcess.run("nix", ["--extra-experimental-features", "nix-command flakes", "eval", "--json", f"{root}#lib.hosts"], timeoutMilliseconds=60000));
         var hosts = JSONValue.parse(registry.stdout()).elements();
         Check.that(!hosts.isEmpty(), "nonempty host registry");
-        for (int index = 0; index < hosts.len; index++) {
+        for (int index = 0; index < hosts.length; index++) {
             var host = hosts.get(index);
             Check.that(host.get("system").asString().endsWith("-linux"), "only Linux hosts in picker");
             var expected = PathTools.join(PathTools.join(root, "config/hosts"), host.get("path").asString());
@@ -39,7 +39,7 @@ class HostPickerTests {
 int main(int argc, char** argv) {
     try {
         var args = CLIArgs(argc, argv);
-        if (args.command().equals("--picker")) {
+        if (args.command() == "--picker") {
             print(f"SELECTED={Interactive().askHostPath(args.require(1, "Supply hosts directory"))}"); return 0;
         }
         HostPickerTests(PathTools.absolute(args.program)).check(Platform.currentDirectory());

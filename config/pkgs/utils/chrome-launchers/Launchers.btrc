@@ -1,9 +1,6 @@
-import Library.Console;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Map;
-import Library.Regex;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.Core.Text.Regex;
 import ./DesktopEntry.btrc;
 
 class ChromeLaunchers {
@@ -49,7 +46,7 @@ class ChromeLaunchers {
             var name = names.get(key).asString();
             if (!installed.has(name)) { continue; }
             var matches = installed.get(name);
-            if (matches.len == 1) { desired.put(f"chrome-app-{key}.desktop", matches.get(0)); }
+            if (matches.length == 1) { desired.put(f"chrome-app-{key}.desktop", matches.get(0)); }
             else { Console.error(f"Ambiguous Chrome app {name} in profile {profile}; no alias created"); }
         }
         for filename in FileSystem.listDir(directory) {
@@ -66,7 +63,7 @@ class ChromeLaunchers {
                 continue;
             }
             var content = desired.get(filename);
-            if (FileSystem.isFile(path) && Path.readAll(path).equals(content)) { continue; }
+            if (FileSystem.isFile(path) && Path.readAll(path) == content) { continue; }
             DesktopEntry.publish(path, content);
         }
     }

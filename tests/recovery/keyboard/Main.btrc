@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Image.Pixels;
+import Library.System.CLI;
+import Library.Media.Image.Pixels;
 import testkit.Lab;
 
 void tap(Guest machine, int x, int y) {
@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
         tap(machine, 96, 680);
         tap(machine, 510, 760); tap(machine, 255, 680); tap(machine, 1154, 760);
         machine.waitUntil("test -f /run/touch-typed", 10);
-        Check.that(machine.succeed("cat /run/touch-typed").equals("aB z"), "touch types uppercase, spaces and Enter into the console");
+        Check.that(machine.succeed("cat /run/touch-typed") == "aB z", "touch types uppercase, spaces and Enter into the console");
         machine.screenshot(lab.artifact("typed.ppm"));
         lab.close();
         print("PASS: recovery keyboard renders at boot and types through touchscreen, libinput, uinput and console");

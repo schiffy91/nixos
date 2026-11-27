@@ -76,17 +76,17 @@ class PlymouthScenario {
     private string attachMonitor(string connector) {
         for (int attempt = 0; attempt < 5 && !self.plugged("0000:01:00.0", "set -- /sys/class/drm/card*-Virtual-*; test $# -eq 2"); attempt++) { self.detachMonitor(); }
         var outputs = Strings.split(self.machine.succeed("for output in /sys/class/drm/card*-Virtual-*; do basename \"$output\"; done").trim(), "\n");
-        Check.that(outputs.len == 2 && outputs.contains(connector), "original and secondary connectors");
-        for output in outputs { if (!output.equals(connector)) { return output; } } throw "No secondary display";
+        Check.that(outputs.length == 2 && outputs.contains(connector), "original and secondary connectors");
+        for output in outputs { if (output != connector) { return output; } } throw "No secondary display";
     }
     private void detachMonitor() { self.machine.succeed("echo 0000:01:00.0 > /sys/bus/pci/drivers/virtio-pci/unbind"); self.machine.waitUntil("set -- /sys/class/drm/card*-Virtual-*; test $# -eq 1", 20); }
-    private string connectorName(string connector) { var separator = connector.indexOf("-"); return connector.substring(separator + 1, connector.len() - separator - 1); }
+    private string connectorName(string connector) { var separator = connector.indexOf("-"); return connector.substring(separator + 1, connector.length - separator - 1); }
     private void displays(string originalConnector, Image empty) {
         var connector = originalConnector;
         var machine = self.machine; var secondary = self.attachMonitor(connector);
         self.waitKeyboard(true, "primary-with-external-monitor"); self.waitKeyboard(false, "external-without-touch", true);
         self.mapTouchscreen("", remove=true); self.waitKeyboard(false, "ambiguous-unmapped-primary"); self.waitKeyboard(false, "ambiguous-unmapped-external", true);
-        var name = self.connectorName(secondary); self.mapTouchscreen(name); self.waitKeyboard(false, "connector-name-primary"); self.waitKeyboard(!name.equals(self.connectorName(connector)), "connector-name-external", true);
+        var name = self.connectorName(secondary); self.mapTouchscreen(name); self.waitKeyboard(false, "connector-name-primary"); self.waitKeyboard(name != self.connectorName(connector), "connector-name-external", true);
         self.mapTouchscreen(secondary); self.waitKeyboard(false, "primary-without-touch"); var externalEmpty = self.waitKeyboard(true, "external-with-touch", true); self.geometry = KeyboardGeometry(externalEmpty.width, externalEmpty.height);
         self.mapTouchscreen(connector, second=true); self.waitKeyboard(true, "two-touchscreens-primary"); self.waitKeyboard(true, "two-touchscreens-external", true);
         self.command("down " + self.keyPoint("AC01").input(self.rotated)); self.command("down2 " + TouchPoint(.25, .7).input(self.rotated)); self.command("up2");
@@ -104,7 +104,7 @@ class PlymouthScenario {
         connector = machine.succeed("for output in /sys/class/drm/card*-Virtual-*; do basename \"$output\"; done").trim(); Check.that(!connector.contains("\n"), "single restored connector"); self.mapTouchscreen(connector); returned = self.waitKeyboard(true, "display-returned-after-headless-interval"); Screen.changed(partial, returned, false, "headless interval preserves entry and cancels held touch"); self.key("BKSP"); self.settles(empty, "headless-entry-correction", false, "UTF-8 entry correction after headless interval");
     }
     public void run() {
-        var machine = self.machine; var passphrase = self.layout.equals("us") ? "aB3! z" : (self.layout.equals("de") ? "äÖz@ €" : "éAê €");
+        var machine = self.machine; var passphrase = self.layout == "us" ? "aB3! z" : (self.layout == "de" ? "äÖz@ €" : "éAê €");
         machine.waitForUnit("multi-user.target"); machine.succeed("install -m 600 /dev/null /tmp/test-key"); machine.succeed("printf %s " + ShellWords.quote(passphrase) + " > /tmp/test-key");
         machine.succeed("cryptsetup luksFormat -q --iter-time=1 --key-file /tmp/test-key /dev/vdb; cryptsetup luksOpen --key-file /tmp/test-key /dev/vdb cryptroot; rm /tmp/test-key; mkfs.ext4 /dev/mapper/cryptroot");
         machine.succeed(ShellWords.quote(self.lab.settings().get("system").asString()) + "/bin/switch-to-configuration boot; sync"); machine.crash(); machine.start();
@@ -122,12 +122,12 @@ class PlymouthScenario {
         if (self.lab.settings().get("multi").asBool()) { self.displays(connector, empty); }
         self.key("GROUP"); self.screenshot("alternate-layout"); self.key("GROUP"); self.screenshot("configured-layout");
         self.key("AC01"); self.key("RTRN"); Timer.sleepMillis(3000); self.waitKeyboard(true, "retry-keyboard"); machine.fail("test -b /dev/mapper/cryptroot");
-        if (self.layout.equals("us")) {
+        if (self.layout == "us") {
             self.key("AC01"); self.key(self.rotated ? "CAPS" : "LFSH"); self.key("AB05"); if (self.rotated) { self.key("CAPS"); }
             for key in ["AE03", "LFSH", "AE01", "SPCE", "AB02", "BKSP", "AB01"] { self.key(key); }
-        } else if (self.layout.equals("de")) { for key in ["AC11", "CAPS", "AC10", "CAPS", "AD06", "RALT", "AD01", "SPCE", "RALT", "AD03"] { self.key(key); } }
+        } else if (self.layout == "de") { for key in ["AC11", "CAPS", "AC10", "CAPS", "AD06", "RALT", "AD01", "SPCE", "RALT", "AD03"] { self.key(key); } }
         else { for key in ["AE02", "LFSH", "AD01", "AD11", "AD03", "SPCE", "RALT", "AD03"] { self.key(key); } }
-        if (!self.layout.equals("us")) { self.key("BKSP"); self.key("RALT"); self.key("AD03"); }
+        if (self.layout != "us") { self.key("BKSP"); self.key("RALT"); self.key("AD03"); }
         self.screenshot("passphrase-entered"); var trace = machine.succeed("cat /run/plymouth-test.log");
         Check.that(trace.count("Processing input") == physicalTraces, "touch input excluded from raw key tracing"); Check.that(!trace.contains(passphrase), "passphrase absent from diagnostics"); self.key("RTRN");
         try { machine.waitUntil("test -b /dev/mapper/cryptroot", 30); } catch (string error) { print(machine.execute("cat /run/plymouth-test.log; systemctl show plymouth-start.service -p Environment").output); throw error; }

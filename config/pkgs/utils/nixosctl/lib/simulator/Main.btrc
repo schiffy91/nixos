@@ -1,8 +1,8 @@
-import Library.CLI;
-import Library.Console;
-import Library.FileSystem;
-import Library.Platform;
-import Library.Process;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Platform;
+import Library.System.Process;
 import ../core/NixosLog.btrc;
 import ../core/NixosPaths.btrc;
 import ../NixosConfig.btrc;
@@ -26,11 +26,11 @@ class NixosLab {
     }
 
     public bool needsTestShell(CLIArgs args) {
-        if (Environment.get("NIXOS_BTRC_TEST_SHELL", "").equals("1")) { return false; }
+        if (Environment.get("NIXOS_BTRC_TEST_SHELL", "") == "1") { return false; }
         var command = args.command();
-        if (command.equals("vm")) { return args.count() >= 3; }
-        if (command.equals("e2e")) { return args.count() >= 2; }
-        if (command.equals("graph")) { return args.count() >= 3; }
+        if (command == "vm") { return args.length >= 3; }
+        if (command == "e2e") { return args.length >= 2; }
+        if (command == "graph") { return args.length >= 3; }
         return false;
     }
 
@@ -44,14 +44,14 @@ class NixosLab {
     }
 
     public int run(CLIArgs args) {
-        var command = args.count() == 0 ? "" : args.command();
-        if (!command.equals("vm") && !command.equals("e2e") && !command.equals("graph")) {
+        var command = args.length == 0 ? "" : args.command();
+        if (command != "vm" && command != "e2e" && command != "graph") {
             self.usage();
-            return command.equals("help") || command.equals("--help") || command.equals("-h") ? 0 : 1;
+            return command == "help" || command == "--help" || command == "-h" ? 0 : 1;
         }
         if (self.needsTestShell(args)) { return self.nixShellSelf(args); }
-        if (command.equals("vm")) { return E2eCli().runVm(args); }
-        if (command.equals("e2e")) { return E2eCli().runE2e(args); }
+        if (command == "vm") { return E2eCli().runVm(args); }
+        if (command == "e2e") { return E2eCli().runE2e(args); }
         return E2eCli().runGraph(args);
     }
 }

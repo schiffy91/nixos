@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import testkit.TestDirectory;
 
 // A node switched off with a reason is never run, stays in the required list, and is said to be off.

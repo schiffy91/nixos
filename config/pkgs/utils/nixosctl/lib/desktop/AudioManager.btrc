@@ -1,7 +1,5 @@
-import Library.Console;
-import Library.JSON;
-import Library.Process;
-import Library.Vector;
+import Library.System.Terminal.Console;
+import Library.System.Process;
 import ../core/NixosLog.btrc;
 import ./HardwareConfig.btrc;
 
@@ -66,14 +64,14 @@ class AudioManager {
         for preset in presets {
             var name = preset.sink.isEmpty() ? preset.label : preset.sink;
             var label = preset.label.isEmpty() ? name : preset.label;
-            entries.push(self.entryJson(name, label, "", !preset.sink.isEmpty() && preset.sink.equals(currentSink)));
+            entries.push(self.entryJson(name, label, "", !preset.sink.isEmpty() && preset.sink == currentSink));
             if (!preset.sink.isEmpty()) { covered.push(preset.sink); }
         }
         var allSinks = self.sinks();
         for sink in allSinks {
             if (!covered.contains(sink.name)) {
                 var label = sink.description.isEmpty() ? sink.name : sink.description;
-                entries.push(self.entryJson(sink.name, label, sink.description, sink.name.equals(currentSink)));
+                entries.push(self.entryJson(sink.name, label, sink.description, sink.name == currentSink));
             }
         }
         var json = entries.join(",");
@@ -83,7 +81,7 @@ class AudioManager {
     public AudioPreset findPreset(string selector) {
         var presets = self.hardware.audioPresets();
         for preset in presets {
-            if (selector.equals(preset.label) || selector.equals(preset.sink)) {
+            if (selector == preset.label || selector == preset.sink) {
                 return preset;
             }
         }

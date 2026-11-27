@@ -1,4 +1,3 @@
-import Library.JSON;
 import ../../lib/ModTree.btrc;
 
 class GameSettings {
@@ -14,11 +13,11 @@ class GameSettings {
             var trimmed = line.trim();
             if (trimmed.startsWith("[")) {
                 if (active && !written) { result.push(desired); written = true; }
-                active = trimmed.equals(f"[{section}]");
+                active = trimmed == f"[{section}]";
                 if (active) { found = true; }
             }
             var equals = Strings.find(trimmed, "=", 0);
-            if (active && equals >= 0 && trimmed.substring(0, equals).trim().equals(key)) {
+            if (active && equals >= 0 && trimmed.substring(0, equals).trim() == key) {
                 if (!written) { result.push(desired); written = true; }
             } else { result.push(line); }
         }
@@ -47,7 +46,7 @@ class GameSettings {
                     updated = GameSettings.set(updated, section, key, value.asString());
                 }
             }
-            if (!updated.equals(original)) {
+            if (updated != original) {
                 if (FileSystem.isFile(path) && !FileSystem.exists(f"{path}.before-nix")) { ModTree.copy(path, f"{path}.before-nix"); }
                 ModTree.write(path, updated);
             }
@@ -66,7 +65,7 @@ class GameSettings {
         // The original AC race menu does not honor CSP's UI_SCALE.
         updated = GameSettings.set(updated, "NEW_UI", "REPLACE_MAIN_MENU", "1");
         updated = GameSettings.set(updated, "NEW_PAUSE_MENU", "ENABLED", "1");
-        if (!updated.equals(original)) {
+        if (updated != original) {
             if (FileSystem.isFile(path) && !FileSystem.exists(f"{path}.before-nix")) { ModTree.copy(path, f"{path}.before-nix"); }
             ModTree.write(path, updated);
         }

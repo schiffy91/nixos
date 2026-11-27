@@ -1,8 +1,6 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 
 class RecoveryMount {
     public JSONValue plan;
@@ -13,8 +11,8 @@ class RecoveryMount {
         if (!target.startsWith("/")) { throw f"target must be absolute: {target}"; }
         self.plan = plan;
         self.target = target;
-        while (self.target.length() > 1 && self.target.endsWith("/")) {
-            self.target = self.target.substring(0, self.target.length() - 1);
+        while (self.target.length > 1 && self.target.endsWith("/")) {
+            self.target = self.target.substring(0, self.target.length - 1);
         }
     }
 
@@ -35,14 +33,14 @@ class RecoveryMount {
 
     class bool covered(Vector<string> selected, string path) {
         for parent in selected {
-            if (path.startsWith(parent.equals("/") ? "/" : f"{parent}/") && !path.equals(parent)) { return true; }
+            if (path.startsWith(parent == "/" ? "/" : f"{parent}/") && path != parent) { return true; }
         }
         return false;
     }
 
     public string path(string absolute) {
-        if (absolute.equals("/")) { return self.target; }
-        return self.target.equals("/") ? absolute : f"{self.target}{absolute}";
+        if (absolute == "/") { return self.target; }
+        return self.target == "/" ? absolute : f"{self.target}{absolute}";
     }
 
     class void require(string command) {
@@ -53,13 +51,13 @@ class RecoveryMount {
         var result = UnixShell().run(f"findmnt --json --mountpoint {ShellWords.quote(target)} --output SOURCE,FSTYPE,OPTIONS", logFailure=false);
         if (!result.ok()) { return JSONValue.makeNull(); }
         var mounts = JSONValue.parse(result.stdout()).get("filesystems");
-        if (!mounts.isArray() || mounts.elements().len != 1) { throw f"Cannot identify mount at {target}"; }
+        if (!mounts.isArray() || mounts.elements().length != 1) { throw f"Cannot identify mount at {target}"; }
         return mounts.elements().get(0);
     }
 
     class bool sameDevice(string left, string right) {
         var resolved = FileSystem.realPath(RecoveryMount.device(left));
-        return !resolved.isEmpty() && resolved.equals(FileSystem.realPath(RecoveryMount.device(right)));
+        return !resolved.isEmpty() && resolved == FileSystem.realPath(RecoveryMount.device(right));
     }
 
     public void mountBtrfs(string target, string subvolume, string options, bool topLevel = false) {
@@ -69,7 +67,7 @@ class RecoveryMount {
         if (!current.isNull()) {
             var matches = RecoveryMount.subvolume(current, subvolume);
             if (topLevel) { matches = RecoveryMount.option(current.get("options").asString(), "subvolid=5"); }
-            if (current.get("fstype").asString().equals("btrfs") && RecoveryMount.sameDevice(current.get("source").asString(), device) && matches) { return; }
+            if (current.get("fstype").asString() == "btrfs" && RecoveryMount.sameDevice(current.get("source").asString(), device) && matches) { return; }
             throw f"mountpoint already mounted differently: {target}";
         }
         var selection = topLevel ? "ro,subvolid=5" : f"subvol={subvolume}";

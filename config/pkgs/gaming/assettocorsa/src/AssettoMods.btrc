@@ -1,8 +1,6 @@
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../../lib/ModTree.btrc;
 
 class AssettoMods {
@@ -13,18 +11,18 @@ class AssettoMods {
     class JSONValue digests(Vector<string> paths) {
         var result = JSONValue.makeObject();
         // Bound argv size and avoid spawning a process for every mod file.
-        for (int start = 0; start < paths.len; start = start + 64) {
-            var end = start + 64 < paths.len ? start + 64 : paths.len;
+        for (int start = 0; start < paths.length; start = start + 64) {
+            var end = start + 64 < paths.length ? start + 64 : paths.length;
             var batch = paths.slice(start, end);
             var command = Command("sha256sum").arg("--").args(batch);
             var lines = Strings.split(UnixShell().run(command.render(), stderr=COMMAND_OUTPUT_COLLECT, throwOnFailure=true).stdout().trim(), "\n");
-            if (lines.len != batch.len) { throw "Unexpected SHA-256 output"; }
-            for (int index = 0; index < batch.len; index++) {
+            if (lines.length != batch.length) { throw "Unexpected SHA-256 output"; }
+            for (int index = 0; index < batch.length; index++) {
                 // Coreutils escapes filenames containing newlines/backslashes
                 // and prefixes that line with a backslash; each file stays one line.
                 var line = lines.get(index);
                 var offset = line.startsWith("\\") ? 1 : 0;
-                if (line.len() < offset + 66) { throw "Incomplete SHA-256 output"; }
+                if (line.length < offset + 66) { throw "Incomplete SHA-256 output"; }
                 result.set(batch.get(index), JSONValue.makeString(line.substring(offset, 64)));
             }
         }
@@ -72,7 +70,7 @@ class AssettoMods {
                 var key = name.toLower();
                 if (casing.has(key)) {
                     var prior = casing.get(key).asString();
-                    if (!desired.get(prior).asString().equals(hashes.get(source).asString())) {
+                    if (desired.get(prior).asString() != hashes.get(source).asString()) {
                         throw f"Conflicting mod versions for {name}: {sources.get(prior).asString()} and {source}. Keep only the version you want in your content directory.";
                     }
                     continue;
@@ -113,13 +111,13 @@ class AssettoMods {
             var backup = ModTree.inside(state, f"originals/{name}");
             var original = previous.get(name).get("original").asBool();
             var unchanged = previous.has(name) && desired.has(name)
-                && previous.get(name).get("hash").asString().equals(desired.get(name).asString());
+                && previous.get(name).get("hash").asString() == desired.get(name).asString();
             // AC/CSP update AI splines and other mod data while playing. Keep
             // those edits until the declared package changes; archive them
             // before an upgrade or removal so neither version is lost.
             if (!unchanged && previous.has(name) && actual.has(target)
-                && !actual.get(target).asString().equals(previous.get(name).get("hash").asString())
-                && !actual.get(target).asString().equals(desired.get(name).asString())) {
+                && actual.get(target).asString() != previous.get(name).get("hash").asString()
+                && actual.get(target).asString() != desired.get(name).asString()) {
                 var hash = actual.get(target).asString();
                 ModTree.copy(target, ModTree.inside(state, f"edits/{hash}/{name}"));
             }
@@ -128,7 +126,7 @@ class AssettoMods {
                 original = true;
             }
             if (desired.has(name)) {
-                if (!actual.has(target) || (!unchanged && !actual.get(target).asString().equals(desired.get(name).asString()))) {
+                if (!actual.has(target) || (!unchanged && actual.get(target).asString() != desired.get(name).asString())) {
                     ModTree.copy(sources.get(name).asString(), target);
                 }
                 var record = JSONValue.makeObject();

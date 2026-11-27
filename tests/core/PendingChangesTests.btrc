@@ -1,7 +1,6 @@
-import Library.FileSystem;
-import Library.Process;
+import Library.System.FileSystem;
+import Library.System.Process;
 import Library.Testing;
-import Library.Vector;
 
 import ../../config/pkgs/utils/nixosctl/lib/PendingChanges.btrc;
 

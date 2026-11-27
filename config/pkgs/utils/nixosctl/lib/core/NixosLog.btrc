@@ -1,4 +1,4 @@
-import Library.Console;
+import Library.System.Terminal.Console;
 
 class NixosLog {
     class string gray() { return "\033[90m"; }

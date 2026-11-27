@@ -1,7 +1,5 @@
-import Library.JSON;
-import Library.Map;
-import Library.Process;
-import Library.Strings;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ../../core/NixosLog.btrc;
 
 class VmSpecArgs {
@@ -9,8 +7,8 @@ class VmSpecArgs {
         var shell = UnixShell();
         var result = shell.run("uname -m");
         var machine = result.trimmed();
-        if (machine.equals("arm64") || machine.equals("aarch64")) { return "aarch64"; }
-        if (machine.equals("x86_64") || machine.equals("amd64")) { return "x86_64"; }
+        if (machine == "arm64" || machine == "aarch64") { return "aarch64"; }
+        if (machine == "x86_64" || machine == "amd64") { return "x86_64"; }
         NixosLog.fatal(f"Unsupported host architecture for e2e simulator: {machine}");
         return "";
     }

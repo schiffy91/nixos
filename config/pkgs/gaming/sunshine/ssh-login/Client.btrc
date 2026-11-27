@@ -1,15 +1,13 @@
-import Library.Bytes;
-import Library.Console;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
-import Library.Strings;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 
 class SunshineLogin {
     class string origin(string url) {
         if (!url.startsWith("https://")) { throw "Use an HTTPS origin, for example https://deck:47990"; }
-        var authority = url.substring(8, url.length() - 8);
-        if (authority.endsWith("/")) { authority = authority.substring(0, authority.length() - 1); }
+        var authority = url.substring(8, url.length - 8);
+        if (authority.endsWith("/")) { authority = authority.substring(0, authority.length - 1); }
         if (authority.isEmpty() || authority.contains("/") || authority.contains("@") || authority.contains("?") || authority.contains("#")) { throw "Expected an HTTPS origin without credentials, path, query, or fragment"; }
         string host = "";
         string port = "";
@@ -18,34 +16,34 @@ class SunshineLogin {
             if (end < 2) { throw "Invalid IPv6 origin"; }
             host = authority.substring(0, end + 1).toLower();
             for (int index = 1; index < end; index++) { if ("0123456789abcdef:.".indexOf(host.substring(index, 1)) < 0) { throw "Invalid IPv6 origin"; } }
-            var rest = authority.substring(end + 1, authority.length() - end - 1);
-            if (!rest.isEmpty()) { if (!rest.startsWith(":")) { throw "Invalid origin port"; } port = rest.substring(1, rest.length() - 1); }
+            var rest = authority.substring(end + 1, authority.length - end - 1);
+            if (!rest.isEmpty()) { if (!rest.startsWith(":")) { throw "Invalid origin port"; } port = rest.substring(1, rest.length - 1); }
         } else {
             var parts = Strings.split(authority, ":");
-            if (parts.len > 2) { throw "IPv6 origins require brackets"; }
+            if (parts.length > 2) { throw "IPv6 origins require brackets"; }
             host = parts.get(0).toLower();
-            if (parts.len == 2) { port = parts.get(1); if (port.isEmpty()) { throw "Invalid origin port"; } }
-            for (int index = 0; index < host.length(); index++) { if ("abcdefghijklmnopqrstuvwxyz0123456789.-".indexOf(host.substring(index, 1)) < 0) { throw "Invalid origin hostname"; } }
+            if (parts.length == 2) { port = parts.get(1); if (port.isEmpty()) { throw "Invalid origin port"; } }
+            for (int index = 0; index < host.length; index++) { if ("abcdefghijklmnopqrstuvwxyz0123456789.-".indexOf(host.substring(index, 1)) < 0) { throw "Invalid origin hostname"; } }
         }
         if (host.isEmpty()) { throw "Missing origin hostname"; }
         if (!port.isEmpty()) {
-            for (int index = 0; index < port.length(); index++) { if (port[index] < '0' || port[index] > '9') { throw "Invalid origin port"; } }
+            for (int index = 0; index < port.length; index++) { if (port[index] < '0' || port[index] > '9') { throw "Invalid origin port"; } }
             var number = Strings.toInt(port);
-            if (port.length() > 5 || number < 1 || number > 65535) { throw "Invalid origin port"; }
+            if (port.length > 5 || number < 1 || number > 65535) { throw "Invalid origin port"; }
             port = number == 443 ? "" : f":{number}";
         }
         return f"https://{host}{port}";
     }
 
     class string message(string origin, string identifier) {
-        if (identifier.length() != 64) { throw "Invalid Sunshine challenge"; }
-        for (int index = 0; index < identifier.length(); index++) { if ("0123456789abcdef".indexOf(identifier.substring(index, 1)) < 0) { throw "Invalid Sunshine challenge"; } }
+        if (identifier.length != 64) { throw "Invalid Sunshine challenge"; }
+        for (int index = 0; index < identifier.length; index++) { if ("0123456789abcdef".indexOf(identifier.substring(index, 1)) < 0) { throw "Invalid Sunshine challenge"; } }
         return f"Sunshine Web UI login\nOrigin: {origin}\nChallenge: {identifier}\n";
     }
 
     class void challenge(JSONValue challenge, string origin, string identifier) {
         var expected = SunshineLogin.message(origin, identifier);
-        if (!challenge.get("challenge").asString().equals(identifier) || !challenge.get("namespace").asString().equals("sunshine-web-login") || !challenge.get("message").asString().equals(expected)) { throw "Sunshine returned a challenge for a different destination or purpose"; }
+        if (challenge.get("challenge").asString() != identifier || challenge.get("namespace").asString() != "sunshine-web-login" || challenge.get("message").asString() != expected) { throw "Sunshine returned a challenge for a different destination or purpose"; }
     }
 
     class JSONValue post(string url, JSONValue document, string certificate) {

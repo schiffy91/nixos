@@ -14,7 +14,7 @@ class ControlBindings {
             }
             var action = binding.get("action").asString();
             if (action.isEmpty()) { throw "A control binding needs an action"; }
-            for (int i = 0; i < action.len(); i++) {
+            for (int i = 0; i < action.length; i++) {
                 if (!"ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789".contains(action.substring(i, 1))) { throw f"Invalid control action: {action}"; }
             }
             var button = binding.get("button").isNull() ? -1 : binding.get("button").asInt();
@@ -23,7 +23,7 @@ class ControlBindings {
             var chord = f"{joystick}:{button}:{modifier}";
             if ((!binding.get("button").isNull() && button < 0) || joystick < 0 || modifier < -1
                 || (modifier >= 0 && (button < 0 || button == modifier
-                    || !(action.startsWith("__") || action.equals("ABS") || action.equals("TRACTION_CONTROL"))))
+                    || !(action.startsWith("__") || action == "ABS" || action == "TRACTION_CONTROL")))
                 || actions.contains(action) || (button >= 0 && chords.contains(chord))) { throw f"Invalid or duplicate control binding: {action}"; }
             actions.push(action);
             if (button >= 0) { chords.push(chord); }
@@ -51,7 +51,7 @@ class ControlBindings {
         }
         Vector<string> paths = [f"{prefix}/drive_c/users/steamuser/Documents/Assetto Corsa/cfg/controls.ini"];
         for name in presets.keys() {
-            if (PathTools.dirname(name).equals("Controls") && name.endsWith(".ini")) {
+            if (PathTools.dirname(name) == "Controls" && name.endsWith(".ini")) {
                 paths.push(ContentDirectory.expand(presets.get(name).asString()));
             }
         }
@@ -77,9 +77,9 @@ class ControlBindings {
             }
             paths.push(gui); updates.push(updated);
         }
-        for (int i = 0; i < paths.len; i++) {
+        for (int i = 0; i < paths.length; i++) {
             var path = paths[i];
-            if (FileSystem.isFile(path) && updates[i].equals(Path.readAll(path))) { continue; }
+            if (FileSystem.isFile(path) && updates[i] == Path.readAll(path)) { continue; }
             if (FileSystem.isFile(path) && !FileSystem.exists(f"{path}.before-nix-bindings")) { ModTree.copy(path, f"{path}.before-nix-bindings"); }
             ModTree.write(path, updates[i]);
         }

@@ -1,4 +1,4 @@
-import Library.Process;
+import Library.System.Process;
 import ./TrustedConnections.btrc;
 
 class TrustedFirewall {
@@ -8,7 +8,7 @@ class TrustedFirewall {
         for command in ["iptables", "ip6tables"] {
             if (!self.shell.run(f"{command} --wait -S nixos-fw", logFailure=false).ok()) { continue; }
             var installed = self.shell.run(f"{command} --wait -C nixos-fw -j nixos-trusted", logFailure=false).ok();
-            var entries = command.equals("iptables") ? rules.ipv4 : rules.ipv6;
+            var entries = command == "iptables" ? rules.ipv4 : rules.ipv6;
             self.shell.run(f"{command}-restore --wait --noflush", stdin=TrustedRules.restore(entries), throwOnFailure=true);
             if (!installed) { self.shell.run(f"{command} --wait -I nixos-fw 1 -j nixos-trusted", throwOnFailure=true); }
         }

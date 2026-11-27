@@ -1,3 +1,4 @@
+import Library.System.FileSystem;
 import ./Fixture.btrc;
 
 class SunshineCredentialsTests {
@@ -19,7 +20,7 @@ class SunshineCredentialsTests {
     public void check(bool reboot) {
         if (reboot) {
             self.start("updated-password"); Check.that(self.api("first-password").status == 401, "old password remains revoked after reboot");
-            Check.equal(JSONValue.readFile(self.state).get("root").stringify(), JSONValue.readFile("/var/tmp/pairing.json").stringify(), "offline pairing persistence"); return;
+            Check.equal(JSONValue.parse(Path.readAll(self.state)).get("root").stringify(), JSONValue.parse(Path.readAll("/var/tmp/pairing.json")).stringify(), "offline pairing persistence"); return;
         }
         SunshineFixture.user(["systemctl", "--user", "start", "sunshine"], success=false); SunshineFixture.noPort();
         var rejected = SunshineFixture.user(["sunshine", "capture=x11", "encoder=software", "system_tray=disabled"], success=false);
@@ -29,7 +30,7 @@ class SunshineCredentialsTests {
         SunshineFixture.write(self.state, legacy.stringify()); SunshineFixture.owned(self.state);
         var original = Path.readAll(self.state); SunshineFixture.user(["nixosctl-sunshine", "prepare"]);
         Check.equal(Path.readAll(self.state), original, "legacy state remains byte-identical");
-        var migrated = JSONValue.readFile(self.credentials);
+        var migrated = JSONValue.parse(Path.readAll(self.credentials));
         for field in ["username", "salt", "password"] { Check.equal(migrated.get(field).asString(), legacy.get(field).asString(), "legacy authentication migration"); }
         self.start(); Check.that(self.api("wrong-password").status == 401, "wrong password rejected");
         var pairing = OwnedProcess("runuser", SunshineFixture.arguments(["moonlight", "pair", "localhost", "--pin", "1234"]), "/var/tmp/moonlight-pair.log");
@@ -47,7 +48,7 @@ class SunshineCredentialsTests {
             deadline = MonotonicClock.deadlineAfter(30000);
             var paired = JSONValue.makeArray();
             while (MonotonicClock.before(deadline)) {
-                if (FileSystem.exists(self.state)) { paired = JSONValue.readFile(self.state).get("root").get("named_devices"); }
+                if (FileSystem.exists(self.state)) { paired = JSONValue.parse(Path.readAll(self.state)).get("root").get("named_devices"); }
                 if (paired.size() > 0) { break; } Timer.sleepMillis(500);
             }
             Check.that(paired.size() > 0 && paired.at(0).get("cert").asString().contains("BEGIN CERTIFICATE"), "persist paired client certificate");
@@ -65,20 +66,20 @@ class SunshineCredentialsTests {
         SunshineFixture.user(["nixosctl", "sunshine", "sync"], success=false); Check.equal(Path.readAll(self.credentials), protected, "failed vault lookup preserves offline credentials");
         for kind in ["symlink", "hardlink", "public", "owner", "malformed"] {
             SunshineFixture.command(["rm", self.credentials]); SunshineFixture.write(self.credentials, protected); SunshineFixture.owned(self.credentials);
-            if (kind.equals("symlink")) { SunshineFixture.command(["rm", self.credentials]); SunshineFixture.command(["ln", "-s", self.state, self.credentials]); }
-            if (kind.equals("hardlink")) { SunshineFixture.command(["ln", self.credentials, self.directory + "/alias"]); }
-            if (kind.equals("public")) { SunshineFixture.command(["chmod", "644", self.credentials]); }
-            if (kind.equals("owner")) { SunshineFixture.command(["chown", "0:0", self.credentials]); }
-            if (kind.equals("malformed")) { SunshineFixture.write(self.credentials, "{invalid"); }
+            if (kind == "symlink") { SunshineFixture.command(["rm", self.credentials]); SunshineFixture.command(["ln", "-s", self.state, self.credentials]); }
+            if (kind == "hardlink") { SunshineFixture.command(["ln", self.credentials, self.directory + "/alias"]); }
+            if (kind == "public") { SunshineFixture.command(["chmod", "644", self.credentials]); }
+            if (kind == "owner") { SunshineFixture.command(["chown", "0:0", self.credentials]); }
+            if (kind == "malformed") { SunshineFixture.write(self.credentials, "{invalid"); }
             SunshineFixture.user(["nixosctl", "sunshine", "provision"], SunshineFixture.password("never-used").stringify(), false);
             Check.equal(Path.readAll(self.state), pairedState, "unsafe credential target cannot change pairing state");
-            if (kind.equals("hardlink")) { SunshineFixture.command(["rm", self.directory + "/alias"]); }
+            if (kind == "hardlink") { SunshineFixture.command(["rm", self.directory + "/alias"]); }
         }
         SunshineFixture.command(["rm", self.credentials]); SunshineFixture.write(self.credentials, "{\"username\":\"\",\"password\":\"\",\"salt\":\"\"}"); SunshineFixture.owned(self.credentials);
         rejected = SunshineFixture.user(["sunshine", "capture=x11", "encoder=software", "system_tray=disabled"], success=false);
         Check.that((rejected.stdout() + rejected.stderr()).contains("credentials are missing or invalid"), "empty credentials rejected"); SunshineFixture.noPort();
         SunshineFixture.write(self.credentials, protected); self.start("updated-password");
-        Check.that(self.api("first-password").status == 401, "old password revoked"); Check.equal(JSONValue.readFile(self.state).get("root").stringify(), pairedRoot, "pairings survive rotation");
+        Check.that(self.api("first-password").status == 401, "old password revoked"); Check.equal(JSONValue.parse(Path.readAll(self.state)).get("root").stringify(), pairedRoot, "pairings survive rotation");
         concurrent.close();
     }
 }

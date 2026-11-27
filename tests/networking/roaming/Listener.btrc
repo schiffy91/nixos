@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.HTTP;
+import Library.System.CLI;
+import Library.Net.HTTP;
 
 int main(int argc, char** argv) {
     var server = HTTPServer(Strings.toInt(CLIArgs(argc, argv).require(0, "Supply port")));

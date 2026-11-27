@@ -26,7 +26,7 @@ class GamescopeScenario {
         Check.that(selected > 0 && journal.contains("opening DRM node '/dev/dri/card0'"), "direct DRM Gamescope"); Check.equal(self.sessionProperty("NRestarts"), "0", "stable Gamescope session");
         machine.waitForFile("/tmp/gamescope-control-window", 10); var window = machine.succeed("cat /tmp/gamescope-control-window").trim(); Check.that(Regex.matches("^[0-9]+$", window), "numeric client window");
         var display = "";
-        for line in Strings.split(machine.succeed("cat /run/user/1000/gamescope-environment"), "\n") { if (line.startsWith("DISPLAY=")) { display = line.substring(8, line.len() - 8); } }
+        for line in Strings.split(machine.succeed("cat /run/user/1000/gamescope-environment"), "\n") { if (line.startsWith("DISPLAY=")) { display = line.substring(8, line.length - 8); } }
         Check.that(!display.isEmpty(), "Gamescope display environment");
         var xprop = "runuser -u observer -- env DISPLAY=" + ShellWords.quote(display) + " xprop";
         print(machine.succeed(f"{xprop} -id {window} STEAM_GAME WM_NAME"));
@@ -37,7 +37,7 @@ class GamescopeScenario {
         self.frames().waitForText("GAMESCOPE_CONTROL_READY", self.lab.artifact("gamescope-control-start.ppm"));
         machine.sendChars("touch /tmp/gamescope-before; echo BEFOREINPUTWORKS\n"); machine.waitForFile("/tmp/gamescope-before", 10);
         self.frames().waitForText("BEFOREINPUTWORKS", self.lab.artifact("gamescope-control-before.ppm"), 10);
-        for entry in JSONValue.parse(machine.succeed("loginctl list-sessions --json=short")).elements() { if (entry.get("uid").asInt() == 1000 && entry.get("seat").asString().equals("seat0")) { self.session = entry.get("session").asString(); break; } }
+        for entry in JSONValue.parse(machine.succeed("loginctl list-sessions --json=short")).elements() { if (entry.get("uid").asInt() == 1000 && entry.get("seat").asString() == "seat0") { self.session = entry.get("session").asString(); break; } }
         Check.that(!self.session.isEmpty(), "Gaming seat session"); Check.equal(self.sessionProperty("NRestarts"), "0", "input did not restart compositor"); self.originalPID = self.sessionProperty("MainPID");
     }
     private void locked() { Check.equal(self.machine.succeed("cat /sys/class/tty/tty0/active").trim(), "tty63", "lock owns foreground VT"); }
@@ -61,16 +61,16 @@ class GamescopeScenario {
     }
     private void touchKey(string key, Image frame) {
         int x = 0; int y = 0; int width = 4;
-        if (key.equals("a")) { x = 7; y = 8; }
-        else if (key.equals("b")) { x = 26; y = 12; }
-        else if (key.equals("3")) { x = 12; }
-        else if (key.equals("1")) { x = 4; }
-        else if (key.equals("shift")) { y = 12; width = 6; }
-        else if (key.equals("space")) { x = 18; y = 16; width = 24; }
-        else if (key.equals("x")) { x = 14; y = 12; }
-        else if (key.equals("z")) { x = 10; y = 12; }
-        else if (key.equals("backspace")) { x = 52; width = 8; }
-        else if (key.equals("enter")) { x = 42; y = 16; width = 18; }
+        if (key == "a") { x = 7; y = 8; }
+        else if (key == "b") { x = 26; y = 12; }
+        else if (key == "3") { x = 12; }
+        else if (key == "1") { x = 4; }
+        else if (key == "shift") { y = 12; width = 6; }
+        else if (key == "space") { x = 18; y = 16; width = 24; }
+        else if (key == "x") { x = 14; y = 12; }
+        else if (key == "z") { x = 10; y = 12; }
+        else if (key == "backspace") { x = 52; width = 8; }
+        else if (key == "enter") { x = 42; y = 16; width = 18; }
         else { throw "Unknown fixture key"; }
         var keyboardWidth = frame.width * 96 / 100; if (keyboardWidth > 1280) { keyboardWidth = 1280; }
         var keyboardHeight = frame.height * 52 / 100;

@@ -1,4 +1,4 @@
-import Library.CLI;
+import Library.System.CLI;
 import testkit.Lab;
 
 // Joins each access point by address, so that NetworkManager has seen the

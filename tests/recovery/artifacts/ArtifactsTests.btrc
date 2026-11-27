@@ -1,5 +1,5 @@
-import Library.CLI;
-import Library.Platform;
+import Library.System.CLI;
+import Library.System.Platform;
 import Library.Testing;
 import recovery.Artifacts;
 
@@ -50,7 +50,7 @@ void certificate(string root, string prefix) {
 
 int main(int argc, char** argv) {
     var args = CLIArgs(argc, argv);
-    Expect.intEq(args.count(), 2);
+    Expect.intEq(args.length, 2);
     RecoveryArtifacts.handleInterruptions();
     var created = FileSystem.createTemporaryDirectory("recovery-artifact-tests");
     Expect.isTrue(created.ok());
