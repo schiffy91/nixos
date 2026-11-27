@@ -1,14 +1,14 @@
 import Library.System.CLI;
 import ../../ci/lib/Lsp.btrc;
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> arguments) {
+    var args = CLIArgs.from(arguments);
     var server = args.require(0, "native test requires SERVER FILE");
     var path = PathTools.absolute(args.require(1, "native test requires SERVER FILE"));
     var source = Path.readAll(path);
     var session = LspSession(server, "btrc", Platform.currentDirectory(), "native-server.log");
     var valid = session.diagnostics(path, "btrc", source);
-    if (valid.size() != 0) { throw "Valid typed native call was rejected: " + valid.stringify(); }
+    if (valid.length != 0) { throw "Valid typed native call was rejected: " + valid.stringify(); }
     session.finish();
     // A fresh session cannot confuse didClose's clearing notification with
     // diagnostics for a reopened buffer at the same URI.

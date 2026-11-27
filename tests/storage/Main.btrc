@@ -251,9 +251,9 @@ class StorageScenario {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "Supply VM descriptor"));
+        var lab = Lab(CLIArgs.from(args).require(0, "Supply VM descriptor"));
         StorageScenario(lab.guest("machine")).check();
         lab.close();
         print("PASS: encrypted external storage opens when attached, stays out of a boot's way, and comes and goes cleanly");

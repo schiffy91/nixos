@@ -4,8 +4,8 @@ import Library.Core.Text.Strings;
 import Library.Testing;
 import ./ProcessProbe.btrc;
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> arguments) {
+    var args = CLIArgs.from(arguments);
     if (args.length == 2 && args.get(0) == "--check-fd") {
         return ProcessProbe.descriptorClosed(Strings.toInt(args.get(1))) ? 0 : 1;
     }

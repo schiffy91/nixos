@@ -3,9 +3,9 @@ import Library.System.Terminal.Console;
 import Library.System.FileSystem;
 import recovery.Mount;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         var recovery = RecoveryMount(JSONValue.parse(Path.readAll(args.get(0))), args.get(1));
         recovery.top = args.get(2);
         recovery.run();

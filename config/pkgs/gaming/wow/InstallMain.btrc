@@ -3,9 +3,9 @@ import Library.System.Terminal.Console;
 import Library.System.FileSystem;
 import ./Install.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         if (args.length != 1) { throw "Usage: wow-addons-install SETTINGS.json"; }
         AddonInstall(JSONValue.parse(Path.readAll(args.get(0)))).apply();
         return 0;

@@ -2,8 +2,8 @@ import Library.System.CLI;
 import Library.System.Platform;
 import ./Worker.btrc;
 
-int main(int argc, char** argv) {
-    var arguments = CLIArgs(argc, argv);
+int main(Vector<string> args) {
+    var arguments = CLIArgs.from(args);
     if (arguments.length != 1 || Platform.uid() != 0 || !Platform.isRoot()) { return 1; }
     if (!ProcessLimits.protectSecrets()) { return 0; }
     var passphrase = BootPassphrase.consume();

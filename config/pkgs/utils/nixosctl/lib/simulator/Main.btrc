@@ -56,9 +56,9 @@ class NixosLab {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        return NixosLab().run(CLIArgs(argc, argv));
+        return NixosLab().run(CLIArgs.from(arguments));
     } catch (string error) {
         NixosLog.error(error);
         return 1;

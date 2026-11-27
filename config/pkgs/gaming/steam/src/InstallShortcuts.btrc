@@ -2,9 +2,9 @@ import Library.System.CLI;
 import Library.System.Terminal.Console;
 import ./DeclaredShortcuts.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLICommandLine.parse(CLIArgs(argc, argv));
+        var args = CLICommandLine.parse(CLIArgs.from(arguments));
         DeclaredShortcuts.install(SteamLibrary(args.option("--steam-path")), JSONValue.parse(Path.readAll(args.option("--shortcuts"))), args.option("--machine", ""));
     }
     catch (string error) { Console.error(f"install-steam-shortcuts: {error}"); return 1; }

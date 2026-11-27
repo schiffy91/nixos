@@ -2,9 +2,9 @@ import Library.System.CLI;
 import testkit.TestDirectory;
 import ./ProcessProbe.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         var client = args.require(0, "Supply LSP client");
         var server = args.require(1, "Supply shutdown server");
         var fixture = TestDirectory("lsp-shutdown");

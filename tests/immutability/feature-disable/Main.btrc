@@ -53,9 +53,9 @@ class FeaturePersistence {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "Supply VM descriptor"));
+        var lab = Lab(CLIArgs.from(args).require(0, "Supply VM descriptor"));
         FeaturePersistence(lab.guest("machine")).check(); lab.close();
         print("PASS: feature persistence, quarantine, recovery and explicit host retention"); return 0;
     } catch (string error) { print(error); return 1; }

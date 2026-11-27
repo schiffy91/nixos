@@ -48,8 +48,8 @@ void certificate(string root, string prefix) {
     UnixShell().run(f"openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=Recovery-Test-{prefix}/ -days 1 -keyout {ShellWords.quote(root + "/" + prefix + ".key")} -out {ShellWords.quote(root + "/" + prefix + ".pem")}", throwOnFailure=true);
 }
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> arguments) {
+    var args = CLIArgs.from(arguments);
     Expect.intEq(args.length, 2);
     RecoveryArtifacts.handleInterruptions();
     var created = FileSystem.createTemporaryDirectory("recovery-artifact-tests");

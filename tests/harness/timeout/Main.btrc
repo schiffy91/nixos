@@ -32,9 +32,9 @@ class TimeoutTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         if (args.command() == "--blocked") { ProcessTree.block(args.require(1, "Supply PID marker"), args.get(2) == "stubborn"); return 0; }
         for mode in ["ordinary", "stubborn"] { TimeoutTests.check(PathTools.absolute(args.program), Platform.currentDirectory(), mode); }
         print("PASS: host deadlines stop commands and their children"); return 0;

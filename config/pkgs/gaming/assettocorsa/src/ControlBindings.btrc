@@ -44,7 +44,7 @@ class ControlBindings {
     }
 
     class void configure(string prefix, JSONValue bindings, JSONValue presets, string brakeGamma = "") {
-        if (bindings.isArray() && bindings.size() == 0 && brakeGamma.isEmpty()) { return; }
+        if (bindings.isArray() && bindings.length == 0 && brakeGamma.isEmpty()) { return; }
         if (!brakeGamma.isEmpty()) {
             var gamma = brakeGamma.toFloat();
             if (!(gamma >= 1 && gamma <= 5) || brakeGamma.contains("\n") || brakeGamma.contains("\r")) { throw "Brake gamma must be between 1 and 5"; }
@@ -65,7 +65,7 @@ class ControlBindings {
         }
         // CSP filters base bindings when a modifier chord is held, including
         // original AC controls. Without this, changing wipers could change TC.
-        if (bindings.size() > 0) {
+        if (bindings.length > 0) {
             var directory = f"{prefix}/drive_c/users/steamuser/Documents/Assetto Corsa/cfg/extension";
             var general = f"{directory}/general.ini";
             paths.push(general);

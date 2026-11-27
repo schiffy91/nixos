@@ -130,7 +130,7 @@ class UnlockScenario {
         print("PASS: opportunistic unlock, console rejection/retry and TPM-only boot");
     }
 }
-int main(int argc, char** argv) {
-    try { var lab = Lab(CLIArgs(argc, argv).require(0, "VM descriptor")); UnlockScenario(lab.guest("machine")).run(); lab.close(); return 0; }
+int main(Vector<string> args) {
+    try { var lab = Lab(CLIArgs.from(args).require(0, "VM descriptor")); UnlockScenario(lab.guest("machine")).run(); lab.close(); return 0; }
     catch (string error) { print(error); return 1; }
 }

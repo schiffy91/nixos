@@ -91,9 +91,9 @@ class PasswordFileTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         if (args.length > 0 && args.get(0) == "recover") { PasswordFileTests().recover(); }
         else { PasswordFileTests().check(args.length > 0); }
         print("PASS: password migration, authentication, concurrency, permissions and activation failures"); return 0;

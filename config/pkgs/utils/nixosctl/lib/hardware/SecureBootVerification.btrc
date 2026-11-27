@@ -126,7 +126,7 @@ class SecureBootVerification {
     }
     class JSONValue signatures(string text) {
         var entries = JSONValue.parse(text);
-        if (!entries.isArray() || entries.size() == 0) { throw "sbctl returned no verification records"; }
+        if (!entries.isArray() || entries.length == 0) { throw "sbctl returned no verification records"; }
         var result = JSONValue.makeObject();
         for entry in entries.elements() {
             var path = entry.get("file_name");

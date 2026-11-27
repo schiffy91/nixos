@@ -1,8 +1,8 @@
 import Library.System.CLI;
 import testkit.Lab;
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "VM descriptor")); var machine = lab.guest("machine");
+        var lab = Lab(CLIArgs.from(args).require(0, "VM descriptor")); var machine = lab.guest("machine");
         machine.waitForUnit("multi-user.target"); machine.succeed("runuser -u operator -- op --version");
         machine.succeed("test $(stat -c %U:%G:%a /run/wrappers/bin/op) = root:onepassword-cli:2511; test $(stat -c %U:%G:%a /run/wrappers/bin/1Password-BrowserSupport) = root:onepassword:2511; test $(stat -c %U:%a /srv/operator/.config/1Password/ssh/agent.toml) = operator:600");
         machine.succeed("runuser -u operator -- grep -F 'vault = \"Private\"' /srv/operator/.config/1Password/ssh/agent.toml"); machine.fail("test -e /home/operator/.config/1Password");

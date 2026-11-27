@@ -1,9 +1,9 @@
 import Library.System.CLI;
 import ./Client.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var commandLine = CLIArgs(argc, argv);
+        var commandLine = CLIArgs.from(arguments);
         for (int index = 0; index < commandLine.values.length; index++) {
             if (commandLine.values.get(index) == "-i") { commandLine.values.set(index, "--identity"); }
         }

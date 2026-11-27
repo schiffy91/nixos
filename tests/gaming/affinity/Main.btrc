@@ -7,7 +7,7 @@ class AffinityTests {
     class JSONValue cpus() {
         var result = JSONValue.makeArray();
         for cpu in Affinity().values() { result.push(JSONValue.makeInt(cpu)); }
-        Check.that(result.size() > 0, "process has available CPUs");
+        Check.that(result.length > 0, "process has available CPUs");
         return result;
     }
 
@@ -17,9 +17,9 @@ class AffinityTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> words) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(words);
         if (args.command() == "--exit") { return 37; }
         if (args.command() == "--probe") {
             var result = JSONValue.makeArray();

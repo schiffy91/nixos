@@ -95,7 +95,7 @@ class SunshineSSHTests {
     }
 }
 
-int main(int argc, char** argv) {
-    try { SunshineSSHTests().check(CLIArgs(argc, argv).count() > 0); print("PASS: agent signing, browser binding, key-only setup, CSRF, logout and password/session revocation"); return 0; }
+int main(Vector<string> args) {
+    try { SunshineSSHTests().check(!args.isEmpty()); print("PASS: agent signing, browser binding, key-only setup, CSRF, logout and password/session revocation"); return 0; }
     catch (string error) { print(error); return 1; }
 }

@@ -107,6 +107,6 @@ class TrustedConnectionsCommand {
     }
 }
 
-int main(int argc, char** argv) {
-    return TrustedConnectionsCommand().run(CLIArgs(argc, argv));
+int main(Vector<string> words) {
+    return TrustedConnectionsCommand().run(CLIArgs.from(words));
 }

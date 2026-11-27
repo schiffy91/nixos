@@ -5,13 +5,13 @@ import keys.Crypto;
 import testkit.Check;
 import ./AlarmState.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
         Check.equal(KeyCrypto.guid(Bytes.fromString("{AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE}\n")), "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "canonical GUID");
         var rejected = false;
         try { KeyCrypto.guid(Bytes.fromString("not a GUID")); } catch (string error) { rejected = true; }
         Check.that(rejected, "reject invalid GUID");
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         if (args.length == 1 && args.get(0) == "--deadline") {
             AlarmState.ignoreAndBlock();
             KeyCrypto.limitVerification(1);

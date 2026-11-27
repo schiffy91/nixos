@@ -2,9 +2,9 @@ import Library.System.CLI;
 import Library.System.Platform;
 import testkit.CommandLog;
 
-int main(int argc, char** argv) {
+int main(Vector<string> words) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(words);
         CommandLog.append(Environment.get("COMMAND_LOG", ""), args.values);
         var command = args.command();
         var action = args.length > 1 ? args.get(1) : "";

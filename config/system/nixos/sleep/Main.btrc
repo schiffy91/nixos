@@ -3,11 +3,11 @@ import Library.System.Platform;
 import Library.System.FileSystem;
 import ./Controller.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
         if (!Platform.isRoot() || Platform.uid() != 0) { throw "Session locking requires root"; }
         Platform.setUmask(0o077);
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         if (args.length < 2) { throw "Invalid sleep-lock operation"; }
         var controller = SleepController(JSONValue.parse(Path.readAll(args.get(0))));
         if (args.length == 2 && args.get(1) == "run") { controller.run(); }

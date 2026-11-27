@@ -1,8 +1,8 @@
 import Library.System.CLI;
 import Library.Net.HTTP;
 
-int main(int argc, char** argv) {
-    var server = HTTPServer(Strings.toInt(CLIArgs(argc, argv).require(0, "Supply port")));
+int main(Vector<string> args) {
+    var server = HTTPServer(Strings.toInt(CLIArgs.from(args).require(0, "Supply port")));
     server.bindAny = true;
     if (!server.start()) { return 1; }
     while (true) {

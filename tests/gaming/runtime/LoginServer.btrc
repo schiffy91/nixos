@@ -3,8 +3,8 @@ import Library.System.FileSystem;
 import ./TLS.btrc;
 import testkit.CommandLog;
 
-int main(int argc, char** argv) {
-    var root = CLIArgs(argc, argv).require(0, "fixture directory");
+int main(Vector<string> args) {
+    var root = CLIArgs.from(args).require(0, "fixture directory");
     var server = TLSListener(PathTools.join(root, "tls.crt"), PathTools.join(root, "tls.key"));
     var origin = f"https://127.0.0.1:{server.port}";
     Check.that(FileSystem.writeText(PathTools.join(root, "origin"), origin), "publish TLS fixture origin");

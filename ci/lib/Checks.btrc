@@ -370,16 +370,16 @@ class Checks {
             uris.push(LspSession.uri(absolute));
             self.record(session.diagnostics(absolute, language, Path.readAll(absolute)), path, errors, warnings);
             count++;
-            if (count % 20 == 0) { print(f"{language} {count}/{paths.length}: {errors.size()} errors"); }
+            if (count % 20 == 0) { print(f"{language} {count}/{paths.length}: {errors.length} errors"); }
         }
         session.finish();
         for uri in session.workspace.keys() { if (!uris.contains(uri)) { self.record(session.workspace.get(uri), uri, errors, warnings); } }
         var report = JSONValue.makeObject(); report.set("errors", errors); report.set("warnings", warnings);
         Path.writeAll(PathTools.join(self.repository.root, f"build/lint/{label}-diagnostics.json"), report.document());
-        print(f"{language}: {paths.length} files, {errors.size()} errors, {warnings.size()} other diagnostics");
+        print(f"{language}: {paths.length} files, {errors.length} errors, {warnings.length} other diagnostics");
         for error in errors.elements() { print(error.get("path").asString() + ": " + error.get("message").asString()); }
-        if (errors.size() > 0) { self.failures.push(f"{language} workspace diagnostics"); }
-        return errors.size() == 0;
+        if (errors.length > 0) { self.failures.push(f"{language} workspace diagnostics"); }
+        return errors.length == 0;
     }
     // Every `count`th file, starting at `shard`: one server's share when the files are dealt out.
     public bool lspShard(string server, string language, int shard, int count) {
@@ -417,7 +417,7 @@ class Checks {
         bool genuineError = false;
         for diagnostic in invalid.elements() { if (diagnostic.get("code").asString() == "sema-primop-unknown") { genuineError = true; } }
         session.finish();
-        if (valid.size() != 0 || !genuineError) { self.failures.push("Nix builtin regression"); return false; }
+        if (valid.length != 0 || !genuineError) { self.failures.push("Nix builtin regression"); return false; }
         print("PASS: flake builtins recognized; unknown builtin still diagnosed");
         return true;
     }

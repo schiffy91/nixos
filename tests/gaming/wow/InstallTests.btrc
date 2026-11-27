@@ -91,7 +91,7 @@ class InstallTests {
         self.run();
         Check.that(FileSystem.listDir(self.path("WTF/Account/LATER")).isEmpty(), "account data belongs to WoW");
         self.preservesUserFiles();
-        Check.that(FileSystem.removeRecursivePath(self.path("Interface/AddOns/Details")) == 0, "replace owned addon manually");
+        Check.that(FileSystem.removeRecursive(self.path("Interface/AddOns/Details")) == 0, "replace owned addon manually");
         self.write("Interface/AddOns/Details/version", "manual replacement");
         self.fixture.write("other bundle/Details/version", "other");
         self.selection = self.fixture.path("other bundle");
@@ -126,9 +126,9 @@ class InstallTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         InstallTests(args.require(0, "Supply installer"), args.require(1, "Supply bundle"), args.require(2, "Supply legacy bundle")).check();
         print("PASS: late install/accounts, manual addons, migration backup, ownership, profiles, locking and idempotence"); return 0;
     } catch (string error) { print(error); return 1; }

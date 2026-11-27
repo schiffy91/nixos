@@ -19,8 +19,8 @@ bool checkPassword(string label, string executable, string expected, int expecte
     return ok;
 }
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> arguments) {
+    var args = CLIArgs.from(arguments);
     Expect.intEq(args.length, 1);
     var promptBinary = args.get(0);
     testResetWipeCount();

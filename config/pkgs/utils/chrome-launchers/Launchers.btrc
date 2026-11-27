@@ -20,7 +20,7 @@ class ChromeLaunchers {
                 }
                 if (!arguments.contains(f"--profile-directory={profile}") || !hasAppId || entry.hidden()) { continue; }
                 var title = entry.value("Name");
-                if (!installed.has(title)) { installed.put(title, new Vector<string>()); }
+                if (!installed.has(title)) { installed.put(title, []); }
                 installed.get(title).push(ChromeLaunchers.marker() + entry.alias());
             } catch (string error) { Console.error(f"Skipping {path}: {error}"); }
         }

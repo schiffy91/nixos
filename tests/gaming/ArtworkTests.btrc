@@ -40,9 +40,9 @@ class ArtworkTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        ArtworkTests.check(CLIArgs(argc, argv).require(0, "Supply artwork directory"));
+        ArtworkTests.check(CLIArgs.from(args).require(0, "Supply artwork directory"));
         print("All six apps have valid portrait, landscape, hero and transparent logo assets"); return 0;
     } catch (string error) { print(error); return 1; }
 }

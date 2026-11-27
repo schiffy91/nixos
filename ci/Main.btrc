@@ -3,10 +3,10 @@ import Library.System.CLI;
 import ./lib/Checks.btrc;
 import ./lib/Publisher.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     ciConfigureIO();
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         var repository = Repository(Environment.get("NIXOS_CONFIG_ROOT", Platform.currentDirectory()));
         var checks = Checks(repository);
         if (args.command() == "lint") { return checks.lint(!args.values.contains("--sources-only")); }

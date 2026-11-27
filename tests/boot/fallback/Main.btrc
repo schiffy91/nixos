@@ -18,7 +18,7 @@ class BootFallback {
         machine.succeed("bootctl set-oneshot " + ShellWords.quote(entry)); BootFallback.reboot(machine, "baseline"); BootFallback.reboot(machine, "updated");
     }
 }
-int main(int argc, char** argv) {
-    try { var lab = Lab(CLIArgs(argc, argv).require(0, "VM descriptor")); BootFallback.run(lab.guest("machine")); lab.close(); print("PASS: one-shot fallback preserves updated default"); return 0; }
+int main(Vector<string> args) {
+    try { var lab = Lab(CLIArgs.from(args).require(0, "VM descriptor")); BootFallback.run(lab.guest("machine")); lab.close(); print("PASS: one-shot fallback preserves updated default"); return 0; }
     catch (string error) { print(error); return 1; }
 }

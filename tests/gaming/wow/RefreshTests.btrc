@@ -53,9 +53,9 @@ class RefreshTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         RefreshTests(args.require(0, "Supply lock tool"), args.require(1, "Supply command fixture")).check();
         print("PASS: pinned/feed/train refresh, release fallback, hashes and atomic failure isolation"); return 0;
     } catch (string error) { print(error); return 1; }

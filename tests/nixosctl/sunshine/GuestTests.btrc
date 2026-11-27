@@ -39,9 +39,9 @@ class SunshineCredentialsTests {
             var pending = JSONValue.makeArray();
             while (MonotonicClock.before(deadline)) {
                 var response = self.api(endpoint="/api/pin"); Check.that(response.status == 200, "read pending pairings");
-                pending = response.json().get("pairings"); if (pending.size() > 0) { break; } Timer.sleepMillis(500);
+                pending = response.json().get("pairings"); if (pending.length > 0) { break; } Timer.sleepMillis(500);
             }
-            Check.that(pending.size() > 0, "real Moonlight pairing request: " + Path.readAll("/var/tmp/moonlight-pair.log"));
+            Check.that(pending.length > 0, "real Moonlight pairing request: " + Path.readAll("/var/tmp/moonlight-pair.log"));
             var approval = JSONValue.parse("{\"pin\":\"1234\",\"name\":\"test-client\"}"); approval.set("pairing_id", pending.at(0).get("id"));
             var accepted = self.api(endpoint="/api/pin", payload=approval);
             Check.that(accepted.status == 200 && accepted.json().get("status").asBool(), "accept real Moonlight pairing");
@@ -49,9 +49,9 @@ class SunshineCredentialsTests {
             var paired = JSONValue.makeArray();
             while (MonotonicClock.before(deadline)) {
                 if (FileSystem.exists(self.state)) { paired = JSONValue.parse(Path.readAll(self.state)).get("root").get("named_devices"); }
-                if (paired.size() > 0) { break; } Timer.sleepMillis(500);
+                if (paired.length > 0) { break; } Timer.sleepMillis(500);
             }
-            Check.that(paired.size() > 0 && paired.at(0).get("cert").asString().contains("BEGIN CERTIFICATE"), "persist paired client certificate");
+            Check.that(paired.length > 0 && paired.at(0).get("cert").asString().contains("BEGIN CERTIFICATE"), "persist paired client certificate");
         } finally { pairing.close(); }
         SunshineFixture.user(["systemctl", "--user", "stop", "sunshine"]);
         var pairedState = Path.readAll(self.state); var pairedRoot = JSONValue.parse(pairedState).get("root").stringify(); SunshineFixture.write("/var/tmp/pairing.json", pairedRoot);
@@ -84,7 +84,7 @@ class SunshineCredentialsTests {
     }
 }
 
-int main(int argc, char** argv) {
-    try { SunshineCredentialsTests().check(CLIArgs(argc, argv).count() > 0); print("PASS: actual HTTP authentication, Moonlight pairing, atomic credentials, hostile files and offline restart"); return 0; }
+int main(Vector<string> args) {
+    try { SunshineCredentialsTests().check(!args.isEmpty()); print("PASS: actual HTTP authentication, Moonlight pairing, atomic credentials, hostile files and offline restart"); return 0; }
     catch (string error) { print(error); return 1; }
 }

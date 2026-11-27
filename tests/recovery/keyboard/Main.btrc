@@ -9,9 +9,9 @@ void tap(Guest machine, int x, int y) {
     Timer.sleepMillis(150);
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "VM descriptor"));
+        var lab = Lab(CLIArgs.from(args).require(0, "VM descriptor"));
         var machine = lab.guest("machine");
         machine.waitForUnit("multi-user.target");
         machine.succeed("test -c /dev/fb0; test -c /dev/uinput; systemctl start test-input; chvt 1");

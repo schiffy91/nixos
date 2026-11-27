@@ -1,8 +1,8 @@
 import Library.System.CLI;
 import ./Scenario.btrc;
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "VM descriptor")); var scenario = GamescopeScenario(lab);
+        var lab = Lab(CLIArgs.from(args).require(0, "VM descriptor")); var scenario = GamescopeScenario(lab);
         try {
             scenario.start(); var mode = lab.settings().get("mode").asString();
             if (mode == "lock") { scenario.lock(lab.settings().get("realSuspend").asBool()); }

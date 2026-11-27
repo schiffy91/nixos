@@ -71,9 +71,9 @@ class KeyTransferTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "Supply VM descriptor")); lab.startAll();
+        var lab = Lab(CLIArgs.from(args).require(0, "Supply VM descriptor")); lab.startAll();
         KeyTransferTests(lab.guest("deck"), lab.guest("fractal")).check(); lab.close();
         print("PASS: encrypted key backup, SSH transfer, restoration, hostile archives and failure isolation"); return 0;
     } catch (string error) { print(error); return 1; }

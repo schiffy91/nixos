@@ -17,7 +17,7 @@ shared = { path = "../shared" }
 EOF
 printf 'manifest-version = 1\n[package]\nname = "shared"\n' > "$temporary/shared/btrc.toml"
 printf '{}' > "$temporary/app/btrc.lock"
-printf 'import Library.Console;\nimport ./lib/Helper.btrc;\nimport shared.net.Wire { Wire };\nimport app.lib.Named;\n' > "$temporary/app/Main.btrc"
+printf 'import Library.System.Terminal.Console;\nimport ./lib/Helper.btrc;\nimport shared.net.Wire { Wire };\nimport app.lib.Named;\n' > "$temporary/app/Main.btrc"
 printf 'import ./Deeper.btrc;\n' > "$temporary/app/lib/Helper.btrc"
 : > "$temporary/app/lib/Deeper.btrc"
 : > "$temporary/app/lib/Named.btrc"

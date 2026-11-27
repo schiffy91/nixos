@@ -49,7 +49,7 @@ class RuntimeTests {
         self.run(self.tool("credentials"), [args.get(0), "prepare"]);
         var migrated = JSONValue.parse(Path.readAll(target));
         for key in ["username", "salt", "password"] { Check.equal(migrated.get(key).asString(), record.get(key).asString(), "migrate credential field"); }
-        Check.that(migrated.size() == 3, "credentials exclude pairing state");
+        Check.that(migrated.length == 3, "credentials exclude pairing state");
         Check.equal(Path.readAll(legacy), original, "legacy bytes preserved");
         var payload = "{\"username\":\"admin\",\"password\":\"updated-passé🔑\"}";
         directory.write("payload", payload);
@@ -160,12 +160,12 @@ class RuntimeTests {
                 for command in CommandLog.named(commands, "podman-compose") { if (command.stringify().contains("\"up\"")) { ups++; } }
                 Check.that(ups == 1 && CommandLog.named(commands, "xdg-open").length == 2, "single session and duplicate browser launch");
                 Check.that(Path.readAll(directory.path("slopsmith/slopsmith.log")).contains("service log"), "service log preserved");
-            } finally { session.close(); FileSystem.removeRecursivePath(directory.path("up")); }
+            } finally { session.close(); FileSystem.removeRecursive(directory.path("up")); }
         }
         print("Slopsmith single-session locking, readiness, logs and signal cleanup passed");
     }
 }
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv); var tests = RuntimeTests(args.require(0, "tools"), args.require(1, "SSH login"));
+int main(Vector<string> words) {
+    var args = CLIArgs.from(words); var tests = RuntimeTests(args.require(0, "tools"), args.require(1, "SSH login"));
     tests.credentials(); tests.login(); tests.display(); tests.slopsmith(); return 0;
 }

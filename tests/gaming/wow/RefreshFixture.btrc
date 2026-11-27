@@ -2,9 +2,9 @@ import Library.System.CLI;
 import Library.System.Platform;
 import testkit.CommandLog;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         var command = PathTools.basename(args.program);
         var record = [command];
         for argument in args.values { record.push(argument); }

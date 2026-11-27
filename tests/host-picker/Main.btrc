@@ -36,9 +36,9 @@ class HostPickerTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         if (args.command() == "--picker") {
             print(f"SELECTED={Interactive().askHostPath(args.require(1, "Supply hosts directory"))}"); return 0;
         }

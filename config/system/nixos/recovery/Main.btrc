@@ -22,9 +22,9 @@ class RecoveryMountCommand {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        RecoveryMountCommand(CLIArgs(argc, argv)).run();
+        RecoveryMountCommand(CLIArgs.from(arguments)).run();
         return 0;
     } catch (string error) {
         Console.error(error);

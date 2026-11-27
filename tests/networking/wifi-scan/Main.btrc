@@ -20,9 +20,9 @@ void holds(Guest guest, string policy) {
     catch (string error) { throw error + guest.execute("set +e; wifi-scan-policy; nmcli -f 802-11-wireless.seen-bssids connection show home").output; }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "Supply VM descriptor"));
+        var lab = Lab(CLIArgs.from(args).require(0, "Supply VM descriptor"));
         lab.startAll();
         var stock = lab.guest("stock"); var tuned = lab.guest("tuned"); var off = lab.guest("off");
         var aggressive = "\"simple:30:-65:300\"";

@@ -5,12 +5,12 @@ import ./Archive.btrc;
 import ./Crypto.btrc;
 import ./Files.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
         if (!Platform.isRoot() || Platform.uid() != 0) { throw "Secure Boot key transfer requires root"; }
         if (!keyFilesDisableDumps()) { throw "Could not disable process dumps"; }
         Platform.setUmask(0o077);
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         if (args.length != 2 || !(args.get(0) == "export" || args.get(0) == "import" || args.get(0) == "verify")) {
             throw "Usage: nixosctl secure-boot keys <export|import|verify> /absolute/bundle/path";
         }

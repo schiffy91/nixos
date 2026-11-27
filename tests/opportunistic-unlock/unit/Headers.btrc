@@ -1,8 +1,8 @@
 import Library.System.CLI;
 import unlock.LuksVolume;
 
-int main(int argc, char** argv) {
-    var arguments = CLIArgs(argc, argv);
+int main(Vector<string> args) {
+    var arguments = CLIArgs.from(args);
     if (arguments.length != 2) { return 2; }
     var unlocked = false;
     try {

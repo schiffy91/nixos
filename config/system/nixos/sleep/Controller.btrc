@@ -15,7 +15,7 @@ class SleepStore {
     }
     public SleepState? load() {
         var read = self.file.read(65536);
-        if (!read.found()) { return null; }
+        if (!read.ok()) { return null; }
         if (!read.bytes().isNulFreeUtf8()) { throw "Invalid sleep-lock state"; }
         return SleepState.decode(JSONValue.parse(read.bytes().toString()), self.uid);
     }

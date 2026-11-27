@@ -4,9 +4,9 @@ import Library.System.Process;
 import ./ActiveDisplay.btrc;
 import ./WinePrefix.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         var options = CLICommandLine.parseFrom(args, 1);
         var dpi = Strings.toInt(options.option("--dpi", "96"));
         if (options.flag("--follow-display") || args.command() == "display") { dpi = ActiveDisplay.current(dpi); }

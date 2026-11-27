@@ -59,8 +59,8 @@ class ProcessTests {
     }
 }
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> words) {
+    var args = CLIArgs.from(words);
     if (args.length == 2 && args.get(0) == "--check-descriptor") {
         return sleepTestVerifyChildDescriptors(Strings.toInt(args.get(1)));
     }

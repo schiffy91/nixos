@@ -511,9 +511,9 @@ class NixosCtl {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> given) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(given);
         return NixosCtl().run(args);
     } catch (string error) {
         NixosLog.error(error);

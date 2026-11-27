@@ -1,9 +1,9 @@
 import Library.System.CLI;
 import testkit.Lab;
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "Supply VM descriptor")); var machine = lab.guest("machine");
+        var lab = Lab(CLIArgs.from(args).require(0, "Supply VM descriptor")); var machine = lab.guest("machine");
         machine.waitForUnit("multi-user.target"); print(machine.succeed("password-file-contracts", 300));
         machine.reboot(); machine.waitForShutdown(); machine.start(); machine.waitForUnit("multi-user.target");
         print(machine.succeed("password-file-contracts reboot", 120)); lab.close();

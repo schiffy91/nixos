@@ -45,7 +45,7 @@ class ChromeLaunchers {
     }
 
     private void missing() { Check.that(!FileSystem.exists(self.alias), "alias must be absent"); }
-    private void remove(string path) { Check.that(FileSystem.removeRecursivePath(path) == 0, f"remove {path}"); }
+    private void remove(string path) { Check.that(FileSystem.removeRecursive(path) == 0, f"remove {path}"); }
 
     public void check() {
         self.run();
@@ -109,9 +109,9 @@ class ChromeLaunchers {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        ChromeLaunchers(CLIArgs(argc, argv).require(0, "Supply the launcher resolver")).check();
+        ChromeLaunchers(CLIArgs.from(args).require(0, "Supply the launcher resolver")).check();
         print("PASS: Chrome exports, profiles, idempotence, ambiguity and unmanaged files");
         return 0;
     } catch (string error) { print(error); return 1; }

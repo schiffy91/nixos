@@ -31,7 +31,7 @@ class PublishTests {
         Check.that(actual.length == expected.length, "number of builds");
         for (int index = 0; index < actual.length; index++) {
             var command = actual.get(index);
-            Check.equal(command.at(command.size() - 1).asString(), f"{self.fixture.path()}#{expected.get(index)}", "build target");
+            Check.equal(command.at(command.length - 1).asString(), f"{self.fixture.path()}#{expected.get(index)}", "build target");
         }
     }
 
@@ -52,9 +52,9 @@ class PublishTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> words) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(words);
         PublishTests(args.require(0, "Supply repo-tools"), args.require(1, "Supply Nix fixture")).check();
         print("PASS: publishing targets, key ownership, argv boundaries and failure isolation");
         return 0;

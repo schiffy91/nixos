@@ -1,9 +1,9 @@
 import Library.System.CLI;
 import testkit.Lab;
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "Supply VM descriptor")); var machine = lab.guest("machine");
+        var lab = Lab(CLIArgs.from(args).require(0, "Supply VM descriptor")); var machine = lab.guest("machine");
         for phase in ["", "reboot"] {
             machine.start(); machine.waitForUnit("user@1000.service"); machine.waitUntil("test -S /tmp/.X11-unix/X0 && test -s /srv/operator/.Xauthority");
             print(machine.succeed("sunshine-credentials-contracts " + phase, 300));

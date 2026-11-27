@@ -2,8 +2,8 @@ import Library.System.CLI;
 import Library.System.Terminal.Console;
 import ./Assetto.btrc;
 
-int main(int argc, char** argv) {
-    try { Assetto.run(CLIArgs(argc, argv)); }
+int main(Vector<string> args) {
+    try { Assetto.run(CLIArgs.from(args)); }
     catch (string error) { Console.error(f"assetto: {error}"); return 1; }
     return 0;
 }

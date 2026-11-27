@@ -47,7 +47,7 @@ class MountIntegration {
         Check.that(mounts.length == expected.length, "mount count excludes nested and absent persistence");
         for (int i = 0; i < mounts.length; i++) {
             var mount = mounts.get(i);
-            Check.equal(mount.at(mount.size() - 1).asString(), self.fixture.path(expected.get(i)), "mount order");
+            Check.equal(mount.at(mount.length - 1).asString(), self.fixture.path(expected.get(i)), "mount order");
         }
         Check.that(CommandLog.named(state.get("commands").elements(), "cryptsetup").length == 1, "unlock once");
         Check.equal(Check.exited(ChildProcess.run("stat", ["-c", "%a", self.fixture.path("target/tmp")])).trimmed(), "1777", "temporary directory mode");
@@ -71,16 +71,16 @@ class MountIntegration {
         }
         state.set("mounts", remaining);
         self.resetCommands(state);
-        Check.that(FileSystem.removeRecursivePath(self.fixture.path("boot")) == 0, "remove required fixture device");
+        Check.that(FileSystem.removeRecursive(self.fixture.path("boot")) == 0, "remove required fixture device");
         var result = self.run();
         Check.that(result.code != 0 && result.stderr().contains("missing device"), "require boot device");
         self.fixture.close();
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> words) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(words);
         MountIntegration(args.require(0, "Supply recovery driver"), args.require(1, "Supply command fixture")).check();
         print("PASS: encrypted recovery, mount order, idempotence, persistence, conflicts and required devices");
         return 0;

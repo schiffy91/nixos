@@ -3,8 +3,8 @@ import Library.System.Platform;
 import testkit.CommandLog;
 import ./Signals.btrc;
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> arguments) {
+    var args = CLIArgs.from(arguments);
     var name = PathTools.basename(args.program);
     var root = Environment.get("FIXTURE_ROOT", "");
     var marker = PathTools.join(root, "up");
@@ -12,7 +12,7 @@ int main(int argc, char** argv) {
         FixtureSignals.installStop();
         Check.that(FileSystem.writeText(PathTools.join(root, "monitor"), ""), "mark virtual monitor ready");
         while (!FixtureSignals.stopped()) { Timer.sleepMillis(50); }
-        Check.that(FileSystem.removeRecursivePath(PathTools.join(root, "monitor")) == 0, "remove virtual monitor marker"); return 0;
+        Check.that(FileSystem.removeRecursive(PathTools.join(root, "monitor")) == 0, "remove virtual monitor marker"); return 0;
     }
     var command = [name]; for argument in args.values { command.push(argument); }
     CommandLog.append(PathTools.join(root, "calls"), command);
@@ -28,7 +28,7 @@ int main(int argc, char** argv) {
         var output = File("/dev/stdout", "w"); output.writeLine("service log"); output.flush();
         while (FileSystem.exists(marker)) { Timer.sleepMillis(50); }
     }
-    if (name == "podman-compose" && args.values.contains("down")) { FileSystem.removeRecursivePath(marker); }
+    if (name == "podman-compose" && args.values.contains("down")) { FileSystem.removeRecursive(marker); }
     if (name == "curl" && !FileSystem.exists(marker)) { return 7; }
     return 0;
 }

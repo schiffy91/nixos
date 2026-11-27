@@ -3,8 +3,8 @@ import Library.System.FileSystem;
 import ./PanelEvidence.btrc;
 import ./BootHealth.btrc;
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> arguments) {
+    var args = CLIArgs.from(arguments);
     try {
         var command = args.command();
         var path = args.require(1, "Usage: boot-evidence panel|responds|health <file> ...");

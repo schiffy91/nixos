@@ -2,9 +2,9 @@ import Library.System.CLI;
 import Library.System.Terminal.Console;
 import ./SteamConfiguration.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var configuration = SteamConfiguration(CLICommandLine.parse(CLIArgs(argc, argv)));
+        var configuration = SteamConfiguration(CLICommandLine.parse(CLIArgs.from(args)));
         configuration.apply();
         if (configuration.check && configuration.differs) { return 2; }  // what is declared is not what Steam has
     } catch (string error) { Console.error(f"configure-steam-apps: {error}"); return 1; }

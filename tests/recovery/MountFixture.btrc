@@ -3,9 +3,9 @@ import Library.System.Platform;
 import Library.System.FileSystem;
 import testkit.CommandLog;
 
-int main(int argc, char** argv) {
+int main(Vector<string> words) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(words);
         var path = Environment.get("MOUNT_FIXTURE_STATE", "");
         var state = JSONValue.parse(Path.readAll(path));
         var command = PathTools.basename(args.program);

@@ -14,6 +14,7 @@ exports = [
     "lib.RootSecretFile",
     "lib.SecretsManager",
     "lib.accounts.UserAccount",
+    "lib.core.Executables",
     "lib.core.Interactive",
     "lib.core.NixosLog",
     "lib.core.NixosPaths",

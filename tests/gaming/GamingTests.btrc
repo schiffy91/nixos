@@ -4,7 +4,7 @@ import Library.Crypto.Hash;
 import Library.System.FileSystem;
 import Library.System.Platform;
 import Library.System.Process;
-import Library.Steam.SteamShortcuts;
+import Steam.SteamShortcuts;
 import ../../config/pkgs/gaming/steam/src/SteamConfiguration.btrc;
 import ../../config/pkgs/gaming/wine/src/ActiveDisplay.btrc;
 import ../../config/pkgs/gaming/wine/src/WinePrefix.btrc;
@@ -607,9 +607,9 @@ class GamingTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> words) {
     var tests = GamingTests();
-    var suite = CLIArgs(argc, argv).command();
+    var suite = CLIArgs.from(words).command();
     var all = suite.isEmpty();
     if (all || suite == "steam") { tests.vdf(); tests.steam(); tests.shortcuts(); }
     if (all || suite == "wine") { tests.dpi(); }

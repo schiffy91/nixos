@@ -1,9 +1,9 @@
 import Library.System.CLI;
 import testkit.Lab;
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "VM descriptor")); var machine = lab.guest("machine");
+        var lab = Lab(CLIArgs.from(args).require(0, "VM descriptor")); var machine = lab.guest("machine");
         lab.startAll(); machine.waitForUnit("multi-user.target"); machine.waitUntil("pgrep -u observer plasmashell", 60);
         var active = "runuser -u observer -- env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive";
         machine.waitUntil(active + " | grep -Fx 'b false'");

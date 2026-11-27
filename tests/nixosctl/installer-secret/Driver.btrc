@@ -3,9 +3,9 @@ import Library.System.Terminal;
 import ../../../config/pkgs/utils/nixosctl/lib/SecretsManager.btrc;
 import ../../../config/pkgs/utils/nixosctl/lib/core/NixosLog.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         var config = NixosConfig("/var/lib/installer-test/config");
         config.cache.put(f"{config.flakeRef()}:config.settings.secrets.path:raw-string", "/var/lib/installer-test/legacy");
         config.cache.put(f"{config.flakeRef()}:config.settings.users.admin.hashedPasswordFile:raw-string", args.get(1));

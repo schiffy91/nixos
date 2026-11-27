@@ -36,9 +36,9 @@ class CryptoIntegration {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> args) {
     try {
-        CryptoIntegration.check(CLIArgs(argc, argv).require(0, "Supply crypto driver"));
+        CryptoIntegration.check(CLIArgs.from(args).require(0, "Supply crypto driver"));
         print("PASS: PEM/DER matching, canonical fingerprint, mismatched/corrupt/encrypted keys, bounded verification and no key output"); return 0;
     } catch (string error) { print(error); return 1; }
 }

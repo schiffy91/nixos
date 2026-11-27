@@ -2,9 +2,19 @@ import Library.System.CLI;
 import Library.System.Platform;
 import ./Capture.btrc;
 
-int main(int argc, char** argv) {
+// NAME as PATH finds it, or "": btrc searches PATH when it starts a child, but keeps that search to itself.
+string onPath(string name) {
+    for directory in Strings.split(Environment.get("PATH", ""), ":") {
+        var candidate = PathTools.join(directory.isEmpty() ? "." : directory, name);
+        var status = FileSystem.stat(candidate);
+        if (status.isFile() && (status.permissions() & 0o111) != 0) { return candidate; }
+    }
+    return "";
+}
+
+int main(Vector<string> arguments) {
     try {
-        var args = CLICommandLine.parseFrom(CLIArgs(argc, argv), 0);
+        var args = CLICommandLine.parseFrom(CLIArgs.from(arguments), 0);
         if (!args.ok()) { throw args.errors.join("; "); }
         if (args.has("--help") || args.operand(0) == "-h") {
             print("Usage: hdr-screencast-test [--kwin STORE_PATH] [--mode shm-sdr|shm-pq|hdr10] [--timeout SECONDS] [--keep-going]");
@@ -21,7 +31,7 @@ int main(int argc, char** argv) {
         for mode in modes { CaptureMode.named(mode); }
         var kwin = args.option("--kwin", "");
         if (kwin.isEmpty()) {
-            var executable = ChildProcessExecutable.resolve("kwin_wayland", "", [], []);
+            var executable = onPath("kwin_wayland");
             if (executable.isEmpty()) { executable = "/run/current-system/sw/bin/kwin_wayland"; }
             kwin = PathTools.dirname(PathTools.dirname(FileSystem.realPath(executable)));
         }

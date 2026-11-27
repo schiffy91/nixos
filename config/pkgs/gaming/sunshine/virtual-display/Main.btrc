@@ -2,9 +2,9 @@ import Library.System.CLI;
 import Library.System.FileSystem;
 import ./Display.btrc;
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         if (args.length != 2 || !["start", "stop"].contains(args.get(1))) { throw "Expected display configuration and start or stop"; }
         var configuration = JSONValue.parse(Path.readAll(args.get(0)));
         var directory = Environment.get("XDG_RUNTIME_DIR", "/tmp") + "/sunshine-virtual-display";

@@ -77,9 +77,9 @@ class SettingsTests {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> arguments) {
     try {
-        var args = CLIArgs(argc, argv);
+        var args = CLIArgs.from(arguments);
         SettingsTests(args.require(0, "Supply wow-settings")).check();
         print("PASS: capture allowlist, apply once, backups, per-machine graphics, late accounts and ambiguous capture"); return 0;
     } catch (string error) { print(error); return 1; }
