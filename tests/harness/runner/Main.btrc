@@ -295,7 +295,7 @@ class GraphRunnerTests {
     public void changedUnderway() {
         self.fixture.write("early.txt", "one\n"); self.fixture.write("late.txt", "one\n");
         self.derived("early", self.reading("early.txt")); self.derived("late", self.reading("late.txt"));
-        var spec = JSONValue.parse(Path.readAll(self.fixture.path("early.json")));
+        var spec = Path.readJSON(self.fixture.path("early.json"));
         var arrives = JSONValue.parse("{\"op\":\"host\"}");
         arrives.set("command", JSONValue.makeString(f"printf 'arrived\\n' > {ShellWords.quote(self.fixture.path("arrived-while-running.txt"))}"));
         spec.get("operations").push(arrives);

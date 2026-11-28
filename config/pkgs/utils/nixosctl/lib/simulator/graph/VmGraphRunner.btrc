@@ -5,7 +5,6 @@ import Library.System.Graph;
 import Library.Net.Sockets;
 import Library.System.Platform;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 import ../VmTestRunner.btrc;
@@ -189,7 +188,7 @@ class VmGraphRunner {
         if (self.answersLoaded) { return; }
         self.answersLoaded = true;
         if (!FileSystem.exists(self.inputsFile())) { return; }
-        var saved = JSONValue.parse(Path.readAll(self.inputsFile()));
+        var saved = Path.readJSON(self.inputsFile());
         if (!saved.isObject() || !saved.has("tree") || saved.get("tree").asString() != self.treeState() || !saved.has("answers")) { return; }
         var found = saved.get("answers");
         for question in found.keys() {
@@ -822,7 +821,7 @@ class VmGraphRunner {
     // or the nodes of an architecture this host only emulates.
     public Map<string, Vector<string>> sets() {
         Map<string, Vector<string>> result = {};
-        var declared = JSONValue.parse(Path.readAll(self.graph.path)).get("sets");
+        var declared = Path.readJSON(self.graph.path).get("sets");
         if (declared.isNull()) { return result; }
         for name in declared.keys() {
             Vector<string> members = [];

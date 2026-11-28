@@ -21,7 +21,7 @@ class DeclaredShortcuts {  // the shortcuts this configuration declares; the fil
 
     class void pictures(SteamShortcut entry, string grid, string artwork) {
         var legacyPath = f"{artwork}/legacy.json";
-        var legacy = FileSystem.isFile(legacyPath) ? JSONValue.parse(Path.readAll(legacyPath)) : JSONValue.makeObject();
+        var legacy = FileSystem.isFile(legacyPath) ? Path.readJSON(legacyPath) : JSONValue.makeObject();
         Vector<SteamPicture> kinds = [STEAM_PICTURE_PORTRAIT, STEAM_PICTURE_LANDSCAPE, STEAM_PICTURE_HERO, STEAM_PICTURE_LOGO];
         var filenames = ["p", "landscape", "_hero", "_logo"];
         for (int index = 0; index < kinds.length; index++) {

@@ -1,7 +1,5 @@
 import Library.System.FileSystem;
 import Library.System.Process;
-import Library.Core.Text.Strings;
-import ../../core/Executables.btrc;
 import ../../core/NixosLog.btrc;
 import ../Spec.btrc;
 import ./QemuFirmware.btrc;
@@ -24,7 +22,7 @@ class QemuCommandBuilder {
     public string qmpPath() { return PathTools.join(self.spec.workDir, "qmp.sock"); }
 
     public void ensureVmLaunchBinary() {
-        var bin = Executables.find(self.firmware.qemuBinary());
+        string bin = ChildProcess.findExecutable(self.firmware.qemuBinary()) ?? "";
         var target = self.spec.vmLaunchBinary();
         if (bin.isEmpty() || !FileSystem.removeIfExists(target) || !FileSystem.copyFile(bin, target, 0o755)) {
             NixosLog.fatal(f"Failed to create isolated VM launcher {target}");

@@ -15,7 +15,7 @@ class PresetLinks {
     class void apply(string prefix, JSONValue declared) {
         if (!declared.isObject()) { throw "Invalid Content Manager preset declaration"; }
         var manifest = f"{prefix}/.nix-assettocorsa-presets.json";
-        var previous = FileSystem.exists(manifest) ? JSONValue.parse(Path.readAll(manifest)) : JSONValue.makeObject();
+        var previous = FileSystem.exists(manifest) ? Path.readJSON(manifest) : JSONValue.makeObject();
         if (!previous.isObject()) { throw "Invalid Content Manager preset manifest"; }
         var desired = JSONValue.makeObject();
         Vector<string> targets = [];

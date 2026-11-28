@@ -1,6 +1,5 @@
 import Library.System.FileSystem;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 
 import ./NetworkPrefix.btrc;
 
@@ -130,7 +129,7 @@ class TrustedConnections {
     public JSONValue configuration;
 
     public TrustedConnections(string path) {
-        self.configuration = JSONValue.parse(Path.readAll(path));
+        self.configuration = Path.readJSON(path);
         if (!self.configuration.isObject()) { throw "Invalid trusted-connections configuration"; }
     }
 

@@ -156,7 +156,7 @@ class GamingTests {
         var before = ModTree.read(path);
         UnixShell().run(command.render(), throwOnFailure=true);
         Expect.isTrue(ModTree.read(path) == before);
-        var icons = JSONValue.parse(Path.readAll(declaration));
+        var icons = Path.readJSON(declaration);
         var chrome = JSONValue.makeObject();
         chrome.set("exe", JSONValue.makeString("/run/current-system/sw/bin/google-chrome-stable"));
         chrome.set("icon", JSONValue.makeString("/icons/Chrome Icon.png"));

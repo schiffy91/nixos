@@ -17,7 +17,7 @@ int main(Vector<string> arguments) {
     var command = [name]; for argument in args.values { command.push(argument); }
     CommandLog.append(PathTools.join(root, "calls"), command);
     if (name == "kscreen-doctor" && args.values.contains("--json")) {
-        var inventory = JSONValue.parse(Path.readAll(PathTools.join(root, "inventory.json")));
+        var inventory = Path.readJSON(PathTools.join(root, "inventory.json"));
         if (FileSystem.exists(PathTools.join(root, "monitor"))) {
             inventory.get("outputs").push(JSONValue.parse("{\"name\":\"Virtual-Sunshine\",\"connected\":true}"));
         }

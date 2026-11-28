@@ -21,7 +21,7 @@ class SteamConfiguration {
         self.selected = args.values("--app-id");
         self.check = args.flag("--check");
         self.differs = false;
-        self.declared = JSONValue.parse(Path.readAll(args.option("--app-config")));
+        self.declared = Path.readJSON(args.option("--app-config"));
         if (self.library.root.isEmpty() || self.defaultTool.isEmpty() || !self.declared.isObject()) {
             throw "Required: --steam-path PATH --default-tool NAME --app-config JSON [--app-id ID] [--check]";
         }

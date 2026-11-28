@@ -47,7 +47,7 @@ class ProcessTree {
     class Vector<ProcessIdentity> read(string marker) {
         Vector<ProcessIdentity> processes = [];
         if (!FileSystem.exists(marker)) { return processes; }
-        var records = JSONValue.parse(Path.readAll(marker));
+        var records = Path.readJSON(marker);
         for pid in records.keys() { processes.push(ProcessIdentity(Strings.toInt(pid), records.get(pid).asString())); }
         return processes;
     }

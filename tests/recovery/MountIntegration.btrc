@@ -32,7 +32,7 @@ class MountIntegration {
             environment=[f"PATH={self.fixture.path("bin")}:{Environment.get("PATH", "")}", f"MOUNT_FIXTURE_STATE={self.fixture.path("state.json")}"], timeoutMilliseconds=15000);
     }
 
-    private JSONValue state() { return JSONValue.parse(Path.readAll(self.fixture.path("state.json"))); }
+    private JSONValue state() { return Path.readJSON(self.fixture.path("state.json")); }
 
     private void resetCommands(JSONValue state) {
         state.set("commands", JSONValue.makeArray());

@@ -101,7 +101,7 @@ class SunshineDisplay {
 
     class void stop(JSONValue config, string directory) {
         var state = directory + "/state.json";
-        if (FileSystem.isFile(state)) { var arguments = SunshineDisplay.restore(JSONValue.parse(Path.readAll(state))); if (!arguments.isEmpty()) { SunshineDisplay.doctor(arguments, false); } }
+        if (FileSystem.isFile(state)) { var arguments = SunshineDisplay.restore(Path.readJSON(state)); if (!arguments.isEmpty()) { SunshineDisplay.doctor(arguments, false); } }
         else { SunshineDisplay.doctor([f"output.{config.get("primary").asString()}.enable", f"output.{config.get("primary").asString()}.priority.1"], false); }
         SunshineDisplay.killMonitor(directory + "/krfb-virtualmonitor.pid");
         FileSystem.removeIfExists(state);

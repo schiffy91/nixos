@@ -1,6 +1,5 @@
 import Library.System.FileSystem;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 import ./core/NixosLog.btrc;
 import ./core/NixosPaths.btrc;
 
@@ -110,7 +109,7 @@ class NixosConfig {
         if (!FileSystem.exists(lockPath)) {
             NixosLog.fatal(f"Missing flake lock: {lockPath}");
         }
-        var node = JSONValue.parse(Path.readAll(lockPath)).get("nodes").get(inputName).get("locked");
+        var node = Path.readJSON(lockPath).get("nodes").get(inputName).get("locked");
         var rev = node.has("rev") ? node.get("rev").asString() : "";
         if (rev.isEmpty()) {
             NixosLog.fatal(f"flake.lock is missing locked rev for input: {inputName}");

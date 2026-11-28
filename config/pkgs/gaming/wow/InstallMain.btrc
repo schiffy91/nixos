@@ -7,7 +7,7 @@ int main(Vector<string> arguments) {
     try {
         var args = CLIArgs.from(arguments);
         if (args.length != 1) { throw "Usage: wow-addons-install SETTINGS.json"; }
-        AddonInstall(JSONValue.parse(Path.readAll(args.get(0)))).apply();
+        AddonInstall(Path.readJSON(args.get(0))).apply();
         return 0;
     } catch (string error) { Console.error(f"wow-addons-install: {error}"); return 1; }
 }

@@ -16,7 +16,7 @@ class RecoveryMountCommand {
             return;
         }
         if (self.args.length < 1 || self.args.length > 2) { throw usage; }
-        var plan = JSONValue.parse(Path.readAll(self.args.require(0, usage)));
+        var plan = Path.readJSON(self.args.require(0, usage));
         var target = self.args.length == 2 ? self.args.get(1) : "/mnt";
         RecoveryMount(plan, target).run();
     }

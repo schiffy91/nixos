@@ -1,5 +1,4 @@
 
-import Library.Core.Text.Strings;
 import ../../config/pkgs/utils/nixosctl/lib/Installer.btrc;
 
 string manifest() {

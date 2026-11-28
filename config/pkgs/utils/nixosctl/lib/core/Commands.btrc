@@ -52,7 +52,7 @@ class AppRegistry {
         var path = Environment.get("NIXOSCTL_APPS", "/etc/nixosctl/apps.json");
         self.apps = JSONValue.makeObject();
         if (FileSystem.isFile(path)) {
-            var parsed = JSONValue.parse(Path.readAll(path));
+            var parsed = Path.readJSON(path);
             if (parsed.isObject()) { self.apps = parsed; }
         }
     }

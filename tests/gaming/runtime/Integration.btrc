@@ -47,7 +47,7 @@ class RuntimeTests {
         Check.that(FileSystem.writeText(legacy, previous.stringify()) && FileSystem.chmod(legacy, 0o644) == 0, "legacy pairing state");
         var original = Path.readAll(legacy);
         self.run(self.tool("credentials"), [args.get(0), "prepare"]);
-        var migrated = JSONValue.parse(Path.readAll(target));
+        var migrated = Path.readJSON(target);
         for key in ["username", "salt", "password"] { Check.equal(migrated.get(key).asString(), record.get(key).asString(), "migrate credential field"); }
         Check.that(migrated.length == 3, "credentials exclude pairing state");
         Check.equal(Path.readAll(legacy), original, "legacy bytes preserved");
@@ -149,7 +149,7 @@ class RuntimeTests {
             var session = OwnedProcess(self.tool("slopsmith-runtime"), [directory.path("config.json"), "session"], directory.path("session.log"), environment=environment);
             try {
                 self.waitFor(directory.path("calls"), contains="\"xdg-open\"");
-                var compose = JSONValue.parse(Path.readAll(directory.path("slopsmith/docker-compose.yml")));
+                var compose = Path.readJSON(directory.path("slopsmith/docker-compose.yml"));
                 Check.equal(compose.get("services").get("web").get("volumes").at(0).get("source").asString(), dlc, "quoted DLC path");
                 self.run(self.tool("slopsmith-runtime"), [directory.path("config.json"), "session"], environment=environment);
                 FixtureSignals.send(session.pid(), number);

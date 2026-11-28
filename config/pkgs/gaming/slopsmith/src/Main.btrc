@@ -6,7 +6,7 @@ int main(Vector<string> arguments) {
     try {
         var args = CLIArgs.from(arguments);
         if (args.length != 2) { throw "Expected Slopsmith configuration and operation"; }
-        var configuration = JSONValue.parse(Path.readAll(args.get(0)));
+        var configuration = Path.readJSON(args.get(0));
         var action = args.get(1);
         if (action == "launch") { return Slopsmith.launch(configuration); }
         if (action == "session") { return Slopsmith.session(configuration, args.get(0), args.program); }

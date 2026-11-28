@@ -6,7 +6,7 @@ int main(Vector<string> arguments) {
     try {
         var args = CLIArgs.from(arguments);
         if (args.length != 2 || !["start", "stop"].contains(args.get(1))) { throw "Expected display configuration and start or stop"; }
-        var configuration = JSONValue.parse(Path.readAll(args.get(0)));
+        var configuration = Path.readJSON(args.get(0));
         var directory = Environment.get("XDG_RUNTIME_DIR", "/tmp") + "/sunshine-virtual-display";
         if (FileSystem.mkdirp(directory, 0o700) != 0) { throw "Cannot create virtual display state directory"; }
         if (args.get(1) == "start") { SunshineDisplay.start(configuration, directory); }

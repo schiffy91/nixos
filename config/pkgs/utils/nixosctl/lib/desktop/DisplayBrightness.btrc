@@ -2,7 +2,6 @@ import Library.System.FileSystem;
 import Library.System.FileSystem.IO;
 import Library.System.Platform;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 import ../core/NixosLog.btrc;
 
 class DisplayBrightness {

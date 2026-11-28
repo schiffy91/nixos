@@ -13,7 +13,7 @@ class RecoveryArtifactInstaller {
         if (args.length != 2 || (args.get(1) != "--strict" && args.get(1) != "--optional")) {
             throw "Usage: nixos-recovery-artifacts PLAN --strict|--optional";
         }
-        self.artifacts = RecoveryArtifacts(JSONValue.parse(Path.readAll(args.get(0))));
+        self.artifacts = RecoveryArtifacts(Path.readJSON(args.get(0)));
         self.strict = args.get(1) == "--strict";
     }
 

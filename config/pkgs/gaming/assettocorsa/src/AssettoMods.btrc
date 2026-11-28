@@ -1,6 +1,5 @@
 import Library.System.FileSystem;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 import ../../lib/ModTree.btrc;
 
 class AssettoMods {
@@ -52,7 +51,7 @@ class AssettoMods {
     class void reconcileSources(string game, Vector<string> payloads) {
         var state = ModTree.inside(game, ".nix-assettocorsa");
         var stateFile = ModTree.inside(state, "files.json");
-        var previous = FileSystem.exists(stateFile) ? JSONValue.parse(Path.readAll(stateFile)) : JSONValue.makeObject();
+        var previous = FileSystem.exists(stateFile) ? Path.readJSON(stateFile) : JSONValue.makeObject();
         if (!previous.isObject()) { throw f"Invalid mod manifest: {stateFile}"; }
         var desired = JSONValue.makeObject();
         var sources = JSONValue.makeObject();

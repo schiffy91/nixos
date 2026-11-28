@@ -1,5 +1,4 @@
 import Library.System.FileSystem;
-import Library.Core.Text.Strings;
 
 class ModTree {
     class void directory(string path) {

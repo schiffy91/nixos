@@ -1,7 +1,6 @@
 import Library.System.Terminal.Console;
 import Library.System.FileSystem;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 
 // What a switch put in place that is not in effect yet. An update ends by saying it, so that nothing waits
 // for a reboot or for a closed program without a word.

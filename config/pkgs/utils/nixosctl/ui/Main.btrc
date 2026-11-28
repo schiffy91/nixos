@@ -24,7 +24,7 @@ class TrayMenu {
 
     class void addStatus(SystemTray tray, string path) {  // label -> { run, attention }
         if (path.isEmpty() || !FileSystem.isFile(path)) { return; }
-        var root = JSONValue.parse(Path.readAll(path));
+        var root = Path.readJSON(path);
         if (!root.isObject()) { return; }
         for label in root.keys().sorted() {
             var line = root.get(label);
@@ -35,7 +35,7 @@ class TrayMenu {
 
     class void addFile(Tray menu, string path) {
         if (path.isEmpty() || !FileSystem.isFile(path)) { return; }
-        var root = JSONValue.parse(Path.readAll(path));
+        var root = Path.readJSON(path);
         if (!root.isObject()) { return; }
         for key in root.keys().sorted() { TrayMenu.add(menu, key, root.get(key)); }
     }

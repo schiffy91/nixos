@@ -1,5 +1,4 @@
 import Library.System.FileSystem;
-import Library.Core.Text.Strings;
 import ../../wine/src/WinePrefix.btrc;
 import ./AssettoMods.btrc;
 

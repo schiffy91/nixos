@@ -9,7 +9,7 @@ int main(Vector<string> arguments) {
         Platform.setUmask(0o077);
         var args = CLIArgs.from(arguments);
         if (args.length < 2) { throw "Invalid sleep-lock operation"; }
-        var controller = SleepController(JSONValue.parse(Path.readAll(args.get(0))));
+        var controller = SleepController(Path.readJSON(args.get(0)));
         if (args.length == 2 && args.get(1) == "run") { controller.run(); }
         else if (args.length == 3 && SleepState.sleepUnits().contains(args.get(2))) {
             if (args.get(1) == "prepare") { controller.prepare(args.get(2)); }

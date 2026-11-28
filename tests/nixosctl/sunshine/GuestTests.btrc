@@ -20,7 +20,7 @@ class SunshineCredentialsTests {
     public void check(bool reboot) {
         if (reboot) {
             self.start("updated-password"); Check.that(self.api("first-password").status == 401, "old password remains revoked after reboot");
-            Check.equal(JSONValue.parse(Path.readAll(self.state)).get("root").stringify(), JSONValue.parse(Path.readAll("/var/tmp/pairing.json")).stringify(), "offline pairing persistence"); return;
+            Check.equal(Path.readJSON(self.state).get("root").stringify(), Path.readJSON("/var/tmp/pairing.json").stringify(), "offline pairing persistence"); return;
         }
         SunshineFixture.user(["systemctl", "--user", "start", "sunshine"], success=false); SunshineFixture.noPort();
         var rejected = SunshineFixture.user(["sunshine", "capture=x11", "encoder=software", "system_tray=disabled"], success=false);
@@ -30,7 +30,7 @@ class SunshineCredentialsTests {
         SunshineFixture.write(self.state, legacy.stringify()); SunshineFixture.owned(self.state);
         var original = Path.readAll(self.state); SunshineFixture.user(["nixosctl-sunshine", "prepare"]);
         Check.equal(Path.readAll(self.state), original, "legacy state remains byte-identical");
-        var migrated = JSONValue.parse(Path.readAll(self.credentials));
+        var migrated = Path.readJSON(self.credentials);
         for field in ["username", "salt", "password"] { Check.equal(migrated.get(field).asString(), legacy.get(field).asString(), "legacy authentication migration"); }
         self.start(); Check.that(self.api("wrong-password").status == 401, "wrong password rejected");
         var pairing = OwnedProcess("runuser", SunshineFixture.arguments(["moonlight", "pair", "localhost", "--pin", "1234"]), "/var/tmp/moonlight-pair.log");
@@ -48,7 +48,7 @@ class SunshineCredentialsTests {
             deadline = MonotonicClock.deadlineAfter(30000);
             var paired = JSONValue.makeArray();
             while (MonotonicClock.before(deadline)) {
-                if (FileSystem.exists(self.state)) { paired = JSONValue.parse(Path.readAll(self.state)).get("root").get("named_devices"); }
+                if (FileSystem.exists(self.state)) { paired = Path.readJSON(self.state).get("root").get("named_devices"); }
                 if (paired.length > 0) { break; } Timer.sleepMillis(500);
             }
             Check.that(paired.length > 0 && paired.at(0).get("cert").asString().contains("BEGIN CERTIFICATE"), "persist paired client certificate");
@@ -79,7 +79,7 @@ class SunshineCredentialsTests {
         rejected = SunshineFixture.user(["sunshine", "capture=x11", "encoder=software", "system_tray=disabled"], success=false);
         Check.that((rejected.stdout() + rejected.stderr()).contains("credentials are missing or invalid"), "empty credentials rejected"); SunshineFixture.noPort();
         SunshineFixture.write(self.credentials, protected); self.start("updated-password");
-        Check.that(self.api("first-password").status == 401, "old password revoked"); Check.equal(JSONValue.parse(Path.readAll(self.state)).get("root").stringify(), pairedRoot, "pairings survive rotation");
+        Check.that(self.api("first-password").status == 401, "old password revoked"); Check.equal(Path.readJSON(self.state).get("root").stringify(), pairedRoot, "pairings survive rotation");
         concurrent.close();
     }
 }

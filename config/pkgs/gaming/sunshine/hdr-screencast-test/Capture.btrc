@@ -1,6 +1,5 @@
 import Library.System.FileSystem;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 
 class CaptureMode {
     private string _name;

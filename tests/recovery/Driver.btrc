@@ -6,7 +6,7 @@ import recovery.Mount;
 int main(Vector<string> arguments) {
     try {
         var args = CLIArgs.from(arguments);
-        var recovery = RecoveryMount(JSONValue.parse(Path.readAll(args.get(0))), args.get(1));
+        var recovery = RecoveryMount(Path.readJSON(args.get(0)), args.get(1));
         recovery.top = args.get(2);
         recovery.run();
         return 0;

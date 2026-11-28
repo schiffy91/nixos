@@ -75,16 +75,16 @@ class Assetto {
             }
             AssettoMods.reconcileSources(game, sources);
             var presets = Environment.get("ASSETTO_PRESETS", "");
-            PresetLinks.apply(prefix, action == "restore" || presets.isEmpty() ? JSONValue.makeObject() : JSONValue.parse(Path.readAll(presets)));
+            PresetLinks.apply(prefix, action == "restore" || presets.isEmpty() ? JSONValue.makeObject() : Path.readJSON(presets));
             if (action != "restore") {
                 ContentManager.configure(steam, game, prefix);
                 GameSettings.configure(prefix, Environment.get("ASSETTO_UI_SCALE", ""));
                 var gameSettings = Environment.get("ASSETTO_GAME_SETTINGS", "");
-                if (!gameSettings.isEmpty()) { GameSettings.apply(prefix, JSONValue.parse(Path.readAll(gameSettings))); }
+                if (!gameSettings.isEmpty()) { GameSettings.apply(prefix, Path.readJSON(gameSettings)); }
                 var bindings = Environment.get("ASSETTO_CONTROL_BINDINGS", "");
                 if (!bindings.isEmpty()) {
-                    ControlBindings.configure(prefix, JSONValue.parse(Path.readAll(bindings)),
-                        presets.isEmpty() ? JSONValue.makeObject() : JSONValue.parse(Path.readAll(presets)),
+                    ControlBindings.configure(prefix, Path.readJSON(bindings),
+                        presets.isEmpty() ? JSONValue.makeObject() : Path.readJSON(presets),
                         Environment.get("ASSETTO_BRAKE_GAMMA", ""));
                 }
             }

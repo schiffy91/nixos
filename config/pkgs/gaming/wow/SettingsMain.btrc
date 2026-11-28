@@ -7,7 +7,7 @@ int main(Vector<string> arguments) {
     try {
         var args = CLIArgs.from(arguments);
         if (args.length != 2) { throw "Usage: wow-settings <apply|capture> SETTINGS.json"; }
-        var settings = AddonSettings(JSONValue.parse(Path.readAll(args.get(1))));
+        var settings = AddonSettings(Path.readJSON(args.get(1)));
         if (args.get(0) == "apply") { settings.apply(); }
         else if (args.get(0) == "capture") { settings.capture(); }
         else { throw "Usage: wow-settings <apply|capture> SETTINGS.json"; }

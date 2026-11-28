@@ -1,7 +1,6 @@
 import Library.System.FileSystem;
 import Library.System.Platform;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 
 class LspFrames {
     private Bytes pending = Bytes();

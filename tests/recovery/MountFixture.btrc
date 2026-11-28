@@ -7,7 +7,7 @@ int main(Vector<string> words) {
     try {
         var args = CLIArgs.from(words);
         var path = Environment.get("MOUNT_FIXTURE_STATE", "");
-        var state = JSONValue.parse(Path.readAll(path));
+        var state = Path.readJSON(path);
         var command = PathTools.basename(args.program);
         var record = [command];
         for argument in args.values { record.push(argument); }

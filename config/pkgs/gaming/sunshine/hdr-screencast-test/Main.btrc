@@ -2,16 +2,6 @@ import Library.System.CLI;
 import Library.System.Platform;
 import ./Capture.btrc;
 
-// NAME as PATH finds it, or "": btrc searches PATH when it starts a child, but keeps that search to itself.
-string onPath(string name) {
-    for directory in Strings.split(Environment.get("PATH", ""), ":") {
-        var candidate = PathTools.join(directory.isEmpty() ? "." : directory, name);
-        var status = FileSystem.stat(candidate);
-        if (status.isFile() && (status.permissions() & 0o111) != 0) { return candidate; }
-    }
-    return "";
-}
-
 int main(Vector<string> arguments) {
     try {
         var args = CLICommandLine.parseFrom(CLIArgs.from(arguments), 0);
@@ -31,8 +21,7 @@ int main(Vector<string> arguments) {
         for mode in modes { CaptureMode.named(mode); }
         var kwin = args.option("--kwin", "");
         if (kwin.isEmpty()) {
-            var executable = onPath("kwin_wayland");
-            if (executable.isEmpty()) { executable = "/run/current-system/sw/bin/kwin_wayland"; }
+            string executable = ChildProcess.findExecutable("kwin_wayland") ?? "/run/current-system/sw/bin/kwin_wayland";
             kwin = PathTools.dirname(PathTools.dirname(FileSystem.realPath(executable)));
         }
         var probe = Environment.get("HDR_SCREENCAST_PROBE", "");

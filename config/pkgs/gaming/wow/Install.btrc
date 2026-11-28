@@ -1,6 +1,5 @@
 import ./Files.btrc;
 import Library.System.Terminal.Console;
-import Library.Crypto.Primitives.SystemRandom;
 import Library.System.FileSystem;
 import Library.Core.Text.Regex;
 
@@ -36,15 +35,8 @@ class AddonInstall {
     }
 
     private string temporary(string prefix) {
-        // Renames must stay on the game's filesystem, which may differ from TMPDIR, and the stdlib reserves
-        // temporary directories only under TMPDIR. mkdir refuses a name that exists, so a taken one is retried.
-        for (var attempt = 0; attempt < 16; attempt++) {
-            var path = f"{self.interfaceDirectory}/{prefix}{SystemRandom.bytes(6).toHex()}";
-            if (FileSystem.mkdir(path, 0o700) != 0) { continue; }
-            var canonical = FileSystem.realPath(path);
-            if (!canonical.isEmpty()) { return canonical; }
-        }
-        throw f"Cannot create staging directory in {self.interfaceDirectory}";
+        // Renames must stay on the game's filesystem, which may differ from TMPDIR.
+        return TemporaryDirectory.reserveDirIn(self.interfaceDirectory, prefix);
     }
 
     private void migrate(Vector<string> names) {
