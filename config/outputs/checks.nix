@@ -59,12 +59,12 @@ let
   # Unit and contract suites that are one derivation each. They were graph nodes and lint built them
   # as well; as checks they are built once, with every other check.
   unitChecks = system: {
-    opportunistic-unlock-policy = import ../../tests/opportunistic-unlock/unit { inherit system; };
+    opportunistic-unlock-policy = import ../../tests/opportunistic-unlock/unit { inherit inputs system; };
     secure-boot-key-contracts = import ../../tests/secure-boot/unit.nix { inherit inputs system; };
     sleep-lock-state = import ../../tests/sleep-lock/unit { inherit inputs system; };
-    networking-policy = import ../../tests/networking/policy { inherit system; };
+    networking-policy = import ../../tests/networking/policy { inherit inputs system; };
     recovery-mount-contracts = import ../../tests/recovery/unit.nix { inherit inputs system; };
-    recovery-artifacts = import ../../tests/recovery/artifacts { inherit system; };
+    recovery-artifacts = import ../../tests/recovery/artifacts { inherit inputs system; };
     nixosctl-lab = let pkgs = inputs.nixpkgs.legacyPackages.${system}; in  # no other check builds the lab
       import ../pkgs/utils/nixosctl/lab.nix { inherit pkgs lib; btrcpy = inputs.btrc.packages.${system}.btrcpy; };
   };

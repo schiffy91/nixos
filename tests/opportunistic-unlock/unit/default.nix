@@ -1,14 +1,17 @@
-{ system ? builtins.currentSystem }:
+{ inputs ? null, system ? builtins.currentSystem }:
 let
   locked = (builtins.fromJSON (builtins.readFile ../../../flake.lock)).nodes.nixpkgs.locked;
-  pkgs = import (builtins.fetchTree { inherit (locked) type owner repo rev narHash; }) { inherit system; };
-  inputs.btrc = let node = (builtins.fromJSON (builtins.readFile ../../../flake.lock)).nodes.btrc.locked;
-    in builtins.getFlake (builtins.flakeRefToString (builtins.removeAttrs node [
-      "narHash" "lastModified" "lastModifiedDate" "revCount" "dirtyRev" "dirtyShortRev"
-    ]));
+  pkgs = if inputs != null then import inputs.nixpkgs { inherit system; }
+    else import (builtins.fetchTree { inherit (locked) type owner repo rev narHash; }) { inherit system; };
+  resolvedInputs = if inputs != null then inputs else {
+    btrc = let node = (builtins.fromJSON (builtins.readFile ../../../flake.lock)).nodes.btrc.locked;
+      in builtins.getFlake (builtins.flakeRefToString (builtins.removeAttrs node [
+        "narHash" "lastModified" "lastModifiedDate" "revCount" "dirtyRev" "dirtyShortRev"
+      ]));
+  };
   evaluate = enabled: (import "${pkgs.path}/nixos/lib/eval-config.nix" {
     inherit system;
-    specialArgs = { inherit inputs; };
+    specialArgs = { inputs = resolvedInputs; };
     modules = [
       ../../../config/settings.nix
       ../../../config/system/nixos/opportunistic-unlock.nix
@@ -27,7 +30,7 @@ assert enabled.systemd.services.nixos-opportunistic-unlock.serviceConfig.Type ==
 assert enabled.systemd.services.nixos-opportunistic-unlock.serviceConfig.MemorySwapMax == 0;
 assert builtins.elem "x-nixos.opportunistic-passphrase" enabled.boot.initrd.luks.devices.testroot.crypttabExtraOpts;
 assert !(disabled.systemd.services ? nixos-opportunistic-unlock);
-inputs.btrc.lib.buildPackage pkgs {
+resolvedInputs.btrc.lib.buildPackage pkgs {
   name = "opportunistic-unlock-policy-tests";
   src = pkgs.lib.fileset.toSource {
     root = ../../..;

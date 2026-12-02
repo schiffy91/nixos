@@ -9,7 +9,7 @@ bool checkPassword(string label, string executable, string expected, int expecte
     PasswordResponse response = maybeResponse;
     bool ok = false;
     if (expectedLength >= 0) {
-        ok = response.length == expectedLength;
+        ok = response.length() == expectedLength;
     } else {
         ok = response.matches(expected);
     }

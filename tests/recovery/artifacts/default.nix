@@ -1,9 +1,11 @@
-{ system ? builtins.currentSystem }:
+{ inputs ? null, system ? builtins.currentSystem }:
 let
   lock = (builtins.fromJSON (builtins.readFile ../../../flake.lock)).nodes;
-  pkgs = import (builtins.fetchTree { inherit (lock.nixpkgs.locked) type owner repo rev narHash; }) { inherit system; };
-  inputs.btrc = builtins.getFlake (builtins.flakeRefToString (builtins.removeAttrs lock.btrc.locked [ "narHash" "lastModified" "lastModifiedDate" "revCount" "dirtyRev" "dirtyShortRev" ]));
-in inputs.btrc.lib.buildPackage pkgs {
+  pkgs = if inputs != null then import inputs.nixpkgs { inherit system; }
+    else import (builtins.fetchTree { inherit (lock.nixpkgs.locked) type owner repo rev narHash; }) { inherit system; };
+  btrc = if inputs != null then inputs.btrc
+    else builtins.getFlake (builtins.flakeRefToString (builtins.removeAttrs lock.btrc.locked [ "narHash" "lastModified" "lastModifiedDate" "revCount" "dirtyRev" "dirtyShortRev" ]));
+in btrc.lib.buildPackage pkgs {
   name = "recovery-artifact-contracts";
   src = pkgs.lib.fileset.toSource {
     root = ../../..;

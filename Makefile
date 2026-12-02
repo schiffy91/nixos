@@ -10,14 +10,14 @@ MAKEFLAGS += -j$(shell nproc 2>/dev/null || echo 4)
 endif
 .NOTPARALLEL: check test quick smoke host-smoke harness
 CC ?= cc
-CFLAGS ?= -std=c11 -pedantic
+CFLAGS ?= -std=c11 -pedantic -ffunction-sections -fdata-sections
 # Programs are transpiled program-only with strict imports and reference the
 # prebuilt stdlib archive (built by `--build-stdlib`); they include
 # btrc_stdlib.h and link libbtrc.a. No --no-stdlib: it switches off the Core
 # prelude that supplies Vector, Map, Bytes, Strings and JSON to every file.
 TRANSPILER_FLAGS ?= --strict-imports --stdlib "$(CURDIR)/$(STDLIB_DIR)"
-NIXOSCTL_LIBS ?= -lm -lpthread -lutil -lcrypt
-TRAY_LIBS ?= $(shell pkg-config --cflags --libs dbus-1) -lm -lpthread
+NIXOSCTL_LIBS ?= -Wl,--gc-sections -lm -lpthread -lutil -lcrypt
+TRAY_LIBS ?= -Wl,--gc-sections -lm -lpthread
 
 BUILD_DIR := build
 STDLIB_DIR := $(BUILD_DIR)/stdlib
