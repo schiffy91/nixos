@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795232852,
-        "narHash": "sha256-ORrn6ghF6FHtXQo+ioTgG7//M/vcqRhEHIWcbgX7u+s=",
+        "lastModified": 1796223830,
+        "narHash": "sha256-gdXPPUCCeG0y6pqtAVz/i6b+Z10M+GDCV03v5+wRfDg=",
         "owner": "schiffy91",
         "repo": "btrc",
-        "rev": "f710ef7a9e9402a916a1c272323a52e760032235",
+        "rev": "013abdd313df7eacc9fa74179394f3735fc8cb60",
         "type": "github"
       },
       "original": {
@@ -325,11 +325,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795481162,
-        "narHash": "sha256-fn5y9rY44CD7O046U6O4CJkRq6J3W96xUXccydYrp0E=",
+        "lastModified": 1796226099,
+        "narHash": "sha256-4KrpZ8fxOkTuDDW7v7u37rbM5dnDbV20qg7omzesWmE=",
         "owner": "schiffy91",
         "repo": "deckpad",
-        "rev": "8d60ea2c2ea027f0ef4586d9638c93d132227e07",
+        "rev": "17b8448db3b06636b118af020ee57498d3feeec0",
         "type": "github"
       },
       "original": {
@@ -368,11 +368,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795285135,
-        "narHash": "sha256-9U8cAwQqWZiBEeiNrpuy9Vk2u2o3WjSW1djcPwf75gs=",
+        "lastModified": 1796226109,
+        "narHash": "sha256-OWKHRolkzDOjPoqG7FUYDe1mKm0oGDcwUSZMCIvy+tE=",
         "owner": "schiffy91",
         "repo": "drive",
-        "rev": "f9838cdab4319c3ac0c6f3b0ec58754dbacc1d70",
+        "rev": "a22a92c31adb1830b47b42d6017ef5b32b308e75",
         "type": "github"
       },
       "original": {
@@ -650,11 +650,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795229582,
-        "narHash": "sha256-jaFl3nqCcvci2DLeG+9RfL86cENvZnnpp0FhiFXAa6A=",
+        "lastModified": 1796226096,
+        "narHash": "sha256-Eqhss+IMpbKGf90psU5CEvj1IkRZwql1HNJp5EL79d8=",
         "owner": "schiffy91",
         "repo": "immutability",
-        "rev": "bea6eb4ffd3bfab68f50ee760d9b883882bdb426",
+        "rev": "b8ce5294abe1408fb4d30e010a0bee9762528594",
         "type": "github"
       },
       "original": {
@@ -820,11 +820,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1794537146,
-        "narHash": "sha256-Wpz/7x/YWnDIBu7yj6ixe8j6fIMsidd9Y+o1PqPF3iM=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "d5cc6833999746cffdfe0598f7bc801a57b887a9",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -903,11 +903,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1795229582,
-        "narHash": "sha256-h2uOiEU4xgqA71jftBGSTW579Rd+cGPpNgx34+a1lEE=",
+        "lastModified": 1796226102,
+        "narHash": "sha256-NknQvBFAb2tK7TWvHcBDGD7n+zu+MDQMhso7CKC5E0Q=",
         "owner": "schiffy91",
         "repo": "proton-sge",
-        "rev": "02d913b9bdfe3d7d2f9d1c964ec3186216bbe9a7",
+        "rev": "5014aea3536602444d7d175d62d4696472ebb6fa",
         "type": "github"
       },
       "original": {
@@ -1043,14 +1043,17 @@
           "nixpkgs-unstable"
         ],
         "renderer": "renderer",
-        "retroarch": "retroarch"
+        "retroarch": "retroarch",
+        "steam-cli": [
+          "steam-cli"
+        ]
       },
       "locked": {
-        "lastModified": 1795247906,
-        "narHash": "sha256-ztM5MLA3Fs6pwaPKf5PdH1MKZ0qpc7pVMgaiKAxrZxg=",
+        "lastModified": 1796226114,
+        "narHash": "sha256-37GnC4b5RG6ty4p2aKkWLndRmn+F7htr38XuI1QuHgI=",
         "owner": "schiffy91",
         "repo": "semu",
-        "rev": "24e856de31070721b2fc68d443b7b42d90bc768e",
+        "rev": "d298d3cde08a2dd729bdfd86aa57d812f0637d44",
         "type": "github"
       },
       "original": {
@@ -1476,11 +1479,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795588470,
-        "narHash": "sha256-5HenWCwTkyx5wXjlGjkV+ZlbzFpkbdAxQIYCItsWu4o=",
+        "lastModified": 1796226090,
+        "narHash": "sha256-ck9lbpK2IWTbP6NWX8nYfcKGIPj1uthqk+G4UOk/uOk=",
         "owner": "schiffy91",
         "repo": "steam-cli",
-        "rev": "a18444c3330390f328a08b67d486efb0db216ce9",
+        "rev": "4848dab14fe3ec5f1c61de00ace89eb940447d59",
         "type": "github"
       },
       "original": {
@@ -1514,11 +1517,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795278650,
-        "narHash": "sha256-e5sE7lm3qqV8OmgpsAobtXd367TS4E82sG+30Ppi48k=",
+        "lastModified": 1796226106,
+        "narHash": "sha256-dHmVwTffGVbeL87seZcv6lcDserZhxdWyFuiWLJGr3o=",
         "owner": "schiffy91",
         "repo": "vpn",
-        "rev": "c99b2efe1b376badcc96712d4157b8c73370d940",
+        "rev": "2dffb2a7e002eecbfe87a6e1e3c794894874c8f6",
         "type": "github"
       },
       "original": {
