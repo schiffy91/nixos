@@ -1,11 +1,11 @@
-{ system ? builtins.currentSystem }:
+{ system ? builtins.currentSystem, compiler ? null }:
 let
   lock = (builtins.fromJSON (builtins.readFile ../../flake.lock)).nodes;
   pkgs = import (builtins.fetchTree { inherit (lock.nixpkgs.locked) type owner repo rev narHash; }) { inherit system; };
-  compiler = builtins.getFlake (builtins.flakeRefToString (builtins.removeAttrs lock.btrc.locked [ "narHash" "lastModified" "lastModifiedDate" "revCount" "dirtyRev" "dirtyShortRev" ]));
-  programs = (compiler.lib.buildPackageWith { inherit pkgs; inherit (compiler.packages.${system}) btrcpy btrc-native-plan; }) {
+  btrcFlake = if compiler != null then compiler else builtins.getFlake (builtins.flakeRefToString (builtins.removeAttrs lock.btrc.locked [ "narHash" "lastModified" "lastModifiedDate" "revCount" "dirtyRev" "dirtyShortRev" ]));
+  programs = (btrcFlake.lib.buildPackageWith { inherit pkgs; inherit (btrcFlake.packages.${system}) btrcpy btrc-native-plan; }) {
     name = "ci-contract-tests";
-    src = (import ../lib/test-source.nix { inherit pkgs; inputs.btrc = compiler; }) {
+    src = (import ../lib/test-source.nix { inherit pkgs; inputs.btrc = btrcFlake; }) {
       root = ../..;
       fileset = pkgs.lib.fileset.unions [ ../../ci/Main.btrc ../../ci/lib ../../ci/native.h ../../ci/btrc.toml ../../ci/btrc.lock ./ToolsTests.btrc ./PipeTests.btrc ./NativeTests.btrc ./PublishTests.btrc ./PublishFixture.btrc ./ShutdownTests.btrc ./ShutdownServer.btrc ./ProcessProbe.btrc ./process-probe.h ./btrc.toml ./btrc.lock ];
     };
@@ -23,7 +23,7 @@ let
   nixd = pkgs.callPackage ../../config/pkgs/dev/nixd/package.nix {};
   inherit (import ../../config/pkgs/dev/btrc/compat.nix {
     inherit pkgs;
-    packages = compiler.packages.${system};
+    packages = btrcFlake.packages.${system};
   }) btrc-lsp;
 in pkgs.runCommand "ci-contract-check" { nativeBuildInputs = [ pkgs.coreutils ]; } ''
   ${programs}/bin/frames-test

@@ -1,4 +1,4 @@
-{ system ? builtins.currentSystem }:
+{ system ? builtins.currentSystem, compiler ? null }:
 let
   lock = builtins.fromJSON (builtins.readFile ./flake.lock);
   lockedSource = name:
@@ -13,7 +13,7 @@ let
   # The packaged compiler carries the native header reader, sysroot and target
   # that typed native bindings (Library.Tray on libdbus) need; the raw source does not.
   btrcNode = lock.nodes.btrc.locked;
-  btrcFlake = builtins.getFlake (builtins.flakeRefToString (builtins.removeAttrs btrcNode [
+  btrcFlake = if compiler != null then compiler else builtins.getFlake (builtins.flakeRefToString (builtins.removeAttrs btrcNode [
     "narHash" "lastModified" "lastModifiedDate" "revCount" "dirtyRev" "dirtyShortRev"
   ]));
   inherit (import ./config/pkgs/dev/btrc/compat.nix {
