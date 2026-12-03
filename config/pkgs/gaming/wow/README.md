@@ -44,6 +44,14 @@ It does nothing until the configured client directory exists. Run the command
 manually to reconcile immediately. WoW loads changed addon code on its next login
 or UI reload.
 
+`localAddonsDirectory` optionally names a directory of local `.zip` addon archives
+(by default `~/Drive/media/Games/World of Warcraft/Spoken` when Drive is enabled,
+pinned in Drive so every host keeps the archives downloaded). The installer extracts
+changed archives safely with `bsdtar` into `Interface/.nixos-wow-local-cache`,
+merges them with the Nix-managed addon bundle, and rejects duplicate addon names.
+If that directory is not present yet, the installer keeps the Nix-managed addons
+and picks up the local archives on a later run once Drive finishes syncing.
+
 The installer owns only links targeting `../.nixos-wow-addons/<addon>` inside
 `Interface/AddOns`. Manual directories, files, and unrelated links are preserved;
 a manual addon with a selected name wins and produces a journal message. Updates

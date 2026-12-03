@@ -27,10 +27,15 @@ let
     apps.gaming.wow.directory = "/external/WoW/_retail_";
     apps.gaming.wow.enable = lib.mkForce false;
   };
+  withDrive = evaluate {
+    apps.utils.drive.enable = true;
+  };
 in
 assert defaults.settings.apps.gaming.battlenet.prefix == "/srv/player home/Games/Battle.net/prefix";
 assert defaults.settings.apps.gaming.wow.directory == "/srv/player home/Games/Battle.net/prefix/drive_c/Program Files (x86)/World of Warcraft/_forever_";
 assert builtins.length defaults.settings.apps.gaming.wow.addons == builtins.length (builtins.attrNames (builtins.fromJSON (builtins.readFile ../../../config/pkgs/gaming/wow/addons.lock.json)));
+assert withDrive.settings.apps.gaming.wow.localAddonsDirectory == "/srv/player home/Drive/media/Games/World of Warcraft/Spoken";
+assert builtins.elem "media/Games/World of Warcraft/Spoken" withDrive.settings.apps.utils.drive.pinned;
 assert overridden.settings.apps.gaming.wow.directory == "/external/games/Battle.net/drive_c/Program Files (x86)/World of Warcraft/_forever_";
 assert overridden.settings.apps.gaming.wow.addons == [];
 assert !(defaults.settings.apps.gaming.wow ? detailsProfile);

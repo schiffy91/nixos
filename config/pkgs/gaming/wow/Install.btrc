@@ -1,116 +1,254 @@
-import ./Files.btrc;
+import Library.Crypto.Hash.SHA256;
 import Library.System.Terminal.Console;
 import Library.System.FileSystem;
+import Library.System.Process;
 import Library.Core.Text.Regex;
 
+import ./Files.btrc;
+
 class AddonInstall {
-    private string directory;
-    private string bundle;
-    private string interfaceDirectory;
-    private string addons;
-    private string current;
+	private string directory;
+	private string bundle;
+	private string localAddons;
+	private string interfaceDirectory;
+	private string addons;
+	private string current;
+	private string localCache;
 
-    public AddonInstall(JSONValue settings) {
-        self.directory = settings.get("directory").asString();
-        self.bundle = settings.get("addons").asString();
-        if (!PathTools.isAbsolute(self.directory) || !PathTools.isAbsolute(self.bundle)) {
-            throw "WoW directory and addon bundle must be absolute paths";
-        }
-        self.interfaceDirectory = PathTools.join(self.directory, "Interface");
-        self.addons = PathTools.join(self.interfaceDirectory, "AddOns");
-        self.current = PathTools.join(self.interfaceDirectory, ".nixos-wow-addons");
-    }
+	public AddonInstall(JSONValue settings) {
+		self.directory = settings.get("directory").asString();
+		self.bundle = settings.get("addons").asString();
+		self.localAddons = settings.has("localAddons") && settings.get("localAddons").isString() ? settings.get("localAddons").asString() : "";
+		if (!PathTools.isAbsolute(self.directory) || !PathTools.isAbsolute(self.bundle)) {
+			throw "WoW directory and addon bundle must be absolute paths";
+		}
+		if (!self.localAddons.isEmpty() && !PathTools.isAbsolute(self.localAddons)) {
+			throw "Local addon directory must be an absolute path";
+		}
+		self.interfaceDirectory = PathTools.join(self.directory, "Interface");
+		self.addons = PathTools.join(self.interfaceDirectory, "AddOns");
+		self.current = PathTools.join(self.interfaceDirectory, ".nixos-wow-addons");
+		self.localCache = PathTools.join(self.interfaceDirectory, ".nixos-wow-local-cache");
+	}
 
-    private string ownedTarget(string name) { return PathTools.join("../.nixos-wow-addons", name); }
+	private string ownedTarget(string name) { return PathTools.join("../.nixos-wow-addons", name); }
 
-    private bool owns(string path) {
-        return FileSystem.isSymlink(path) && FileSystem.readLink(path) == self.ownedTarget(PathTools.basename(path));
-    }
+	private bool owns(string path) { return FileSystem.isSymlink(path) && FileSystem.readLink(path) == self.ownedTarget(PathTools.basename(path)); }
 
-    private Vector<string> entries(string path) {
-        var directory = Directory(path);
-        var names = directory.entries();
-        if (directory.failed()) { throw f"Cannot list addon directory: {path}"; }
-        return names.sorted();
-    }
+	private Vector<string> entries(string path) {
+		var directory = Directory(path);
+		var names = directory.entries();
+		if (directory.failed()) { throw f"Cannot list addon directory: {path}"; }
+		return names.sorted();
+	}
 
-    private string temporary(string prefix) {
-        // Renames must stay on the game's filesystem, which may differ from TMPDIR.
-        return TemporaryDirectory.reserveDirIn(self.interfaceDirectory, prefix);
-    }
+	private string temporary(string prefix) {
+		// Renames must stay on the game's filesystem, which may differ from TMPDIR.
+		return TemporaryDirectory.reserveDirIn(self.interfaceDirectory, prefix);
+	}
 
-    private void migrate(Vector<string> names) {
-        if (!FileSystem.isSymlink(self.addons)) {
-            if (FileSystem.mkdirp(self.addons) != 0) { throw f"Cannot create {self.addons}"; }
-            return;
-        }
-        var previous = FileSystem.readLink(self.addons);
-        if (!Regex.matches("^/nix/store/[0-9a-z]{32}-wow-forever-addons$", previous)) {
-            throw f"Preserving unmanaged AddOns symlink: {self.addons} -> {previous}";
-        }
-        var staging = self.temporary(".wow-migrate-");
-        try {
-            var replacement = PathTools.join(staging, "AddOns");
-            if (FileSystem.mkdirp(replacement) != 0) { throw f"Cannot create {replacement}"; }
-            for name in names {
-                if (FileSystem.symlink(self.ownedTarget(name), PathTools.join(replacement, name)) != 0) {
-                    throw f"Cannot stage addon: {name}";
-                }
-            }
-            // Keep the previous module's whole-directory link for recovery.
-            var backup = PathTools.join(self.temporary("AddOns.backup-"), "AddOns");
-            if (!AddonFiles.move(self.addons, backup)) { throw f"Cannot back up {self.addons}"; }
-            if (!AddonFiles.move(replacement, self.addons)) {
-                if (!AddonFiles.move(backup, self.addons)) { throw f"Cannot restore {self.addons}; original link is at {backup}"; }
-                throw f"Cannot migrate {self.addons}; original link restored";
-            }
-        } finally { FileSystem.removeRecursive(staging); }
-    }
+	private void verifyArchiveTree(string root) {
+		for name in self.entries(root) {
+			var child = PathTools.join(root, name);
+			var snapshot = FileSystem.inspect(child);
+			if (snapshot == null) { throw f"Cannot inspect extracted addon entry: {child}"; }
+			if (snapshot.kind() == FILE_DIRECTORY) {
+				self.verifyArchiveTree(child);
+			} else if (snapshot.kind() != FILE_REGULAR) {
+				throw f"Refusing unsafe entry in local addon archive: {child}";
+			}
+		}
+	}
 
-    private void reconcile() {
-        if (!FileSystem.isDir(self.bundle)) { throw f"Missing addon bundle: {self.bundle}"; }
-        var names = self.entries(self.bundle);
-        for name in names {
-            if (!FileSystem.isDir(PathTools.join(self.bundle, name))) {
-                throw f"Addon bundle must contain only addon directories: {self.bundle}";
-            }
-        }
-        if (FileSystem.exists(self.current) && !FileSystem.isSymlink(self.current)) {
-            throw f"Preserving unmanaged path: {self.current}";
-        }
-        self.migrate(names);
-        for name in names {
-            var destination = PathTools.join(self.addons, name);
-            if (self.owns(destination)) { continue; }
-            if (FileSystem.symlink(self.ownedTarget(name), destination) != 0) {
-                if (errno != EEXIST) { throw f"Cannot link addon: {destination}"; }
-                Console.error(f"Preserving manually installed addon: {destination}");
-            }
-        }
-        if (!FileSystem.isSymlink(self.current) || FileSystem.readLink(self.current) != self.bundle) {
-            var staging = self.temporary(".wow-bundle-");
-            try {
-                var link = PathTools.join(staging, "current");
-                if (FileSystem.symlink(self.bundle, link) != 0 || !AddonFiles.move(link, self.current)) {
-                    throw f"Cannot switch addon bundle: {self.current}";
-                }
-            } finally { FileSystem.removeRecursive(staging); }
-        }
-        for name in self.entries(self.addons) {
-            var destination = PathTools.join(self.addons, name);
-            if (!names.contains(name) && self.owns(destination) && !AddonFiles.remove(destination)) {
-                throw f"Cannot remove managed addon: {destination}";
-            }
-        }
-    }
+	private string extractArchive(string archivesDirectory, string archivePath, string key) {
+		var target = PathTools.join(archivesDirectory, key);
+		var payload = PathTools.join(target, "payload");
+		if (FileSystem.isFile(PathTools.join(target, ".complete")) && FileSystem.isDir(payload)) {
+			return payload;
+		}
+		var staging = TemporaryDirectory.reserveDirIn(archivesDirectory, ".extract-");
+		try {
+			var unpacked = PathTools.join(staging, "payload");
+			if (FileSystem.mkdirp(unpacked) != 0) { throw f"Cannot create extraction directory: {unpacked}"; }
+			// bsdtar rejects path traversal and writes through symlinks by default.
+			var extracted = ChildProcess.run("bsdtar", ["-xf", archivePath, "-C", unpacked, "--no-same-owner", "--no-same-permissions"], timeoutMilliseconds=600000);
+			if (!extracted.ok()) {
+				throw f"Cannot extract local addon archive {archivePath}: {extracted.stderr().trim()}";
+			}
+			self.verifyArchiveTree(unpacked);
+			var top = self.entries(unpacked);
+			if (top.isEmpty()) { throw f"No addon directories in local archive: {archivePath}"; }
+			for name in top {
+				if (!FileSystem.isDir(PathTools.join(unpacked, name))) {
+					throw f"Local addon archive must contain only top-level addon directories: {archivePath}";
+				}
+			}
+			if (!FileSystem.writeText(PathTools.join(staging, ".complete"), "1\n")) {
+				throw f"Cannot finalize cached addon archive: {archivePath}";
+			}
+			if (FileSystem.exists(target) && FileSystem.removeRecursive(target) != 0) {
+				throw f"Cannot replace cached addon archive: {target}";
+			}
+			if (!AddonFiles.move(staging, target)) {
+				throw f"Cannot publish cached addon archive: {target}";
+			}
+			return payload;
+		} catch (string error) {
+			FileSystem.removeRecursive(staging);
+			throw error;
+		}
+	}
 
-    public void apply() {
-        if (!FileSystem.isDir(self.directory)) { return; }
-        if (FileSystem.mkdirp(self.interfaceDirectory) != 0) { throw f"Cannot create {self.interfaceDirectory}"; }
-        var acquired = AdvisoryFileLock.acquire(PathTools.join(self.interfaceDirectory, ".nixos-wow.lock"), wait=true);
-        if (!acquired.ok()) { throw f"Cannot lock addon installation: {self.directory}"; }
-        var lock = acquired.value();
-        try { self.reconcile(); }
-        finally { lock.close(); }
-    }
+	private void pruneCache(string directory, Vector<string> retained) {
+		if (!FileSystem.isDir(directory)) { return; }
+		for name in self.entries(directory) {
+			if (!retained.contains(name)) { FileSystem.removeRecursive(PathTools.join(directory, name)); }
+		}
+	}
+
+	private string resolveBundle() {
+		if (!FileSystem.isDir(self.bundle)) { throw f"Missing addon bundle: {self.bundle}"; }
+		var baseNames = self.entries(self.bundle);
+		for name in baseNames {
+			if (!FileSystem.isDir(PathTools.join(self.bundle, name))) {
+				throw f"Addon bundle must contain only addon directories: {self.bundle}";
+			}
+		}
+		if (self.localAddons.isEmpty()) { return self.bundle; }
+		if (!FileSystem.isDir(self.localAddons)) {
+			Console.error(f"Local addon directory unavailable, keeping Nix addons: {self.localAddons}");
+			return self.bundle;
+		}
+		Vector<string> archivePaths = [];
+		Vector<string> archiveKeys = [];
+		for entry in self.entries(self.localAddons) {
+			if (entry.startsWith(".") || !entry.endsWith(".zip")) { continue; }
+			var archivePath = PathTools.join(self.localAddons, entry);
+			var snapshot = FileSystem.inspect(archivePath, true);
+			if (snapshot == null || snapshot.kind() != FILE_REGULAR) { continue; }
+			archivePaths.push(archivePath);
+			archiveKeys.push(SHA256.digest(entry + "\n" + snapshot.cacheToken().toHex()));
+		}
+		if (archivePaths.isEmpty()) { return self.bundle; }
+		var archivesDirectory = PathTools.join(self.localCache, "archives");
+		var bundlesDirectory = PathTools.join(self.localCache, "bundles");
+		if (FileSystem.mkdirp(archivesDirectory) != 0 || FileSystem.mkdirp(bundlesDirectory) != 0) {
+			throw f"Cannot create local addon cache: {self.localCache}";
+		}
+		Vector<string> payloads = [];
+		for (int index = 0; index < archivePaths.length; index++) {
+			payloads.push(self.extractArchive(archivesDirectory, archivePaths.get(index), archiveKeys.get(index)));
+		}
+		var combinedKey = SHA256.digest(self.bundle + "\n" + archiveKeys.join("\n"));
+		var mergedRoot = PathTools.join(bundlesDirectory, combinedKey);
+		var mergedAddons = PathTools.join(mergedRoot, "addons");
+		if (!FileSystem.isFile(PathTools.join(mergedRoot, ".complete")) || !FileSystem.isDir(mergedAddons)) {
+			var staging = TemporaryDirectory.reserveDirIn(bundlesDirectory, ".bundle-");
+			try {
+				var stagedAddons = PathTools.join(staging, "addons");
+				if (FileSystem.mkdirp(stagedAddons) != 0) { throw f"Cannot create merged addon bundle: {stagedAddons}"; }
+				Vector<string> seen = [];
+				for name in baseNames {
+					seen.push(name);
+					if (FileSystem.symlink(PathTools.join(self.bundle, name), PathTools.join(stagedAddons, name)) != 0) {
+						throw f"Cannot link addon into merged bundle: {name}";
+					}
+				}
+				for payload in payloads {
+					for name in self.entries(payload) {
+						if (seen.contains(name)) { throw f"Duplicate addon directory in local archives: {name}"; }
+						seen.push(name);
+						if (FileSystem.symlink(PathTools.join(payload, name), PathTools.join(stagedAddons, name)) != 0) {
+							throw f"Cannot link local addon into merged bundle: {name}";
+						}
+					}
+				}
+				if (!FileSystem.writeText(PathTools.join(staging, ".complete"), "1\n")) {
+					throw f"Cannot finalize merged addon bundle: {mergedRoot}";
+				}
+				if (FileSystem.exists(mergedRoot) && FileSystem.removeRecursive(mergedRoot) != 0) {
+					throw f"Cannot replace merged addon bundle: {mergedRoot}";
+				}
+				if (!AddonFiles.move(staging, mergedRoot)) {
+					throw f"Cannot publish merged addon bundle: {mergedRoot}";
+				}
+			} catch (string error) {
+				FileSystem.removeRecursive(staging);
+				throw error;
+			}
+		}
+		self.pruneCache(archivesDirectory, archiveKeys);
+		self.pruneCache(bundlesDirectory, [combinedKey]);
+		return mergedAddons;
+	}
+
+	private void migrate(Vector<string> names) {
+		if (!FileSystem.isSymlink(self.addons)) {
+			if (FileSystem.mkdirp(self.addons) != 0) { throw f"Cannot create {self.addons}"; }
+			return;
+		}
+		var previous = FileSystem.readLink(self.addons);
+		if (!Regex.matches("^/nix/store/[0-9a-z]{32}-wow-forever-addons$", previous)) {
+			throw f"Preserving unmanaged AddOns symlink: {self.addons} -> {previous}";
+		}
+		var staging = self.temporary(".wow-migrate-");
+		try {
+			var replacement = PathTools.join(staging, "AddOns");
+			if (FileSystem.mkdirp(replacement) != 0) { throw f"Cannot create {replacement}"; }
+			for name in names {
+				if (FileSystem.symlink(self.ownedTarget(name), PathTools.join(replacement, name)) != 0) {
+					throw f"Cannot stage addon: {name}";
+				}
+			}
+			// Keep the previous module's whole-directory link for recovery.
+			var backup = PathTools.join(self.temporary("AddOns.backup-"), "AddOns");
+			if (!AddonFiles.move(self.addons, backup)) { throw f"Cannot back up {self.addons}"; }
+			if (!AddonFiles.move(replacement, self.addons)) {
+				if (!AddonFiles.move(backup, self.addons)) { throw f"Cannot restore {self.addons}; original link is at {backup}"; }
+				throw f"Cannot migrate {self.addons}; original link restored";
+			}
+		} finally { FileSystem.removeRecursive(staging); }
+	}
+
+	private void reconcile() {
+		var effectiveBundle = self.resolveBundle();
+		var names = self.entries(effectiveBundle);
+		if (FileSystem.exists(self.current) && !FileSystem.isSymlink(self.current)) {
+			throw f"Preserving unmanaged path: {self.current}";
+		}
+		self.migrate(names);
+		for name in names {
+			var destination = PathTools.join(self.addons, name);
+			if (self.owns(destination)) { continue; }
+			if (FileSystem.symlink(self.ownedTarget(name), destination) != 0) {
+				if (errno != EEXIST) { throw f"Cannot link addon: {destination}"; }
+				Console.error(f"Preserving manually installed addon: {destination}");
+			}
+		}
+		if (!FileSystem.isSymlink(self.current) || FileSystem.readLink(self.current) != effectiveBundle) {
+			var staging = self.temporary(".wow-bundle-");
+			try {
+				var link = PathTools.join(staging, "current");
+				if (FileSystem.symlink(effectiveBundle, link) != 0 || !AddonFiles.move(link, self.current)) {
+					throw f"Cannot switch addon bundle: {self.current}";
+				}
+			} finally { FileSystem.removeRecursive(staging); }
+		}
+		for name in self.entries(self.addons) {
+			var destination = PathTools.join(self.addons, name);
+			if (!names.contains(name) && self.owns(destination) && !AddonFiles.remove(destination)) {
+				throw f"Cannot remove managed addon: {destination}";
+			}
+		}
+	}
+
+	public void apply() {
+		if (!FileSystem.isDir(self.directory)) { return; }
+		if (FileSystem.mkdirp(self.interfaceDirectory) != 0) { throw f"Cannot create {self.interfaceDirectory}"; }
+		var acquired = AdvisoryFileLock.acquire(PathTools.join(self.interfaceDirectory, ".nixos-wow.lock"), wait=true);
+		if (!acquired.ok()) { throw f"Cannot lock addon installation: {self.directory}"; }
+		var lock = acquired.value();
+		try { self.reconcile(); }
+		finally { lock.close(); }
+	}
 }

@@ -44,6 +44,11 @@
       default = builtins.attrValues config.settings.apps.gaming.wow.addonPackages;
       description = "Addon archives to install. Each package contains top-level addon directories. Use mkForce to replace the default selection.";
     };
+    localAddonsDirectory = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = if config.settings.apps.utils.drive.enable then "${config.settings.apps.utils.drive.mountPoint}/media/Games/World of Warcraft/Spoken" else null;
+      description = "Directory of local addon zip archives merged with Nix-managed addons at install time (for archived packs kept in Drive).";
+    };
     upgradeAddons = lib.mkOption {
       type = lib.types.bool;
       default = true;

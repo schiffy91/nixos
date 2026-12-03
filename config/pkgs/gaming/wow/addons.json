@@ -30,25 +30,5 @@
   "questie": {
     "repo": "Questie/Questie",
     "train": "bundle"
-  },
-  "spoken": {
-    "repo": "rusty-key/spoken-wow",
-    "train": "spoken"
-  },
-  "spokenBossesAudio": {
-    "repo": "rusty-key/spoken-wow",
-    "train": "bosses-audio"
-  },
-  "spokenPlacesAudio": {
-    "repo": "rusty-key/spoken-wow",
-    "train": "places-audio"
-  },
-  "spokenQuestsAudio": {
-    "repo": "rusty-key/spoken-wow",
-    "train": "quests-audio"
-  },
-  "spokenReadablesAudio": {
-    "repo": "rusty-key/spoken-wow",
-    "train": "readables-audio"
   }
 }

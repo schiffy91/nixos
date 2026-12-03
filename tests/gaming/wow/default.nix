@@ -28,7 +28,7 @@ let
       wow-settings-tests = "tests/gaming/wow/SettingsTests.btrc";
     };
   };
-in assert options; pkgs.runCommand "wow-contract-check" { nativeBuildInputs = [ pkgs.coreutils ]; } ''
+in assert options; pkgs.runCommand "wow-contract-check" { nativeBuildInputs = [ pkgs.coreutils pkgs.zip ]; } ''
   ${pkgs.lua5_1}/bin/lua ${./KeyboardInputTests.lua} ${consolePort}/ConsolePort_Keyboard/Core/Observer.lua
   ${pkgs.lua5_1}/bin/lua ${./ControllerTargetingTests.lua} ${../../../config/pkgs/gaming/wow/controller-targeting.lua}
   ${pkgs.lua5_1}/bin/lua ${./DisplayLayoutTests.lua} ${../../../config/pkgs/gaming/wow/display-layout.lua}

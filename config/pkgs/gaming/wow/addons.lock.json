@@ -38,25 +38,5 @@
   "questie": {
     "hash": "sha256-iEDy3fNwvYc3Qj2ZrlX15mMA1oaslsNHwkhIHrZgG5Q=",
     "url": "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.11.1%2Bv1.1.3/Questie-v12.11.1+v1.1.3.zip"
-  },
-  "spoken": {
-    "hash": "sha256-S5nirE95u/1FFcCnwJp4wFxspWDMVYAOxxB/U8mv4AE=",
-    "url": "https://github.com/rusty-key/spoken-wow/releases/download/spoken%2Fv3.10.1/Spoken-3.10.1.zip"
-  },
-  "spokenBossesAudio": {
-    "hash": "sha256-nQI9kju/eJTQ+S/sAl/5m7+2TLpCuG0WWYdPQi4ecdY=",
-    "url": "https://github.com/rusty-key/spoken-wow/releases/download/bosses-audio%2Fv1.0.0/SpokenBossesAudio-1.0.0.zip"
-  },
-  "spokenPlacesAudio": {
-    "hash": "sha256-3GHXRhn0DX+R+iq45UcEakPa2sgtYJXgfdguozUZbks=",
-    "url": "https://github.com/rusty-key/spoken-wow/releases/download/places-audio%2Fv2.1.0/SpokenPlacesAudio-2.1.0.zip"
-  },
-  "spokenQuestsAudio": {
-    "hash": "sha256-u+cCtx8A+MNYa2/Rx9dLpnWBRJUTtVhiff3JeHsOt5A=",
-    "url": "https://github.com/rusty-key/spoken-wow/releases/download/quests-audio%2Fv2.5.0/SpokenQuestsAudioAll-2.5.0.zip"
-  },
-  "spokenReadablesAudio": {
-    "hash": "sha256-fvjWgaVLizbDCWdjeV1F7IXwht8RNacGaPn+dpW+u/o=",
-    "url": "https://github.com/rusty-key/spoken-wow/releases/download/readables-audio%2Fv2.3.0/SpokenReadablesAudio-2.3.0.zip"
   }
 }

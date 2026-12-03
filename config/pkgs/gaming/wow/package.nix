@@ -9,8 +9,9 @@
   };
   postInstall = ''
     wrapProgram "$out/bin/wow-addons-lock" --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.curl pkgs.nix pkgs.git pkgs.coreutils ]}
+    wrapProgram "$out/bin/wow-addons-install" --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.libarchive ]} \
+      ${pkgs.lib.optionalString (settings != null) "--add-flags ${pkgs.lib.escapeShellArg (toString settings)}"}
     ${pkgs.lib.optionalString (settings != null) ''
-      wrapProgram "$out/bin/wow-addons-install" --add-flags ${pkgs.lib.escapeShellArg (toString settings)}
       wrapProgram "$out/bin/wow-settings" --append-flags ${pkgs.lib.escapeShellArg (toString settings)}
     ''}
   '';
