@@ -1,0 +1,26 @@
+# Declarative capability-based test fleet manifest for schiffy91/nixos.
+# Consumed by .github/ci/fleet.py (ci-local v2) in schiffy91/btrc.
+
+schema = 2
+repo = "schiffy91/nixos"
+
+[jobs.eval-checks]
+run = "nix flake check --no-build"
+requires = { os = "linux", arch = "x86_64", isolation = "sandbox" }
+resources = { cpus = 4, ram_gib = 8, timeout_min = 20 }
+
+[jobs.fractal-north-build]
+run = "nix build .#nixosConfigurations.FRACTAL-NORTH-Secure-Boot.config.system.build.toplevel --no-link"
+requires = { os = "linux", arch = "x86_64", isolation = "sandbox" }
+resources = { cpus = 8, ram_gib = 16, timeout_min = 45 }
+
+[jobs.steam-deck-build]
+run = "nix build .#nixosConfigurations.STEAM-DECK-OLED-Secure-Boot.config.system.build.toplevel --no-link"
+requires = { os = "linux", arch = "x86_64", isolation = "sandbox" }
+resources = { cpus = 8, ram_gib = 16, timeout_min = 45 }
+
+[jobs.vm-checks]
+run = "nix flake check -L"
+requires = { os = "linux", arch = "x86_64", isolation = "bare-metal" }
+locks = ["kvm"]
+resources = { cpus = 8, ram_gib = 24, timeout_min = 45 }

@@ -5,6 +5,7 @@
     ./graphics.nix
     ./locale.nix
     ./networking.nix
+    ./fleet.nix
     ./nix.nix
     ./packages.nix
     ./recovery.nix
