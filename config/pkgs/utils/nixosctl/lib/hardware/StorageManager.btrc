@@ -149,8 +149,9 @@ class StorageManager {
         bool made = self.shell.run(f"mkfs.ext4 -q -L {ShellWords.quote(self.label)} -E root_owner=$(id -u {ShellWords.quote(owner)}):$(id -g {ShellWords.quote(owner)}) /dev/mapper/{fresh}", stdout=COMMAND_OUTPUT_STREAM, stderr=COMMAND_OUTPUT_STREAM, logFailure=false).ok();
         self.quiet(f"cryptsetup close {fresh}");
         if (!made) { throw "Could not make the filesystem."; }
+        self.must(f"cryptsetup config --label {ShellWords.quote(self.label + "-crypt")} {quoted}", "name the volume");
         self.must(f"rm -f {ShellWords.quote(self.header())} && cryptsetup luksHeaderBackup {quoted} --header-backup-file {ShellWords.quote(self.header())} && chmod 400 {ShellWords.quote(self.header())}", "save a copy of the header");
-        self.must(f"cryptsetup config --label {ShellWords.quote(self.label + "-crypt")} {quoted} && udevadm trigger --action=change {quoted}", "name the volume");
+        self.must(f"udevadm trigger --action=change {quoted}", "announce the volume");
         if (!self.quiet(f"for attempt in $(seq 1 60); do mountpoint -q {ShellWords.quote(self.mountPoint)} && exit 0; sleep 0.5; done; exit 1")) { throw f"{self.name} was prepared but did not mount at {self.mountPoint}."; }
         NixosLog.info(f"{self.name} is encrypted and mounted at {self.mountPoint}. Only the key file on this machine opens it so far:");
         NixosLog.info(f"run 'nixosctl storage password {self.name} {device}' to let the boot password open it too, and keep a copy of {self.header()} on another machine.");

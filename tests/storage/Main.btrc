@@ -28,7 +28,7 @@ class StorageScenario {
     private void mounted() {
         try { self.machine.waitUntil("mountpoint -q /sd && test -b /dev/mapper/sdcard", 60); }
         catch (string error) {
-            print(self.machine.execute("lsblk; blkid /dev/mmcblk0; dmsetup info -c; systemctl --no-pager --failed; systemctl --no-pager status sd.mount systemd-cryptsetup@sdcard.service 2>&1 | tail -30; journalctl -b --no-pager --since -90s | tail -120", 60).output);
+            print(self.machine.execute("lsblk; blkid /dev/mmcblk0; dmsetup info -c; systemctl --no-pager --failed; systemctl --no-pager status sd.mount systemd-cryptsetup@sdcard.service storage-reconcile-sdcard.service 2>&1 | tail -40; journalctl -b --no-pager --since -90s | tail -120", 60).output);
             throw error;
         }
     }
@@ -96,7 +96,7 @@ class StorageScenario {
         self.machine.succeed(f"echo y | nixosctl storage prepare usb {usb}");
         self.machine.waitUntil("mountpoint -q /usb && test -b /dev/mapper/usb", 60);
         self.machine.succeed("su - carduser -c 'echo there > /usb/file'");
-        Check.equal(self.machine.succeed("findmnt -no SOURCE,FSTYPE /usb; stat -c %a /var/lib/nixos/storage/usb/key; test -s /var/lib/nixos/storage/usb/header && echo header").trim(), "/dev/mapper/usb ext4\n400\nheader", "it is mounted at /usb from its own container, with its own key file and header copy");
+        Check.equal(self.machine.succeed("findmnt -no SOURCE,FSTYPE /usb; stat -c %a /var/lib/nixos/storage/usb/key; cryptsetup luksDump /var/lib/nixos/storage/usb/header | grep -q 'USB-crypt' && echo header").trim(), "/dev/mapper/usb ext4\n400\nheader", "it is mounted at /usb from its own container, with its own key file and labelled header copy");
         Check.that(!self.machine.succeed(f"cmp {self.key} /var/lib/nixos/storage/usb/key 2>&1 || true").trim().isEmpty(), "and the two volumes do not share a key");
         string both = self.machine.succeed("nixosctl storage status");
         Check.that(both.contains("sdcard: attached") && both.contains("usb: attached") && both.contains("mounted at /sd: yes") && both.contains("mounted at /usb: yes"), f"the status names both: {both}");
@@ -211,20 +211,35 @@ class StorageScenario {
         self.insert();
         self.mounted();
 
-        print("A damaged header is put back from its copy");
+        print("A damaged header is put back from its copy, even without waiting between damage and repair");
         self.pull();
         self.gone();
         self.insert();
         self.mounted();
-        self.machine.succeed("umount /sd && cryptsetup close sdcard");
-        self.machine.succeed(f"dd if=/dev/zero of={self.card} bs=1M count=1 conv=fsync status=none && ! cryptsetup isLuks {self.card}");
-        // The machine reacts to each change of the card on its own time. Damage and repair back to back let
-        // those reactions overtake each other, and one run in four ended with the card closed again.
-        self.machine.succeed(f"udevadm trigger --action=change {self.card} && udevadm settle", 60);
-        self.machine.waitUntil("! systemctl is-active --quiet systemd-cryptsetup@sdcard.service && ! systemctl is-active --quiet sd.mount", 60);
-        self.machine.succeed(f"cryptsetup luksHeaderRestore --batch-mode {self.card} --header-backup-file /var/lib/nixos/storage/sdcard/header && udevadm trigger --action=change {self.card} && udevadm settle", 60);
+        string header = "/var/lib/nixos/storage/sdcard/header";
+        for (int attempt = 0; attempt < 5; attempt++) {
+            self.machine.succeed("umount /sd && cryptsetup close sdcard");
+            self.machine.succeed(f"dd if=/dev/zero of={self.card} bs=1M count=1 conv=fsync status=none && ! cryptsetup isLuks {self.card}");
+            self.machine.succeed(f"cryptsetup luksHeaderRestore --batch-mode {self.card} --header-backup-file {header} && udevadm trigger --action=change {self.card}", 60);
+            self.mounted();
+            self.machine.succeed("sleep 1 && mountpoint -q /sd && test -b /dev/mapper/sdcard");
+            Check.equal(self.machine.succeed("cat /sd/file").trim(), "kept", "and the card's contents are intact");
+        }
+        // Damage and repair back to back while mounted, and rapid pull/insert without waiting for teardown.
+        self.machine.succeed(f"dd if=/dev/zero of={self.card} bs=1M count=1 conv=fsync status=none && udevadm trigger --action=change {self.card} && cryptsetup luksHeaderRestore --batch-mode {self.card} --header-backup-file {header} && udevadm trigger --action=change {self.card}", 60);
+        self.machine.succeed("sleep 2");
         self.mounted();
-        Check.equal(self.machine.succeed("cat /sd/file").trim(), "kept", "and the card's contents are intact");
+        self.machine.succeed("sleep 1 && mountpoint -q /sd && test -b /dev/mapper/sdcard");
+        Check.equal(self.machine.succeed("cat /sd/file").trim(), "kept", "damaged and repaired while mounted");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            self.pull();
+            self.insert();
+            self.machine.succeed("sleep 2");
+            self.mounted();
+            self.machine.succeed("sleep 1 && mountpoint -q /sd && test -b /dev/mapper/sdcard");
+            Check.equal(self.machine.succeed("cat /sd/file").trim(), "kept", "rapid pull and reinsert converges");
+        }
+        Check.equal(self.machine.succeed("systemctl --failed --no-legend | wc -l").trim(), "0", "and nothing failed");
     }
 
     private void asleep() {

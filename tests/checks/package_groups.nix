@@ -148,7 +148,9 @@ let
     ++ check (!(desktop.config.environment.etc ? crypttab) && !(desktop.config.environment.etc ? "nixos-storage")
         && withDrive.environment.etc.crypttab.text == "backup /dev/disk/by-label/BACKUP-crypt /var/lib/nixos/storage/backup/key luks,noauto,nofail\n"
         && lib.any (mount: mount.where == "/backup" && mount.what == "/dev/mapper/backup") withDrive.systemd.mounts
-        && lib.hasInfix "systemd-cryptsetup@backup.service" withDrive.services.udev.extraRules
+        && lib.hasInfix "BACKUP-crypt" withDrive.services.udev.extraRules
+        && withDrive.systemd.paths ? storage-reconcile-backup
+        && withDrive.systemd.services ? storage-reconcile-backup
         && !(withDrive.systemd.services ? storage-steam-library-backup)
         && lib.elem "/var/lib/nixos" withDrive.settings.disk.immutability.persist.paths)
       "External storage is any machine's to declare: a volume on FRACTAL-NORTH gets its container, its mount and a key file in a persisted folder, and no machine has any of it undeclared."
