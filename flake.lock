@@ -1517,11 +1517,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796312198,
-        "narHash": "sha256-Pw79CLnUpb9GoG9Tgb/BTLm1jkPP82kNFJnGVg4M3Lc=",
+        "lastModified": 1796550875,
+        "narHash": "sha256-bMRCvnpg2GynYzpOUVtAM59qlza+JFbVNMbOaeuIknE=",
         "owner": "schiffy91",
         "repo": "vpn",
-        "rev": "145d5ea950be3ac6505a4be85d7fdec9946e992a",
+        "rev": "de6055a79d694a2b6b432c80bfec7743e792bf97",
         "type": "github"
       },
       "original": {
