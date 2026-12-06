@@ -9,6 +9,7 @@ let
   mbp = systems.darwinConfigurations.mbp21;
 
   # Test opt-in fleetKey isolation and WireGuard mesh evaluation via extendModules.
+  fractalFleetKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINJsoluI1m5T4iwuCbpSdHvLVdemN3v7wMrqk4e+XJA0 alexanderschiffhauer@mbp21.local";
   testFleetKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFleetAutomationTestKeyOnlyForAgent";
   nixosFleetExtended = (qemuStd.extendModules {
     modules = [{
@@ -68,7 +69,7 @@ let
         "${name}: /etc/ci-local/devices.toml must be generated"
       ++ check (hosts ? FRACTAL-NORTH && hosts ? mbp21 && hosts ? STEAM-DECK-OLED && hosts ? hetzner-cax31)
         "${name}: fleet host catalog must declare FRACTAL-NORTH, mbp21, STEAM-DECK-OLED, and hetzner-cax31"
-      ++ check (hosts.FRACTAL-NORTH.lanIp == "192.168.50.67" && hosts.FRACTAL-NORTH.initrdSshPort == 2222 && hosts.FRACTAL-NORTH.sessionUnlock)
+      ++ check (hosts.FRACTAL-NORTH.lanIp == "192.168.50.67" && hosts.FRACTAL-NORTH.wolMac == "08:bf:b8:b9:2d:88" && hosts.FRACTAL-NORTH.initrdSshPort == 2222 && hosts.FRACTAL-NORTH.sessionUnlock)
         "${name}: FRACTAL-NORTH catalog metadata mismatch"
       ++ check (hosts.STEAM-DECK-OLED.lanIp == "192.168.50.52" && !hosts.STEAM-DECK-OLED.sessionUnlock)
         "${name}: STEAM-DECK-OLED catalog metadata mismatch"
@@ -88,6 +89,16 @@ let
          "FRACTAL-NORTH: WireGuard mesh must stay disabled by default"
     ++ check (mbp.config.networking.wg-quick.interfaces == {})
          "mbp21: WireGuard mesh must stay disabled by default"
+    ++ check (fractalStd.config.settings.users.fleetKey == fractalFleetKey)
+         "FRACTAL-NORTH-Standard-Boot: settings.users.fleetKey must carry the mbp21 fleet key"
+    ++ check (lib.elem fractalFleetKey fractalStd.config.users.users.agent.openssh.authorizedKeys.keys)
+         "FRACTAL-NORTH-Standard-Boot: agent user must receive settings.users.fleetKey"
+    ++ check (!(lib.elem fractalFleetKey fractalStd.config.users.users.${fractalStd.config.settings.users.admin.username}.openssh.authorizedKeys.keys))
+         "FRACTAL-NORTH-Standard-Boot: admin user must never receive settings.users.fleetKey"
+    ++ check (!(lib.elem fractalFleetKey fractalStd.config.boot.initrd.network.ssh.authorizedKeys))
+         "FRACTAL-NORTH-Standard-Boot: initrd SSH must never receive settings.users.fleetKey"
+    ++ check (lib.elem fractalFleetKey fractalSb.config.users.users.agent.openssh.authorizedKeys.keys)
+         "FRACTAL-NORTH-Secure-Boot: agent user must receive settings.users.fleetKey"
     ++ check (lib.elem testFleetKey nixosFleetExtended.users.users.agent.openssh.authorizedKeys.keys)
          "fleetKey: agent user must receive settings.users.fleetKey"
     ++ check (!(lib.elem testFleetKey nixosFleetExtended.users.users.${nixosFleetExtended.settings.users.admin.username}.openssh.authorizedKeys.keys))
@@ -136,6 +147,7 @@ for name in ("FRACTAL-NORTH", "mbp21", "STEAM-DECK-OLED", "hetzner-cax31"):
 assert hosts["FRACTAL-NORTH"]["lan_ip"] == "192.168.50.67"
 assert hosts["FRACTAL-NORTH"]["initrd_ssh_port"] == 2222
 assert hosts["FRACTAL-NORTH"]["session_unlock"] is True
+assert hosts["FRACTAL-NORTH"]["wake"]["wol_mac"] == "08:bf:b8:b9:2d:88"
 assert hosts["FRACTAL-NORTH"]["wake"]["wol_broadcast"] == "192.168.50.255"
 assert hosts["STEAM-DECK-OLED"]["lan_ip"] == "192.168.50.52"
 assert hosts["STEAM-DECK-OLED"]["session_unlock"] is False

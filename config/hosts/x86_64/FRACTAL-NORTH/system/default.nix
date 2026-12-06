@@ -13,6 +13,7 @@
       swap.size = host.disk.swapSize;
     };
     tpm.device = host.tpm.device;
+    users.fleetKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINJsoluI1m5T4iwuCbpSdHvLVdemN3v7wMrqk4e+XJA0 alexanderschiffhauer@mbp21.local";
     nix.minFreeGiB = 200;  # of 7.3 TB
     nix.maxFreeGiB = 500;
   };

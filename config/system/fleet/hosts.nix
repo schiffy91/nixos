@@ -19,7 +19,7 @@ let
       meshIp = lib.mkDefault "";
       sshPort = lib.mkDefault 22;
       initrdSshPort = lib.mkDefault 2222;
-      wolMac = lib.mkDefault "";
+      wolMac = lib.mkDefault "08:bf:b8:b9:2d:88";
       wolBroadcast = lib.mkDefault "192.168.50.255";
       wolPort = lib.mkDefault 9;
       sessionUnlock = lib.mkDefault true;
