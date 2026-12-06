@@ -23,6 +23,7 @@ let
     "config/pkgs/utils/nixosctl/secure-boot-keys/files.h"
     "config/pkgs/utils/nixosctl/lib/accounts/native.h"
     "config/pkgs/utils/nixosctl/lib/credentials.h"
+    "config/pkgs/utils/nixosctl/lib/fleet/wol.h"
     "config/pkgs/utils/nixosctl/lib/password-hash.h"
     "config/pkgs/gaming/sunshine/credentials/src/native.h"
     "config/pkgs/gaming/sunshine/ssh-login/native.h"
@@ -58,6 +59,7 @@ let
       ${../config/pkgs/utils/nixosctl/secure-boot-keys/files.h} \
       ${../config/pkgs/utils/nixosctl/lib/accounts/native.h} \
       ${../config/pkgs/utils/nixosctl/lib/credentials.h} \
+      ${../config/pkgs/utils/nixosctl/lib/fleet/wol.h} \
       ${../config/pkgs/utils/nixosctl/lib/password-hash.h} \
       ${../config/system/nixos/sleep/helpers/posix.h} \
       ${../config/system/nixos/sleep/helpers/pam.h} \

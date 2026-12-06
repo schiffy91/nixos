@@ -23,6 +23,8 @@ import ./lib/hardware/StorageManager.btrc;
 import ./lib/desktop/DisplayBrightness.btrc;
 import ./lib/desktop/DisplayManager.btrc;
 import ./lib/desktop/PowerManager.btrc;
+import ./lib/fleet/DeviceCatalog.btrc;
+import ./lib/fleet/HostWake.btrc;
 import ./lib/Installer.btrc;
 
 class NixosCtl {
@@ -50,6 +52,8 @@ class NixosCtl {
         help.item("upgrade [...]", "Alias for: update --upgrade --clean");
         help.item("deploy <host> [--address <name>] [--anyway]",
                "Build another machine's system here, copy it there and switch it to this commit.");
+        help.item("wake <host> [--config <path>] [--timeout <sec>] [--unlock-session] [--dry-run]",
+               "Probe, wake (WoL or power hook), detect initrd LUKS unlock, and optionally unlock a peer host.");
         help.item("pending", "List what a switch put in place that is not in effect yet.");
         help.item("install [--format] [--yes] [--collect-garbage] [--debug] [--force-upgrade]",
                "Format/mount disk and run nixos-install. --force-upgrade updates the flake lock first, ignoring any closure baked into the installer.");
@@ -269,6 +273,19 @@ class NixosCtl {
         if (command == "deploy") {
             var host = self.requireArg(args, 1, "Usage: nixosctl deploy <host> [--address <name>] [--anyway]");
             return RemoteUpdate(self.config, host, line.option("--address", "")).run(line.has("--anyway"));
+        }
+
+        if (command == "wake") {
+            var request = WakeRequest.parse(args);
+            var catalog = DeviceCatalog.load(request.configPath);
+            var host = catalog.require(request.hostName);
+            var outcome = HostWake(SystemWakeTransport()).wake(host, request);
+            if (outcome.exitCode() == 0) {
+                Console.log(outcome.message);
+            } else {
+                NixosLog.error(outcome.message);
+            }
+            return outcome.exitCode();
         }
 
         if (command == "install") {

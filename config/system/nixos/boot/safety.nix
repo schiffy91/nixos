@@ -21,14 +21,25 @@ let
     esac
   '';
   standard = config.settings.boot.method == "Standard-Boot";
+  initrdSsh = config.settings.boot.initrdSsh.enable;
+  ensureInitrdSshKey = pkgs.writeShellScript "ensure-initrd-ssh-host-key" ''
+    set -euo pipefail
+    key=${lib.escapeShellArg config.settings.boot.initrdSsh.hostKeyPath}
+    if [ ! -f "$key" ]; then
+      mkdir -p -m 0700 "$(dirname "$key")"
+      ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" -f "$key"
+      chmod 0600 "$key"
+    fi
+  '';
 in {
   config._module.args.bootSafety = guard;
   # Also guard the installer itself: nixos-install and NIXOS_NO_CHECK bypass
   # pre-switch checks. This runs before the first write to either ESP.
   options.system.build.installBootLoader = lib.mkOption {
-    apply = installer: if standard then pkgs.writeShellScript "install-bootloader-guarded" ''
+    apply = installer: if standard || initrdSsh then pkgs.writeShellScript "install-bootloader-guarded" ''
       set -eu
-      ${guard}
+      ${lib.optionalString standard "${guard}"}
+      ${lib.optionalString initrdSsh "${ensureInitrdSshKey}"}
       exec ${installer} "$@"
     '' else installer;
   };

@@ -1,0 +1,47 @@
+import Library.Core.Bytes;
+import Library.Core.Text.Strings;
+
+class WakeOnLan {
+    class Bytes? parseMac(string mac) {
+        var trimmed = mac.trim();
+        if (trimmed.length != 17) { return null; }
+        char separator = trimmed[2];
+        if (separator != ':' && separator != '-') { return null; }
+        var separatorText = separator == ':' ? ":" : "-";
+        var octets = Strings.split(trimmed, separatorText);
+        if (octets.length != 6) { return null; }
+        var rawHex = StringBuilder();
+        for octet in octets {
+            if (octet.length != 2) { return null; }
+            if (Bytes.hexValue(octet[0]) < 0 || Bytes.hexValue(octet[1]) < 0) { return null; }
+            rawHex.append(octet);
+        }
+        var parsed = Bytes.fromHex(rawHex.toString());
+        if (parsed == null || parsed.length != 6) { return null; }
+        return parsed;
+    }
+
+    class Bytes magicPacket(string mac) {
+        var address = WakeOnLan.parseMac(mac);
+        if (address == null) {
+            throw f"Invalid MAC address '{mac}' (expected six hex octets separated by ':' or '-')";
+        }
+        var packet = Bytes();
+        packet.reserve(102);
+        for (int i = 0; i < 6; i++) {
+            packet.push(0xFF);
+        }
+        for (int repeat = 0; repeat < 16; repeat++) {
+            packet.appendBytes(address);
+        }
+        return packet;
+    }
+
+    class bool send(string ipv4Address, int port, Bytes packet) {
+        if (ipv4Address.isEmpty() || port <= 0 || port > 65535 || packet.isEmpty()) {
+            return false;
+        }
+        var sent = fleetWolSendHexPacket(ipv4Address, port, packet.toHex());
+        return sent == packet.length;
+    }
+}

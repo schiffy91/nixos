@@ -44,6 +44,7 @@ in pkgs.stdenv.mkDerivation {
         util-linux
         coreutils
         git
+        openssh
         mkpasswd
         nix
       ])}

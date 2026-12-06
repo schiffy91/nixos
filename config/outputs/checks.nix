@@ -4,6 +4,7 @@ let
     inherit lib hosts publicHosts systems diskOperations homes;
   };
   mkSshTrustCheck = import ../../tests/checks/ssh_trust.nix { inherit lib hosts systems; };
+  mkFleetWakeCheck = import ../../tests/checks/fleet_wake.nix { inherit lib systems; };
   mkDiskoCheck = import ../../tests/checks/disko_contract.nix {
     inherit lib;
     inherit (diskOperations) mkDiskoSystem;
@@ -97,7 +98,7 @@ in lib.genAttrs hosts.systems (system:
       prebuiltHost = (lib.head systemHosts).module;
       touchHost = if touchHost == null then null else touchHost.module;
     };
-  in lib.listToAttrs (diskChecks ++ hostChecks ++ [ installerCheck (mkHostLayoutCheck { inherit pkgs; }) (mkSshTrustCheck { inherit pkgs; })
+  in lib.listToAttrs (diskChecks ++ hostChecks ++ [ installerCheck (mkHostLayoutCheck { inherit pkgs; }) (mkSshTrustCheck { inherit pkgs; }) (mkFleetWakeCheck { inherit pkgs; })
     {  # the tool is tested in its own repository; here its test holds this repository's job table against its workflow
       name = "ci-local";
       value = import "${inputs.ci-local}/tests/ci_local.nix" { inherit pkgs; table = ../../ci/local.json; workflow = ../../.github/workflows/checks.yml; jobs = [ "lint" "checks" ]; };
@@ -105,9 +106,11 @@ in lib.genAttrs hosts.systems (system:
     (mkEvaluationCheck { inherit pkgs; name = "app-settings"; expectations = expectations ../../tests/checks/app_settings.json; assertions = deckAssertions ++ storeAssertions ++ labAssertions pkgs; })
     (mkEvaluationCheck { inherit pkgs; name = "qemu-hosts"; expectations = qemuHostExpectations; }) ]) // unitChecks system)
 // lib.genAttrs (lib.unique (map (host: host.system) hosts.darwin)) (system:
-  lib.listToAttrs (map (host:
+  let pkgs = import inputs.nixpkgs-darwin { inherit system; config.allowUnfree = true; };
+  in lib.listToAttrs ((map (host:
     let username = systems.darwinConfigurations.${host.name}.config.settings.users.admin.username;
     in {
       name = "${host.name}-home";
       value = homes."${username}@${host.name}".activationPackage;
-    }) (lib.filter (host: host.system == system) hosts.darwin)))
+    }) (lib.filter (host: host.system == system) hosts.darwin))
+    ++ [ (mkFleetWakeCheck { inherit pkgs; }) ]))

@@ -11,6 +11,11 @@ in {
     ./users/ssh-agent-auth.nix
   ];
 
+  assertions = lib.optional (cfg.fleetKey != null && cfg.fleetKey != "") {
+    assertion = !(lib.elem cfg.fleetKey admin.authorizedKeys);
+    message = "settings.users.fleetKey must stay separate from settings.users.admin.authorizedKeys";
+  };
+
   settings.disk.immutability.persist.paths = [
     "${admin.homeDirectory}/Downloads"
     "${admin.homeDirectory}/.bash_history"
@@ -54,7 +59,9 @@ in {
       description = agent.publicName;
       extraGroups = agent.extraGroups;
       hashedPassword = "!";
-      openssh.authorizedKeys.keys = agent.authorizedKeys;
+      openssh.authorizedKeys.keys = lib.unique (
+        agent.authorizedKeys ++ lib.optional (cfg.fleetKey != null && cfg.fleetKey != "") cfg.fleetKey
+      );
     };
   };
 

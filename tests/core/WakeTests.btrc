@@ -1,0 +1,421 @@
+import Library.Core.Bytes;
+import Library.Net.Sockets;
+import Library.System.CLI;
+import Library.Testing;
+
+import ../../config/pkgs/utils/nixosctl/lib/fleet/WakeOnLan.btrc;
+import ../../config/pkgs/utils/nixosctl/lib/fleet/DeviceCatalog.btrc;
+import ../../config/pkgs/utils/nixosctl/lib/fleet/HostWake.btrc;
+
+class MockWakeTransport implements IWakeTransport {
+    public int sshAliveAtPoll;
+    public int initrdAliveAtPoll;
+    public string aliveAddress;
+    public bool wolResult;
+    public bool hookResult;
+    public bool unlockResult;
+
+    public int pollCount;
+    public int sleepCount;
+    public Vector<string> probedTargets;
+    public Vector<string> sentWolTargets;
+    public Vector<int> sentWolPorts;
+    public Vector<int> sentWolLengths;
+    public Vector<string> hookCommands;
+    public string hookEndpoint;
+    public string unlockedUser;
+    public string unlockedAddress;
+    public int unlockedPort;
+
+    public MockWakeTransport() {
+        self.sshAliveAtPoll = -1;
+        self.initrdAliveAtPoll = -1;
+        self.aliveAddress = "";
+        self.wolResult = true;
+        self.hookResult = true;
+        self.unlockResult = true;
+        self.pollCount = 0;
+        self.sleepCount = 0;
+        self.probedTargets = [];
+        self.sentWolTargets = [];
+        self.sentWolPorts = [];
+        self.sentWolLengths = [];
+        self.hookCommands = [];
+        self.hookEndpoint = "";
+        self.unlockedUser = "";
+        self.unlockedAddress = "";
+        self.unlockedPort = 0;
+    }
+
+    public bool tcpReachable(string address, int port, int timeoutMs) {
+        self.probedTargets.push(f"{address}:{port}");
+        bool matchAddress = self.aliveAddress.isEmpty() || self.aliveAddress == address;
+        if (!matchAddress) { return false; }
+        if (port == 22 && self.sshAliveAtPoll >= 0 && self.pollCount >= self.sshAliveAtPoll) {
+            return true;
+        }
+        if (port == 2222 && self.initrdAliveAtPoll >= 0 && self.pollCount >= self.initrdAliveAtPoll) {
+            return true;
+        }
+        return false;
+    }
+
+    public bool sendWol(string address, int port, Bytes packet) {
+        self.sentWolTargets.push(address);
+        self.sentWolPorts.push(port);
+        self.sentWolLengths.push(packet.length);
+        return self.wolResult;
+    }
+
+    public bool runPowerHook(Vector<string> command, string endpoint) {
+        for word in command {
+            self.hookCommands.push(word);
+        }
+        self.hookEndpoint = endpoint;
+        return self.hookResult;
+    }
+
+    public bool unlockSession(string adminUser, string address, int sshPort) {
+        self.unlockedUser = adminUser;
+        self.unlockedAddress = address;
+        self.unlockedPort = sshPort;
+        return self.unlockResult;
+    }
+
+    public void sleepMillis(int milliseconds) {
+        self.sleepCount++;
+        self.pollCount++;
+    }
+}
+
+string sampleDevicesToml() {
+    return """
+schema = 1
+local_host = "mbp21"
+
+[hosts.FRACTAL-NORTH]
+enabled = true
+tier = "owned"
+ssh_host = "FRACTAL-NORTH.local"
+ssh_user = "agent"
+admin_user = "alexanderschiffhauer"
+lan_ip = "192.168.50.67"
+mesh_ip = "10.77.0.1"
+ssh_port = 22
+initrd_ssh_port = 2222
+session_unlock = true
+
+[hosts.FRACTAL-NORTH.wake]
+wol_mac = "aa:bb:cc:dd:ee:ff"
+wol_broadcast = "192.168.50.255"
+wol_port = 9
+power_hook_kind = "none"
+power_hook_endpoint = ""
+power_hook_command = []
+
+[hosts.mbp21]
+enabled = true
+tier = "owned"
+ssh_host = "mbp21.local"
+ssh_user = "alexanderschiffhauer"
+admin_user = "alexanderschiffhauer"
+lan_ip = ""
+mesh_ip = "10.77.0.2"
+ssh_port = 22
+initrd_ssh_port = 0
+session_unlock = false
+
+[hosts.mbp21.wake]
+wol_mac = ""
+wol_broadcast = "192.168.50.255"
+wol_port = 9
+power_hook_kind = "smartplug"
+power_hook_endpoint = "http://plug.lan/mbp21"
+power_hook_command = ["smartplug-ctl", "power-on", "mbp21"]
+
+[hosts.STEAM-DECK-OLED]
+enabled = true
+tier = "owned"
+ssh_host = "STEAM-DECK-OLED.local"
+ssh_user = "agent"
+admin_user = "alexanderschiffhauer"
+lan_ip = "192.168.50.52"
+mesh_ip = ""
+ssh_port = 22
+initrd_ssh_port = 0
+session_unlock = false
+
+[hosts.STEAM-DECK-OLED.wake]
+wol_mac = ""
+wol_broadcast = "192.168.50.255"
+wol_port = 9
+power_hook_kind = "none"
+power_hook_endpoint = ""
+power_hook_command = []
+
+[hosts.hetzner-cax31]
+enabled = false
+tier = "hetzner"
+ssh_host = "hetzner-cax31"
+ssh_user = "agent"
+admin_user = "alexanderschiffhauer"
+lan_ip = ""
+mesh_ip = ""
+ssh_port = 22
+initrd_ssh_port = 0
+session_unlock = false
+
+[hosts.hetzner-cax31.wake]
+wol_mac = ""
+wol_broadcast = ""
+wol_port = 9
+power_hook_kind = "none"
+power_hook_endpoint = ""
+power_hook_command = []
+""";
+}
+
+void testWolMagicPacket() {
+    var packet = WakeOnLan.magicPacket("aa:bb:cc:dd:ee:ff");
+    Expect.intEq(packet.length, 102);
+    for (int i = 0; i < 6; i++) {
+        Expect.intEq(packet.get(i), 0xFF);
+    }
+    Vector<int> expectedMac = [0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF];
+    for (int repeat = 0; repeat < 16; repeat++) {
+        for (int octet = 0; octet < 6; octet++) {
+            Expect.intEq(packet.get(6 + repeat * 6 + octet), expectedMac.get(octet));
+        }
+    }
+
+    var hyphenPacket = WakeOnLan.magicPacket("AA-BB-CC-DD-EE-FF");
+    Expect.strEq(hyphenPacket.toHex(), packet.toHex());
+
+    for invalid in ["", "aa:bb:cc", "aa:bb:cc:dd:ee:gg", "aa:bb-cc:dd:ee:ff", "aa:bb:cc:dd:ee:ff:00", "not-a-mac"] {
+        Expect.isTrue(WakeOnLan.parseMac(invalid) == null);
+        bool threw = false;
+        try {
+            WakeOnLan.magicPacket(invalid);
+        } catch (string _) {
+            threw = true;
+        }
+        Expect.isTrue(threw);
+    }
+}
+
+void testDeviceCatalogParsing() {
+    var catalog = DeviceCatalog.parse(sampleDevicesToml(), "devices.toml");
+    Expect.strEq(catalog.localHost, "mbp21");
+    Expect.intEq(catalog.hostNames().length, 4);
+
+    var fractal = catalog.require("FRACTAL-NORTH");
+    Expect.isTrue(fractal.enabled);
+    Expect.strEq(fractal.sshHost, "FRACTAL-NORTH.local");
+    Expect.strEq(fractal.sshUser, "agent");
+    Expect.strEq(fractal.adminUser, "alexanderschiffhauer");
+    Expect.strEq(fractal.lanIp, "192.168.50.67");
+    Expect.strEq(fractal.meshIp, "10.77.0.1");
+    Expect.intEq(fractal.sshPort, 22);
+    Expect.intEq(fractal.initrdSshPort, 2222);
+    Expect.strEq(fractal.wolMac, "aa:bb:cc:dd:ee:ff");
+    Expect.strEq(fractal.wolBroadcast, "192.168.50.255");
+    Expect.intEq(fractal.wolPort, 9);
+    Expect.isTrue(fractal.sessionUnlock);
+
+    var addrs = fractal.candidateAddresses();
+    Expect.intEq(addrs.length, 3);
+    Expect.strEq(addrs.get(0), "FRACTAL-NORTH.local");
+    Expect.strEq(addrs.get(1), "192.168.50.67");
+    Expect.strEq(addrs.get(2), "10.77.0.1");
+
+    var targets = fractal.wolTargets();
+    Expect.intEq(targets.length, 2);
+    Expect.strEq(targets.get(0), "192.168.50.255");
+    Expect.strEq(targets.get(1), "192.168.50.67");
+
+    Expect.isTrue(catalog.find("fractal-north") != null);
+    Expect.isTrue(catalog.find("nonexistent") == null);
+
+    var mac = catalog.require("mbp21");
+    Expect.isTrue(mac.hasPowerHook());
+    Expect.strEq(mac.powerHookKind, "smartplug");
+    Expect.strEq(mac.powerHookEndpoint, "http://plug.lan/mbp21");
+    Expect.intEq(mac.powerHookCommand.length, 3);
+    Expect.isFalse(mac.sessionUnlock);
+
+    var tmp = TestDir("wake-catalog-");
+    tmp.writeFile("devices.toml", sampleDevicesToml());
+    var loaded = DeviceCatalog.load(tmp.join("devices.toml"));
+    Expect.isTrue(loaded.find("STEAM-DECK-OLED") != null);
+
+    bool missingHostsThrew = false;
+    try {
+        DeviceCatalog.parse("schema = 1\n", "empty.toml");
+    } catch (string _) {
+        missingHostsThrew = true;
+    }
+    Expect.isTrue(missingHostsThrew);
+}
+
+void testWakeStateMachine() {
+    var catalog = DeviceCatalog.parse(sampleDevicesToml(), "devices.toml");
+    var fractal = catalog.require("FRACTAL-NORTH");
+    var mac = catalog.require("mbp21");
+    var deck = catalog.require("STEAM-DECK-OLED");
+    var hetzner = catalog.require("hetzner-cax31");
+
+    // 1. Host already awake on port 22: no WoL packets sent.
+    var aliveTransport = MockWakeTransport();
+    aliveTransport.sshAliveAtPoll = 0;
+    aliveTransport.aliveAddress = "192.168.50.67";
+    var reqAlive = WakeRequest("FRACTAL-NORTH");
+    reqAlive.timeoutSeconds = 5;
+    reqAlive.intervalMs = 1000;
+    var aliveOutcome = HostWake(aliveTransport).wake(fractal, reqAlive);
+    Expect.isTrue(aliveOutcome.status == WAKE_ALREADY_AWAKE);
+    Expect.intEq(aliveOutcome.exitCode(), 0);
+    Expect.strEq(aliveOutcome.address, "192.168.50.67");
+    Expect.intEq(aliveTransport.sentWolTargets.length, 0);
+
+    // 2. Host asleep -> sends WoL to broadcast + unicast -> wakes on poll 2.
+    var wolTransport = MockWakeTransport();
+    wolTransport.sshAliveAtPoll = 2;
+    wolTransport.aliveAddress = "192.168.50.67";
+    var reqWol = WakeRequest("FRACTAL-NORTH");
+    reqWol.timeoutSeconds = 5;
+    reqWol.intervalMs = 1000;
+    var wolOutcome = HostWake(wolTransport).wake(fractal, reqWol);
+    Expect.isTrue(wolOutcome.status == WAKE_WOKEN);
+    Expect.intEq(wolOutcome.exitCode(), 0);
+    Expect.intEq(wolTransport.sentWolTargets.length, 2);
+    Expect.strEq(wolTransport.sentWolTargets.get(0), "192.168.50.255");
+    Expect.strEq(wolTransport.sentWolTargets.get(1), "192.168.50.67");
+    Expect.intEq(wolTransport.sentWolPorts.get(0), 9);
+    Expect.intEq(wolTransport.sentWolLengths.get(0), 102);
+    Expect.intEq(wolTransport.sleepCount, 2);
+
+    // 3. Host boots into initrd LUKS prompt (port 2222 open).
+    var initrdTransport = MockWakeTransport();
+    initrdTransport.initrdAliveAtPoll = 1;
+    initrdTransport.aliveAddress = "192.168.50.67";
+    var reqInitrd = WakeRequest("FRACTAL-NORTH");
+    reqInitrd.timeoutSeconds = 5;
+    reqInitrd.intervalMs = 1000;
+    var initrdOutcome = HostWake(initrdTransport).wake(fractal, reqInitrd);
+    Expect.isTrue(initrdOutcome.status == WAKE_INITRD_UNLOCK);
+    Expect.intEq(initrdOutcome.exitCode(), 2);
+    Expect.intEq(initrdOutcome.port, 2222);
+    Expect.isTrue(initrdOutcome.message.contains("ssh -p 2222 root@192.168.50.67"));
+
+    // 4. Timeout when host never answers.
+    var deadTransport = MockWakeTransport();
+    var reqTimeout = WakeRequest("FRACTAL-NORTH");
+    reqTimeout.timeoutSeconds = 3;
+    reqTimeout.intervalMs = 1000;
+    var timeoutOutcome = HostWake(deadTransport).wake(fractal, reqTimeout);
+    Expect.isTrue(timeoutOutcome.status == WAKE_TIMED_OUT);
+    Expect.intEq(timeoutOutcome.exitCode(), 1);
+    Expect.intEq(deadTransport.sleepCount, 3);
+
+    // 5. Power-hook dispatch when smartplug hook is configured.
+    var hookTransport = MockWakeTransport();
+    hookTransport.sshAliveAtPoll = 1;
+    hookTransport.aliveAddress = "mbp21.local";
+    var reqHook = WakeRequest("mbp21");
+    reqHook.timeoutSeconds = 4;
+    reqHook.intervalMs = 1000;
+    var hookOutcome = HostWake(hookTransport).wake(mac, reqHook);
+    Expect.isTrue(hookOutcome.status == WAKE_WOKEN);
+    Expect.isTrue(hookOutcome.ranPowerHook);
+    Expect.intEq(hookTransport.hookCommands.length, 3);
+    Expect.strEq(hookTransport.hookCommands.get(0), "smartplug-ctl");
+    Expect.strEq(hookTransport.hookEndpoint, "http://plug.lan/mbp21");
+
+    // 6. --unlock-session uses admin user on allowed hosts and refuses disallowed hosts.
+    var unlockTransport = MockWakeTransport();
+    unlockTransport.sshAliveAtPoll = 0;
+    unlockTransport.aliveAddress = "192.168.50.67";
+    var reqUnlock = WakeRequest("FRACTAL-NORTH");
+    reqUnlock.unlockSession = true;
+    var unlockOk = HostWake(unlockTransport).wake(fractal, reqUnlock);
+    Expect.isTrue(unlockOk.status == WAKE_ALREADY_AWAKE);
+    Expect.isTrue(unlockOk.unlockedSession);
+    Expect.strEq(unlockTransport.unlockedUser, "alexanderschiffhauer");
+    Expect.strEq(unlockTransport.unlockedAddress, "192.168.50.67");
+
+    var refuseTransport = MockWakeTransport();
+    refuseTransport.sshAliveAtPoll = 0;
+    refuseTransport.aliveAddress = "192.168.50.52";
+    var reqRefuse = WakeRequest("STEAM-DECK-OLED");
+    reqRefuse.unlockSession = true;
+    var refused = HostWake(refuseTransport).wake(deck, reqRefuse);
+    Expect.isTrue(refused.status == WAKE_FAILED);
+    Expect.strEq(refuseTransport.unlockedUser, "");
+
+    // 7. Disabled host, unconfigured wake, and dry-run.
+    var disabledOutcome = HostWake(MockWakeTransport()).wake(hetzner, WakeRequest("hetzner-cax31"));
+    Expect.isTrue(disabledOutcome.status == WAKE_FAILED);
+
+    var noWakeOutcome = HostWake(MockWakeTransport()).wake(deck, WakeRequest("STEAM-DECK-OLED"));
+    Expect.isTrue(noWakeOutcome.status == WAKE_FAILED);
+
+    var dryTransport = MockWakeTransport();
+    var reqDry = WakeRequest("FRACTAL-NORTH");
+    reqDry.dryRun = true;
+    var dryOutcome = HostWake(dryTransport).wake(fractal, reqDry);
+    Expect.isTrue(dryOutcome.status == WAKE_WOKEN);
+    Expect.intEq(dryTransport.sentWolTargets.length, 0);
+    Expect.isTrue(dryOutcome.message.contains("dry-run"));
+}
+
+void testLoopbackProbe() {
+    var listener = TCPListener.listen(IPv4Address.loopback(), 0);
+    int port = listener.port();
+    var transport = SystemWakeTransport();
+    Expect.isTrue(transport.tcpReachable("127.0.0.1", port, 1000));
+    listener.close();
+    Expect.isFalse(transport.tcpReachable("127.0.0.1", port, 200));
+}
+
+void testCliParsing() {
+    var parsed = WakeRequest.parse(CLIArgs.from([
+        "wake", "FRACTAL-NORTH", "--config", "/tmp/custom.toml",
+        "--timeout", "45", "--probe-timeout", "1500", "--interval", "500",
+        "--unlock-session", "--dry-run"
+    ]));
+    Expect.strEq(parsed.hostName, "FRACTAL-NORTH");
+    Expect.strEq(parsed.configPath, "/tmp/custom.toml");
+    Expect.intEq(parsed.timeoutSeconds, 45);
+    Expect.intEq(parsed.probeTimeoutMs, 1500);
+    Expect.intEq(parsed.intervalMs, 500);
+    Expect.isTrue(parsed.unlockSession);
+    Expect.isTrue(parsed.dryRun);
+
+    Vector<Vector<string>> badInvocations = [
+        ["wake"],
+        ["wake", "--unknown"],
+        ["wake", "FRACTAL-NORTH", "--timeout"],
+        ["wake", "FRACTAL-NORTH", "--timeout", "0"],
+        ["wake", "FRACTAL-NORTH", "--timeout", "abc"],
+        ["wake", "FRACTAL-NORTH", "extra"]
+    ];
+    for argv in badInvocations {
+        bool threw = false;
+        try {
+            WakeRequest.parse(CLIArgs.from(argv));
+        } catch (string _) {
+            threw = true;
+        }
+        Expect.isTrue(threw);
+    }
+}
+
+int main() {
+    testWolMagicPacket();
+    testDeviceCatalogParsing();
+    testWakeStateMachine();
+    testLoopbackProbe();
+    testCliParsing();
+    print("PASS: WoL magic packet, device catalog TOML, wake state machine, loopback probe, and CLI parsing");
+    return 0;
+}

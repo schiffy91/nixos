@@ -1,6 +1,6 @@
 { config, inputs, ... }:
 {
-  imports = [ ./security.nix ./ssh.nix inputs.home-manager-darwin.darwinModules.home-manager ];
+  imports = [ ./security.nix ./power.nix ./ssh.nix ../fleet/hosts.nix ../fleet/mesh.nix inputs.home-manager-darwin.darwinModules.home-manager ];
   nix.enable = config.settings.macos.nix.enable;
   nixpkgs.config.allowUnfree = true;
   programs.zsh.enable = config.settings.apps.dev.zsh.enable;

@@ -11,6 +11,7 @@ in {
     ./nixos/sleep/options.nix
     ./nixos/networking/options.nix
     ./nixos/fleet/options.nix
+    ./fleet/options.nix
     ./darwin/options.nix
   ];
   options = with lib.types; {

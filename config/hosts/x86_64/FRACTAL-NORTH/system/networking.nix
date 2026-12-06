@@ -3,6 +3,12 @@
     interfaces.${host.network.primaryInterface}.wakeOnLan.enable = true;
     networkmanager.unmanaged = map (mac: "mac:${mac}") host.network.unmanagedMacs;
   };
+  settings.boot.initrdSsh = {
+    enable = true;
+    port = 2222;
+    interface = host.network.primaryInterface;
+    kernelModules = [ "atlantic" ];
+  };
   settings.networking = {
     forwardAgentHosts = [ "STEAM-DECK-OLED" "STEAM-DECK-OLED.local" "192.168.50.52" ];
     lanSubnet = host.network.lanSubnet;
@@ -27,5 +33,28 @@
       RemainAfterExit = true;
       ExecStart = "${pkgs.ethtool}/bin/ethtool -K ${host.network.primaryInterface} tx-udp-segmentation off";
     };
+  };
+
+  # Confirm the onboard 10GbE NIC armed Wake-on-LAN (magic packet) after udev applies the .link file.
+  systemd.services.verify-wol = {
+    description = "Verify Wake-on-LAN (Wake-on: g) is active on ${host.network.primaryInterface}";
+    wantedBy = [ "sys-subsystem-net-devices-${host.network.primaryInterface}.device" ];
+    after = [ "network-pre.target" "systemd-udevd.service" "sys-subsystem-net-devices-${host.network.primaryInterface}.device" ];
+    bindsTo = [ "sys-subsystem-net-devices-${host.network.primaryInterface}.device" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      set -euo pipefail
+      mode=$(${pkgs.ethtool}/bin/ethtool ${host.network.primaryInterface} | ${pkgs.gnugrep}/bin/grep -E '^[[:space:]]*Wake-on:' | ${pkgs.coreutils}/bin/tr -d '[:space:]' || true)
+      case "$mode" in
+        *g*) echo "verify-wol: ${host.network.primaryInterface} reports $mode" ;;
+        *)
+          echo "verify-wol: ${host.network.primaryInterface} reports '$mode' (expected Wake-on: g); check BIOS APM settings" >&2
+          exit 1
+          ;;
+      esac
+    '';
   };
 }

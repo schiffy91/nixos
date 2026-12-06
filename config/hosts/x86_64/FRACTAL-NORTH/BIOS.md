@@ -18,6 +18,9 @@ Enter setup with `Del` at POST or `systemctl reboot --firmware-setup`.
 | TSME | Advanced → AMD CBS → UMC Common Options → DDR Options → DDR Security → TSME | `Enabled` | Transparent memory encryption; fwupd `Encrypted RAM`. Small (~1-3%) memory-latency cost. Leave `CPU Common Options → SMEE` on `Auto` |
 | Thunderbolt / USB4 Support | Advanced → AMD PBS → Thunderbolt / USB4 Support | `Enabled` | Pro Display XDR |
 | Thunderbolt / USB4 Security Level | Advanced → AMD PBS → Thunderbolt / USB4 Security Level | `No Security` (leave) | The board only offers `No Security` / `USB4 controller only`; the second may drop PCIe tunneling the XDR path needs. DMA protection comes from the OS IOMMU (see README) |
+| ErP Ready | Advanced → APM Configuration → ErP Ready | `Disabled` | Keeps 5VSB standby power to onboard 10GbE (`eno2`) in S5 so Wake-on-LAN can cold-boot from power-off |
+| Power On By PCI-E | Advanced → APM Configuration → Power On By PCI-E | `Enabled` | Lets a Wake-on-LAN magic packet on the Aquantia AQC113 (`eno2`) power the machine on from S5 |
+| Restore AC Power Loss | Advanced → APM Configuration → Restore AC Power Loss | `Power On` (optional) | Allows hard power-cycle cold boot through a smart plug when WoL or soft reset cannot recover the host |
 | BIOS Image Rollback Support | Tool → BIOS Image Rollback Support | `Disabled` (optional) | NIST SP 800-147 flash policy. ASUS already blocks rollback below 3702 |
 
 ## Curve Optimizer (Undervolt)
@@ -65,6 +68,7 @@ ASUS resets AMD CBS (and sometimes Secure Boot) to defaults on flash. On
    keyslot no longer unlocks.
 4. `fwupdmgr security` — compare with the expected report below.
 5. `cat /sys/bus/pci/drivers/ccp/*/tsme_status` — expect `1`.
+6. `systemctl status verify-wol.service` and `ethtool eno2 | grep Wake-on` — expect `Wake-on: g`.
 
 ## Expected `fwupdmgr security` Report
 

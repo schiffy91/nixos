@@ -54,7 +54,8 @@ UNIT_TESTS := \
 	recovery_mount:tests/recovery/MountTests.btrc \
 	secure_boot_archive:tests/secure-boot/ArchiveTests.btrc \
 	wow_lock:tests/gaming/wow/LockTests.btrc \
-	networking_rules:tests/networking/RulesTests.btrc
+	networking_rules:tests/networking/RulesTests.btrc \
+	wake:tests/core/WakeTests.btrc
 unit_name = $(firstword $(subst :, ,$(1)))
 unit_entry = $(lastword $(subst :, ,$(1)))
 UNIT_BINS := $(foreach t,$(UNIT_TESTS),$(BUILD_DIR)/$(call unit_name,$(t))_test)

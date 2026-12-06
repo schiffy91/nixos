@@ -18,6 +18,9 @@ exports = [
     "lib.core.NixosLog",
     "lib.core.NixosPaths",
     "lib.desktop.PowerManager",
+    "lib.fleet.DeviceCatalog",
+    "lib.fleet.HostWake",
+    "lib.fleet.WakeOnLan",
     "lib.hardware.SecureBootVerification"
 ]
 
@@ -90,3 +93,11 @@ release = "accountHashRelease"
 [native.bindings.copied-results.accountHashValue]
 kind = "string"
 owner = "account"
+
+[[native.bindings]]
+module = "lib.fleet.WakeOnLan"
+header = "lib/fleet/wol.h"
+language = "c"
+standard = "c11"
+symbols = ["fleetWolSendHexPacket"]
+read-only-borrows = ["fleetWolSendHexPacket.ipv4Address", "fleetWolSendHexPacket.hexPayload"]

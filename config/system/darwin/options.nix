@@ -14,6 +14,7 @@ in {
     settings.macos.screenLock.requirePassword = mkSetting bool true;
     settings.macos.screenLock.delay = mkSetting int 0;
     settings.macos.updates.automaticallyInstall = mkSetting bool true;
+    settings.macos.power.wakeOnLan = mkSetting bool false; # AC-power wake for network access (pmset -c womp 1)
     settings.macos.permissions = mkSetting attrs {};
   };
 }

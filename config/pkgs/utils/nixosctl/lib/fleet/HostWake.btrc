@@ -1,0 +1,347 @@
+import Library.Core.Bytes;
+import Library.Core.Time.Timer;
+import Library.Net.Sockets;
+import Library.System.CLI;
+import Library.System.Process;
+import ./DeviceCatalog.btrc;
+import ./WakeOnLan.btrc;
+
+enum WakeStatus {
+    WAKE_ALREADY_AWAKE,
+    WAKE_WOKEN,
+    WAKE_INITRD_UNLOCK,
+    WAKE_TIMED_OUT,
+    WAKE_FAILED
+};
+
+class WakeRequest {
+    public string hostName;
+    public string configPath;
+    public int timeoutSeconds;
+    public int probeTimeoutMs;
+    public int intervalMs;
+    public bool unlockSession;
+    public bool dryRun;
+
+    public WakeRequest(string hostName) {
+        self.hostName = hostName;
+        self.configPath = DeviceCatalog.defaultPath();
+        self.timeoutSeconds = 90;
+        self.probeTimeoutMs = 2000;
+        self.intervalMs = 2000;
+        self.unlockSession = false;
+        self.dryRun = false;
+    }
+
+    class int parsePositiveInt(string flag, string raw) {
+        if (raw.isEmpty() || !raw.isDigit()) {
+            throw f"nixosctl wake: {flag} requires a positive integer, got '{raw}'";
+        }
+        var value = Strings.toInt(raw);
+        if (value <= 0) {
+            throw f"nixosctl wake: {flag} requires a positive integer, got '{raw}'";
+        }
+        return value;
+    }
+
+    class WakeRequest parse(CLIArgs args) {
+        string hostName = "";
+        string configPath = DeviceCatalog.defaultPath();
+        int timeoutSeconds = 90;
+        int probeTimeoutMs = 2000;
+        int intervalMs = 2000;
+        bool unlockSession = false;
+        bool dryRun = false;
+
+        int index = 1;
+        while (index < args.length) {
+            var token = args.get(index);
+            if (token == "--unlock-session") {
+                unlockSession = true;
+                index++;
+                continue;
+            }
+            if (token == "--dry-run") {
+                dryRun = true;
+                index++;
+                continue;
+            }
+            if (token == "--config" || token == "--timeout" || token == "--probe-timeout" || token == "--interval") {
+                if (index + 1 >= args.length) {
+                    throw f"nixosctl wake: {token} requires a value";
+                }
+                var value = args.get(index + 1);
+                if (token == "--config") { configPath = value; }
+                else if (token == "--timeout") { timeoutSeconds = WakeRequest.parsePositiveInt(token, value); }
+                else if (token == "--probe-timeout") { probeTimeoutMs = WakeRequest.parsePositiveInt(token, value); }
+                else if (token == "--interval") { intervalMs = WakeRequest.parsePositiveInt(token, value); }
+                index += 2;
+                continue;
+            }
+            if (token.startsWith("-")) {
+                throw f"nixosctl wake: unknown option '{token}'";
+            }
+            if (!hostName.isEmpty()) {
+                throw f"nixosctl wake: unexpected extra argument '{token}'";
+            }
+            hostName = token;
+            index++;
+        }
+
+        if (hostName.isEmpty()) {
+            throw "Usage: nixosctl wake <host> [--config <path>] [--timeout <seconds>] [--probe-timeout <ms>] [--interval <ms>] [--unlock-session] [--dry-run]";
+        }
+
+        var request = WakeRequest(hostName);
+        request.configPath = configPath;
+        request.timeoutSeconds = timeoutSeconds;
+        request.probeTimeoutMs = probeTimeoutMs;
+        request.intervalMs = intervalMs;
+        request.unlockSession = unlockSession;
+        request.dryRun = dryRun;
+        return request;
+    }
+}
+
+class WakeOutcome {
+    public WakeStatus status;
+    public string hostName;
+    public string address;
+    public int port;
+    public Vector<string> wolTargets;
+    public bool ranPowerHook;
+    public bool unlockedSession;
+    public string message;
+
+    public WakeOutcome(WakeStatus status, string hostName, string message) {
+        self.status = status;
+        self.hostName = hostName;
+        self.address = "";
+        self.port = 0;
+        self.wolTargets = [];
+        self.ranPowerHook = false;
+        self.unlockedSession = false;
+        self.message = message;
+    }
+
+    public int exitCode() {
+        if (self.status == WAKE_ALREADY_AWAKE || self.status == WAKE_WOKEN) { return 0; }
+        if (self.status == WAKE_INITRD_UNLOCK) { return 2; }
+        return 1;
+    }
+}
+
+interface IWakeTransport {
+    bool tcpReachable(string address, int port, int timeoutMs);
+    bool sendWol(string address, int port, Bytes packet);
+    bool runPowerHook(Vector<string> command, string endpoint);
+    bool unlockSession(string adminUser, string address, int sshPort);
+    void sleepMillis(int milliseconds);
+}
+
+class SystemWakeTransport implements IWakeTransport {
+    public SystemWakeTransport() {}
+
+    public bool tcpReachable(string address, int port, int timeoutMs) {
+        try {
+            IPv4Address? ip = IPv4Address.parse(address);
+            if (ip != null) {
+                var stream = TCPStream.connect(ip, port, timeoutMs);
+                stream.close();
+                return true;
+            }
+            var stream = TCPStream.connectHost(address, port, timeoutMs);
+            stream.close();
+            return true;
+        } catch (string _) {
+            return false;
+        }
+    }
+
+    public bool sendWol(string address, int port, Bytes packet) {
+        return WakeOnLan.send(address, port, packet);
+    }
+
+    public bool runPowerHook(Vector<string> command, string endpoint) {
+        if (command.isEmpty()) { return false; }
+        Vector<string> arguments = [];
+        for (int i = 1; i < command.length; i++) {
+            arguments.push(command.get(i));
+        }
+        Vector<string> env = [];
+        if (!endpoint.isEmpty()) {
+            env.push(f"FLEET_POWER_ENDPOINT={endpoint}");
+        }
+        return ChildProcess.run(command.get(0), arguments, environment=env,
+            stdout=COMMAND_OUTPUT_STREAM, stderr=COMMAND_OUTPUT_STREAM).ok();
+    }
+
+    public bool unlockSession(string adminUser, string address, int sshPort) {
+        Vector<string> arguments = [
+            "-A",
+            "-p", f"{sshPort}",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=5",
+            f"{adminUser}@{address}",
+            "sudo", "loginctl", "unlock-sessions"
+        ];
+        return ChildProcess.run("ssh", arguments,
+            stdout=COMMAND_OUTPUT_STREAM, stderr=COMMAND_OUTPUT_STREAM).ok();
+    }
+
+    public void sleepMillis(int milliseconds) {
+        if (milliseconds > 0) {
+            Timer.sleepMillis(milliseconds);
+        }
+    }
+}
+
+class HostWake {
+    private IWakeTransport transport;
+
+    public HostWake(IWakeTransport transport) {
+        self.transport = transport;
+    }
+
+    private string? probePort(Vector<string> addresses, int port, int timeoutMs) {
+        if (port <= 0) { return null; }
+        for address in addresses {
+            if (self.transport.tcpReachable(address, port, timeoutMs)) {
+                return address;
+            }
+        }
+        return null;
+    }
+
+    private WakeOutcome finishAwake(FleetHost host, WakeRequest request, WakeStatus status, string address, Vector<string> wolTargets, bool ranPowerHook) {
+        if (request.unlockSession) {
+            if (!host.sessionUnlock) {
+                return WakeOutcome(WAKE_FAILED, host.name,
+                    f"{host.name} does not permit remote session unlock (disabled in devices.toml; macOS and Steam Deck Gaming Mode stay console-only).");
+            }
+            if (!request.dryRun && !self.transport.unlockSession(host.adminUser, address, host.sshPort)) {
+                return WakeOutcome(WAKE_FAILED, host.name,
+                    f"{host.name} is reachable at {address}:{host.sshPort}, but unlocking the desktop session via admin SSH failed.");
+            }
+        }
+        var label = status == WAKE_ALREADY_AWAKE ? "already awake" : "awake";
+        var unlockNote = request.unlockSession ? (request.dryRun ? " (dry-run: would unlock session)" : " (desktop session unlocked)") : "";
+        var outcome = WakeOutcome(status, host.name, f"{host.name} is {label} at {address}:{host.sshPort}{unlockNote}");
+        outcome.address = address;
+        outcome.port = host.sshPort;
+        outcome.wolTargets = wolTargets;
+        outcome.ranPowerHook = ranPowerHook;
+        outcome.unlockedSession = request.unlockSession && !request.dryRun;
+        return outcome;
+    }
+
+    private WakeOutcome initrdOutcome(FleetHost host, string address, Vector<string> wolTargets, bool ranPowerHook) {
+        var outcome = WakeOutcome(WAKE_INITRD_UNLOCK, host.name,
+            f"{host.name} is waiting for initrd LUKS unlock at {address}:{host.initrdSshPort}. Unlock interactively with: ssh -p {host.initrdSshPort} root@{address}");
+        outcome.address = address;
+        outcome.port = host.initrdSshPort;
+        outcome.wolTargets = wolTargets;
+        outcome.ranPowerHook = ranPowerHook;
+        return outcome;
+    }
+
+    public WakeOutcome wake(FleetHost host, WakeRequest request) {
+        if (!host.enabled) {
+            return WakeOutcome(WAKE_FAILED, host.name,
+                f"{host.name} is disabled in {request.configPath}; enable it in settings.fleet.hosts before waking.");
+        }
+        var addresses = host.candidateAddresses();
+        if (addresses.isEmpty()) {
+            return WakeOutcome(WAKE_FAILED, host.name,
+                f"{host.name} has no ssh_host, lan_ip, or mesh_ip in {request.configPath}.");
+        }
+
+        string? alive = self.probePort(addresses, host.sshPort, request.probeTimeoutMs);
+        if (alive != null) {
+            return self.finishAwake(host, request, WAKE_ALREADY_AWAKE, alive, [], false);
+        }
+
+        string? initrdNow = self.probePort(addresses, host.initrdSshPort, request.probeTimeoutMs);
+        if (initrdNow != null) {
+            return self.initrdOutcome(host, initrdNow, [], false);
+        }
+
+        var wolTargets = host.wolTargets();
+        bool hasWol = !host.wolMac.isEmpty() && !wolTargets.isEmpty();
+        bool hasHook = host.hasPowerHook();
+        if (!hasWol && !hasHook) {
+            return WakeOutcome(WAKE_FAILED, host.name,
+                f"{host.name} is unreachable on {addresses.join(", ")} and has neither wake.wol_mac nor a power hook configured.");
+        }
+
+        Vector<string> sentTargets = [];
+        bool ranHook = false;
+
+        if (request.dryRun) {
+            Vector<string> actions = [];
+            if (hasWol) {
+                WakeOnLan.magicPacket(host.wolMac);
+                actions.push(f"WoL ({host.wolMac}) -> {wolTargets.join(", ")}:{host.wolPort}");
+            }
+            if (hasHook) {
+                actions.push(f"power hook ({host.powerHookKind})");
+            }
+            var dry = WakeOutcome(WAKE_WOKEN, host.name, f"dry-run: would wake {host.name} via {actions.join(" + ")}");
+            dry.wolTargets = hasWol ? wolTargets : [];
+            dry.ranPowerHook = hasHook;
+            return dry;
+        }
+
+        if (hasWol) {
+            var packet = WakeOnLan.magicPacket(host.wolMac);
+            for target in wolTargets {
+                if (self.transport.sendWol(target, host.wolPort, packet)) {
+                    sentTargets.push(target);
+                }
+            }
+        }
+
+        if (hasHook) {
+            ranHook = self.transport.runPowerHook(host.powerHookCommand, host.powerHookEndpoint);
+            if (!ranHook && sentTargets.isEmpty()) {
+                return WakeOutcome(WAKE_FAILED, host.name,
+                    f"{host.name}: {host.powerHookKind} power hook failed and no WoL packet was delivered.");
+            }
+        }
+
+        if (sentTargets.isEmpty() && !ranHook) {
+            return WakeOutcome(WAKE_FAILED, host.name,
+                f"{host.name}: failed to send WoL magic packet to {wolTargets.join(", ")}:{host.wolPort}.");
+        }
+
+        int stepMs = request.intervalMs > 0 ? request.intervalMs : 1000;
+        int totalMs = request.timeoutSeconds * 1000;
+        int maxPolls = (totalMs + stepMs - 1) / stepMs;
+        if (maxPolls < 1) { maxPolls = 1; }
+        long long deadline = MonotonicClock.deadlineAfter((long long)totalMs);
+
+        for (int attempt = 0; attempt < maxPolls; attempt++) {
+            self.transport.sleepMillis(stepMs);
+
+            string? ready = self.probePort(addresses, host.sshPort, request.probeTimeoutMs);
+            if (ready != null) {
+                return self.finishAwake(host, request, WAKE_WOKEN, ready, sentTargets, ranHook);
+            }
+
+            string? initrdReady = self.probePort(addresses, host.initrdSshPort, request.probeTimeoutMs);
+            if (initrdReady != null) {
+                return self.initrdOutcome(host, initrdReady, sentTargets, ranHook);
+            }
+
+            if (!MonotonicClock.before(deadline)) {
+                break;
+            }
+        }
+
+        var timedOut = WakeOutcome(WAKE_TIMED_OUT, host.name,
+            f"Timed out after {request.timeoutSeconds}s waiting for {host.name} on {addresses.join(", ")} (port {host.sshPort}).");
+        timedOut.wolTargets = sentTargets;
+        timedOut.ranPowerHook = ranHook;
+        return timedOut;
+    }
+}

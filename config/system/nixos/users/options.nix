@@ -18,6 +18,7 @@ in {
     settings.users.admin.extraGroups = mkSetting (listOf str) [ "wheel" "networkmanager" ];
     settings.users.admin.homeManager.enable = mkSetting bool true;
     settings.users.mutable = mkSetting bool false;
+    settings.users.fleetKey = mkSetting (nullOr str) null; # optional unattended fleet automation SSH public key, authorized ONLY on the unprivileged agent account
     settings.users.agent.enable = mkSetting bool true;
     settings.users.agent.username = mkSetting str "agent";
     settings.users.agent.publicName = mkSetting str "Agent";
