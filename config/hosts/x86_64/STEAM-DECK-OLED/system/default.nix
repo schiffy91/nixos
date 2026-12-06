@@ -23,9 +23,15 @@ in {
   # on the order the drivers loaded (hwmon6 here). Without the limit it takes
   # a battery resting at 80% on the charger for a slow charger, and Steam warns
   # about one every time the charge dips.
+  #
+  # galileo-mura-setup skips Valve's SDC-only mura calibration on BOE panels
+  # and exits 1, leaving galileo-mura-setup.service failed in the user manager
+  # after every boot and switch. Exit 0 on a known non-SDC panel while still
+  # failing if the extractor did not report a manufacturer.
   nixpkgs.overlays = lib.mkAfter [ (final: previous: {
     jovianPackages = previous.jovianPackages.overrideScope (self: super: {
       vpower = super.vpower.overrideAttrs (old: { patches = (old.patches or []) ++ [ ./vpower-charge-limit.patch ]; });
+      galileo-mura = super.galileo-mura.overrideAttrs (old: { patches = (old.patches or []) ++ [ ./galileo-mura-non-sdc.patch ]; });
     });
   }) ];
 

@@ -1,0 +1,19 @@
+--- a/galileo-mura-setup
++++ b/galileo-mura-setup
+@@ -20,9 +20,15 @@
+ mkdir -p "$mura_base_path"
+ 
++if [ -z "$manufacturer" ]; then
++  echo "[galileo-mura] Failed to determine display manufacturer."
++  cleanup_fail
++  exit 1
++fi
++
+ if [ "$manufacturer" != "SDC" ]; then
+   echo "[galileo-mura] Not using mura correction for this unit as it is not SDC."
+   cleanup_fail
+-  exit 1
++  exit 0
+ fi
+ 
+ if galileo-mura-download "$display_serial" "$deck_serial" "$mura_base_path"; then

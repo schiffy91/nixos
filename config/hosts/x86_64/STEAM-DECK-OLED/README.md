@@ -119,8 +119,9 @@ booted the Deck, unlocked the disk and mounted the installed system under
 `/mnt`. Physical firmware key removal has not been exercised
 ([issue 16](https://github.com/schiffy91/nixos/issues/16)).
 
-The non-SDC panel skips Valve's SDC-only mura calibration; its helper reports
-that deliberate skip as a failed user service ([issue 13](https://github.com/schiffy91/nixos/issues/13)).
+The non-SDC (BOE) panel skips Valve's SDC-only mura calibration; `galileo-mura`
+is patched so that deliberate skip exits cleanly instead of leaving
+`galileo-mura-setup.service` failed.
 
 The recovery console and installer use Buffyboard; the installed LUKS prompt
 uses Plymouth's keyboard. Their shared touch-console module loads `uinput`,

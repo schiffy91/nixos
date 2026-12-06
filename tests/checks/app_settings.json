@@ -43,6 +43,7 @@
   {"attr": "nixosConfigurations.STEAM-DECK-OLED-Standard-Boot.config.services.sunshine.settings.output_name", "expect": "Virtual-sunshine-vmon"},
   {"attr": "nixosConfigurations.STEAM-DECK-OLED-Standard-Boot.config.services.mullvad-vpn.gui.enable", "expect": "true"},
   {"attr": "nixosConfigurations.STEAM-DECK-OLED-Standard-Boot.config.programs.zsh.enable", "expect": "true"},
+  {"attr": "nixosConfigurations.STEAM-DECK-OLED-Standard-Boot.pkgs.jovianPackages.galileo-mura.patches", "expect": "galileo-mura-non-sdc.patch"},
   {"attr": "nixosConfigurations.VM-DEVELOPER-Standard-Boot.config.settings.desktop.enable", "expect": "true"},
   {"attr": "nixosConfigurations.VM-DEVELOPER-Standard-Boot.config.settings.apps.dev.enable", "expect": "true"},
   {"attr": "nixosConfigurations.VM-DEVELOPER-Standard-Boot.config.settings.apps.gaming.enable", "expect": "false"},
