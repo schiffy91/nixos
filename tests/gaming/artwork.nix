@@ -7,7 +7,7 @@ let
   }) artwork);
   tests = (inputs.btrc.lib.buildPackageWith {
     inherit pkgs;
-    btrcpy = import ../lib/image-compiler.nix { inherit pkgs inputs; };
+    btrcpy = inputs.btrc.packages.${pkgs.stdenv.buildPlatform.system}.btrcpy;
     btrc-native-plan = null;
   }) {
     name = "gaming-artwork-tests";

@@ -13,7 +13,7 @@ in {
     gaming.deckpad.enable = true;  # attaches the Deck's controller whenever the Deck offers it
     utils.packages = with pkgs; [
       tcpdump ethtool pciutils usbutils sbctl fwupd mesa-demos
-      vulkan-tools vdpauinfo libva-utils nvtopPackages.full
+      vulkan-tools vdpauinfo libva-utils nvtop
     ];
     utils.desktop.enable = true;
     utils.drive.push = true;  # ~/Drive is the Drive client's; changes on the Drive are announced, not waited for

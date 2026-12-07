@@ -178,10 +178,6 @@ $(NIXOSCTL_C_OUT): $(call made_from,nixosctl) $(STDLIB_MANIFEST) $(BTRC_STAMP) |
 	$(BTRC) $(TRANSPILER_FLAGS) "$(CURDIR)/$(NIXOSCTL_ENTRY)" -o "$(CURDIR)/$(NIXOSCTL_C_OUT)"
 	@touch "$@"  # the compiler keeps an unchanged output's time, which would leave it stale for good
 
-	@touch "$@"
-
-# Library.Tray's Linux provider binds libdbus, so its typed header import
-# needs pkg-config at transpile time and dbus-1 at link time.
 $(TRAY_C_OUT): $(call made_from,nixosctl-tray) flake.lock $(BTRC_STAMP) | dirs
 	$(BTRC) --strict-imports "$(CURDIR)/$(TRAY_ENTRY)" -o "$(CURDIR)/$(TRAY_C_OUT)"
 	@touch "$@"

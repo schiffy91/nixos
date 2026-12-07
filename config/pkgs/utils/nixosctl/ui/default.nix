@@ -2,8 +2,7 @@
 let
   inherit (inputs.btrc.packages.${pkgs.stdenv.hostPlatform.system}) btrcpy;
   nixosctlBin = import ../package.nix {
-    inherit pkgs lib inputs;
-    btrcpy = inputs.btrc.packages.${pkgs.stdenv.hostPlatform.system}.btrcpy;
+    inherit pkgs lib inputs btrcpy;
     inherit (config.settings.apps.utils.nixosctl) configPath;
   };
   nixosctlTrayBin = pkgs.stdenv.mkDerivation {
@@ -12,15 +11,14 @@ let
       root = ../../../../..;
       fileset = lib.fileset.unions [ ./Main.btrc (import ../library.nix { inherit lib; }) ];
     };
-    nativeBuildInputs = [ btrcpy pkgs.pkg-config pkgs.makeWrapper ];
-    buildInputs = [ pkgs.dbus ];  # Library.Tray binds libdbus-1 for its Linux provider
+    nativeBuildInputs = [ btrcpy pkgs.makeWrapper ];
     dontConfigure = true;
     buildPhase = ''
       export BTRC_CACHE_DIR="$TMPDIR/btrc-cache"
-    export BTRC_STATE_DIR="$TMPDIR/btrc-state"
-    export BTRC_PKG_CACHE="$TMPDIR/btrc-pkgs"
+      export BTRC_STATE_DIR="$TMPDIR/btrc-state"
+      export BTRC_PKG_CACHE="$TMPDIR/btrc-pkgs"
       btrcpy --strict-imports config/pkgs/utils/nixosctl/ui/Main.btrc -o nixosctl-tray.c
-      $CC -std=c11 -O2 nixosctl-tray.c $(pkg-config --cflags --libs dbus-1) -lm -lpthread -o nixosctl-tray
+      $CC -std=c11 -O2 nixosctl-tray.c -lm -lpthread -o nixosctl-tray
     '';
     installPhase = ''
       mkdir -p $out/bin

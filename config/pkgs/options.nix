@@ -1,4 +1,4 @@
-{ lib, config, pkgs, ... }:
+{ lib, ... }:
 let
   mkSetting = type: defaultValue: lib.mkOption { inherit type; default = defaultValue; };
 in {

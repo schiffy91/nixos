@@ -4,11 +4,9 @@ let
   systemModuleFiles = [ ../system/nixos ../pkgs ../pkgs/de/kde ];
   # A system from any host module, registered or not: the VM tests write theirs at run time.
   systemWith = { system, target, module, modules ? systemModuleFiles }:
-    let
-      pkgs-unstable = import inputs.nixpkgs-unstable { inherit system; config.allowUnfree = true; };
-    in lib.nixosSystem {
+    lib.nixosSystem {
       inherit system;
-      specialArgs = { inherit self inputs pkgs-unstable; };
+      specialArgs = { inherit self inputs; };
       modules = [
         ../settings.nix
         module

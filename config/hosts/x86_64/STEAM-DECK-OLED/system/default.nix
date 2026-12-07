@@ -28,8 +28,8 @@ in {
   # and exits 1, leaving galileo-mura-setup.service failed in the user manager
   # after every boot and switch. Exit 0 on a known non-SDC panel while still
   # failing if the extractor did not report a manufacturer.
-  nixpkgs.overlays = lib.mkAfter [ (final: previous: {
-    jovianPackages = previous.jovianPackages.overrideScope (self: super: {
+  nixpkgs.overlays = lib.mkAfter [ (_: previous: {
+    jovianPackages = previous.jovianPackages.overrideScope (_: super: {
       vpower = super.vpower.overrideAttrs (old: { patches = (old.patches or []) ++ [ ./vpower-charge-limit.patch ]; });
       galileo-mura = super.galileo-mura.overrideAttrs (old: { patches = (old.patches or []) ++ [ ./galileo-mura-non-sdc.patch ]; });
     });

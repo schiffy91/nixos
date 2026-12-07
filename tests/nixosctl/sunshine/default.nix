@@ -15,7 +15,7 @@ let
 in (import ../../lib/vm-test.nix { inherit pkgs inputs; }) {
   name = "sunshine-credentials";
   node.pkgsReadOnly = false;
-  nodes.machine = { config, lib, pkgs, ... }: {
+  nodes.machine = { lib, pkgs, ... }: {
     _module.args.inputs = inputs;
     imports = [
       (inputs.nixpkgs + "/nixos/tests/common/x11.nix")

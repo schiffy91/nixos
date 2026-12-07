@@ -8,7 +8,7 @@ in (import ../../lib/vm-test.nix { inherit pkgs inputs; }) {
   name = "sleep-gamescope-native-control";
   graphical = true;
   inherit settings;
-  nodes.machine = { config, pkgs, lib, ... }: {
+  nodes.machine = { pkgs, lib, ... }: {
     _module.args.inputs = inputs;
     imports = [ inputs.jovian.nixosModules.default ../../../config/settings.nix
       ../../../config/system/nixos/boot/touch-keyboard.nix ../../../config/system/nixos/sleep.nix ];

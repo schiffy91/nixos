@@ -62,8 +62,7 @@ warnings remain visible in `build/lint/`.
 Editor settings live in `.vscode/` and use the pinned BTRC and Nix language
 servers. The Nix server has a narrow upstream fix for flake builtins, with a
 regression test that still rejects misspelled builtins.
-The pinned BTRC compiler and language server authenticate stdlib origins
-natively without out-of-tree patches in `config/pkgs/dev/btrc/compat.nix`.
+The pinned BTRC compiler and language server authenticate stdlib origins natively.
 Editor protocol tests accept the real `Library.Core.Bytes` and reject a
 user-defined substitute.
 

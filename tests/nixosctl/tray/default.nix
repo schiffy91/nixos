@@ -3,7 +3,7 @@ let
   pkgs = import inputs.nixpkgs { inherit system; };
 in (import ../../lib/vm-test.nix { inherit pkgs inputs; }) {
   name = "nixosctl-tray";
-  nodes.machine = { pkgs, lib, ... }: {
+  nodes.machine = { ... }: {
     _module.args.inputs = inputs;
     imports = [ ../../../config/settings.nix ../../../config/pkgs/utils/nixosctl/ui ../../../config/system/nixos/storage.nix ];
     settings.users.admin.username = "observer";

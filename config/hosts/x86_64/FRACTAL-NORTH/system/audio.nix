@@ -1,4 +1,4 @@
-{ config, host, pkgs, ... }: {
+{ config, host, ... }: {
   ##### Rocksmith / Quad Cortex #####
   users.users.${config.settings.users.admin.username}.extraGroups = [ "audio" "rtkit" "pipewire" ];
   security.pam.loginLimits = [

@@ -1,7 +1,6 @@
 { config, pkgs, lib, inputs, ... }:
 let
   settings = config.settings.apps.gaming.semu;
-  home = config.settings.users.admin.homeDirectory;
   packages = inputs.semu.packages.${pkgs.stdenv.hostPlatform.system};
   semu = packages.semu;
   # the bundle is SEMU_ASSET_ROOT, so its bin/ and share/ are every emulator's own

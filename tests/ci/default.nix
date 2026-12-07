@@ -21,10 +21,7 @@ let
     };
   };
   nixd = pkgs.callPackage ../../config/pkgs/dev/nixd/package.nix {};
-  inherit (import ../../config/pkgs/dev/btrc/compat.nix {
-    inherit pkgs;
-    packages = btrcFlake.packages.${system};
-  }) btrc-lsp;
+  inherit (btrcFlake.packages.${system}) btrc-lsp;
 in pkgs.runCommand "ci-contract-check" { nativeBuildInputs = [ pkgs.coreutils ]; } ''
   ${programs}/bin/frames-test
   ${programs}/bin/pipes-test

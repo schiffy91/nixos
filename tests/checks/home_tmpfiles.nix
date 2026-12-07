@@ -19,7 +19,6 @@ let
       homes = lib.mapAttrsToList (_: user: user.home)
         (lib.filterAttrs (_: user: user.isNormalUser or false) config.users.users);
       rules = config.systemd.tmpfiles.rules;
-      declared = map pathOf rules;
       directoryRules = map pathOf (lib.filter (rule: typeOf rule == "d") rules);
       checkRule = rule:
         let
@@ -31,7 +30,7 @@ let
       scripts = config.system.activationScripts;
       text = name: let script = scripts.${name}; in if builtins.isString script then script else script.text or "";
       bare = name: lib.filter (line: lib.hasInfix "install -d" line && lib.any (home: lib.hasInfix "${home}/" line) homes) (lib.splitString "\n" (text name));
-      checkScript = name: map (line: "${entry.name}: activation step ${name} makes a folder in a home with install -d, which leaves the folders above it to root; use user_folder")
+      checkScript = name: map (_: "${entry.name}: activation step ${name} makes a folder in a home with install -d, which leaves the folders above it to root; use user_folder")
         (bare name);
     in lib.concatMap checkRule rules ++ lib.concatMap checkScript (lib.attrNames scripts);
   failures = lib.unique (lib.concatMap offenders configurations);

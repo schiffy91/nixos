@@ -1,10 +1,10 @@
-{ config, inputs, lib, pkgs, pkgs-unstable, ... }:
+{ config, inputs, lib, pkgs, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
   user = config.settings.users.admin.username;
   btrc = inputs.btrc.packages.${system};
   inherit (btrc) btrc-lsp;
-in lib.mkIf (config.settings.apps.dev.vscode.enable) {
+in lib.mkIf config.settings.apps.dev.vscode.enable {
   settings.disk.immutability.persist.paths = [
     "${config.settings.users.admin.homeDirectory}/.config/Code"
     "${config.settings.users.admin.homeDirectory}/.vscode"
@@ -13,7 +13,7 @@ in lib.mkIf (config.settings.apps.dev.vscode.enable) {
     home.packages = [ btrc-lsp ];
     programs.vscode = {
       enable = true;
-      package = pkgs-unstable.vscode;
+      package = pkgs.vscode;
       mutableExtensionsDir = true;
       profiles.default.extensions = [ btrc.btrc-vscode-extension ];
     };

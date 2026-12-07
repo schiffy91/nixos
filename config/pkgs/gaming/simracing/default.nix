@@ -1,4 +1,4 @@
-{ config, inputs, lib, pkgs, ... }:
+{ config, inputs, lib, ... }:
 let
   enabled = config.settings.apps.gaming.simracing.enable;
 in {

@@ -26,7 +26,7 @@ let
       "${inputs.nixpkgs}/nixos/modules/profiles/minimal.nix"
       "${inputs.nixpkgs}/nixos/modules/profiles/installation-device.nix"
       "${inputs.nixpkgs}/nixos/modules/installer/netboot/netboot.nix"
-      ({ config, lib, pkgs, ... }: {
+      ({ config, lib, ... }: {
         networking.hostName = "nixos-recovery";
         services.buffyboard.enable = touchKeyboard;  # recovery is a console too
 

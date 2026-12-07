@@ -7,7 +7,7 @@ let
   '';
 in (import ../../lib/vm-test.nix { inherit pkgs inputs; }) {
   name = "recovery-touch-keyboard";
-  nodes.machine = { pkgs, ... }: {
+  nodes.machine = { ... }: {
     imports = [ ../../../config/system/nixos/images/touch-console.nix ];
     services.buffyboard.enable = true;
     services.getty.autologinUser = "root";

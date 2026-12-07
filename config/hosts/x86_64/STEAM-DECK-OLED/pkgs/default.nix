@@ -1,7 +1,5 @@
-{ config, pkgs, host, ... }:
-let
-  user = config.settings.users.admin.username;
-in {
+{ pkgs, ... }:
+{
   settings.apps = {
     gaming.packages = with pkgs; [ protonup-qt ];
     gaming.moonlight.enable = true;

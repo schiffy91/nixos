@@ -12,7 +12,7 @@ let
   repository = builtins.path {
     path = self;
     name = "nixos-repository";
-    filter = path: type: baseNameOf path != "README.md" && baseNameOf path != ".github";
+    filter = path: _: baseNameOf path != "README.md" && baseNameOf path != ".github";
   };
 
   installerSystem = lib.nixosSystem {

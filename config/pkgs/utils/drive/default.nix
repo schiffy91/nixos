@@ -5,7 +5,7 @@ let settings = config.settings.apps.utils.drive;
 in {
   imports = [ inputs.drive.nixosModules.default ];
   services.drive = {
-    inherit (settings) enable mountPoint store pinned placements placementDevices cacheBytes freeFloorBytes readers ignore quietSeconds followSeconds push tray api;
+    inherit (settings) enable mountPoint store pinned placements placementDevices cacheBytes freeFloorBytes trashDays readers ignore quietSeconds followSeconds push tray api;
     user = config.settings.users.admin.username;
     group = "users";  # the store's directory keeps the group it was made with
   };
