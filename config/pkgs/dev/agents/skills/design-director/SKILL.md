@@ -11,6 +11,9 @@ Never let the engineer who built a UI grade their own homework off a single stat
 
 ## Closed-Loop Operating Model
 
+**HARD SAFETY RULE (Zero Global Desktop Input):**
+NEVER use global OS mouse/keyboard injection (`CGEventPost`, `Quartz.CGEvent*`, `osascript` keystroke/click, `xdotool` on the live desktop, or `AXUIElementPerformAction` on desktop coordinates) to drive UI probes. Global HID injection can leak clicks and keystrokes into the user's browser or other open apps whenever focus changes. Every interaction probe, drag benchmark, shortcut test, and screenshot capture MUST run **100% in-process and window-isolated** inside the target app (dispatching events directly to the app's own views/controllers or `NSWindow`, and capturing only that app's own window via `GUI.capture()` or off-screen rendering) without ever moving the system cursor or stealing focus from other apps.
+
 Every UI review cycle runs four strictly separated stages with hard information walls:
 
 1. **Live Interaction Capture & Objective Telemetry**
