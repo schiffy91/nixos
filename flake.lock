@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796586236,
-        "narHash": "sha256-Rf1K7HukYEamkj/PO7+VWtV8v0ZEfJai7aGly79CTC0=",
+        "lastModified": 1796809633,
+        "narHash": "sha256-04UmQHpdMqyUbH2JP+3nLxPIdfKql3N0SZy668OorQc=",
         "owner": "schiffy91",
         "repo": "btrc",
-        "rev": "f0175f4d1ba016475ebce365ba92b88ea6b70170",
+        "rev": "4e56cb29ed1c925298156cc5e3aecbc8df056808",
         "type": "github"
       },
       "original": {
@@ -368,11 +368,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796595825,
-        "narHash": "sha256-itpxlvBUtXwVizSBT47lgjnBhjLAFAagiMvyzXSPEXI=",
+        "lastModified": 1796795708,
+        "narHash": "sha256-6lTmW/IroLNKxKMYzA/GzQfS1MMPg6SX2qYzTfYzx3Y=",
         "owner": "schiffy91",
         "repo": "drive",
-        "rev": "78d5e91404283e5e0a43958e9a50208758384221",
+        "rev": "82ea56864cd2cc366112d6f4e90bcc0cf378e620",
         "type": "github"
       },
       "original": {
@@ -1500,11 +1500,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796550875,
-        "narHash": "sha256-bMRCvnpg2GynYzpOUVtAM59qlza+JFbVNMbOaeuIknE=",
+        "lastModified": 1796794597,
+        "narHash": "sha256-hfe4S43kKAg7U3F8kuT07YmsbL3MTD60KMj6sRRDblg=",
         "owner": "schiffy91",
         "repo": "vpn",
-        "rev": "de6055a79d694a2b6b432c80bfec7743e792bf97",
+        "rev": "8124ab7232813914149736cc1102a2e7bdc7f42b",
         "type": "github"
       },
       "original": {

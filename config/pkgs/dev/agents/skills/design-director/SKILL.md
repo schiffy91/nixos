@@ -11,18 +11,20 @@ Never let the engineer who built a UI grade their own homework off a single stat
 
 ## Closed-Loop Operating Model
 
-**HARD SAFETY RULE (Zero Global Desktop Input):**
-NEVER use global OS mouse/keyboard injection (`CGEventPost`, `Quartz.CGEvent*`, `osascript` keystroke/click, `xdotool` on the live desktop, or `AXUIElementPerformAction` on desktop coordinates) to drive UI probes. Global HID injection can leak clicks and keystrokes into the user's browser or other open apps whenever focus changes. Every interaction probe, drag benchmark, shortcut test, and screenshot capture MUST run **100% in-process and window-isolated** inside the target app (dispatching events directly to the app's own views/controllers or `NSWindow`, and capturing only that app's own window via `GUI.capture()` or off-screen rendering) without ever moving the system cursor or stealing focus from other apps.
+**HARD SAFETY RULE (Zero Global Desktop Input & Bounded Captures):**
+NEVER use global OS mouse/keyboard injection (`CGEventPost`, `Quartz.CGEvent*`, `osascript` keystroke/click, `xdotool` on the live desktop, or `AXUIElementPerformAction` on desktop coordinates) to drive UI probes. Global HID injection can leak clicks and keystrokes into the user's browser or other open apps whenever focus changes. Every interaction probe, drag benchmark, shortcut test, and screenshot capture MUST run **100% in-process and window-isolated** inside the target app (dispatching events directly to the app's own views/controllers or `NSWindow`, and capturing only that app's own window via `GUI.capture()` or off-screen rendering) without ever moving the system cursor or stealing focus from other apps. Never run `lldb` under `withlock.sh gui-capture`, and wrap every `gui-capture` invocation in a 60 to 90 second timeout so a wedged capture never blocks the fleet.
 
 Every UI review cycle runs four strictly separated stages with hard information walls:
 
 1. **Live Interaction Capture & Objective Telemetry**
    Run the real native app window and capture multi-state filmstrips across actual user journeys: Idle, Hover, Mouse-Down, Mid-Drag, Post-Drag, Resized (`1280x800`, `1440x900`, `2560x1440`), Popovers/Menus, and Empty/Error states.
    Record objective metrics in `telemetry.json`:
-   - Drag and scroll frame times (`p50_ms`, `p95_ms`, `max_ms`; `p95 > 16.6 ms` is a defect).
-   - Hit-test and dead-control audit proving every visible control visibly changes pixels and state.
+   - Drag, scroll, and continuous 60-step live window-resize frame times (`p50_ms`, `p95_ms`, `max_ms`, and `view_rebuilds`; `p95 > 16.6 ms` or `view_rebuilds > 0` during resize is a defect).
+   - Hit-test and dead-control audit proving every visible control visibly changes pixels and state, including unmistakable selection emphasis across active rows, tracks, clips, notes, and controls.
+   - 2x Retina zoomed anti-aliasing check on custom-drawn curves, knobs, sliders, waveforms, and icons to catch jagged edges or aliased vector strokes.
+   - Live audio integrity check for audio/music apps (for example, asserting exact `0.0` peak/RMS silence when all tracks are muted, with zero phantom voices or stuck buffers).
    - Pixel-diff proof that drags move smoothly and monotonically.
-   - Content-to-chrome area ratio (target `>= 65%` primary canvas, not toolbars).
+   - Content-to-chrome area ratio (target `>= 65%` primary canvas, not toolbars; workspace/appearance switchers live in Settings, not loose top-right toolbar dropdowns).
    - Automated scan flagging truncated labels (`...`), overlapping bounds, and cryptic programmer abbreviations (`DelT`, `3Spl`, `6Mut`, `SC:Off`, `Swg`, `Z-`).
    - Side-by-side crops stitched against real reference apps (Logic Pro, Lightroom, Apple Photos, UTM) at matching scale.
 
