@@ -26,9 +26,9 @@ let
     set -euo pipefail
     key=${lib.escapeShellArg config.settings.boot.initrdSsh.hostKeyPath}
     if [ ! -f "$key" ]; then
-      mkdir -p -m 0700 "$(dirname "$key")"
+      ${pkgs.coreutils}/bin/mkdir -p -m 0700 "$(${pkgs.coreutils}/bin/dirname "$key")"
       ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" -f "$key"
-      chmod 0600 "$key"
+      ${pkgs.coreutils}/bin/chmod 0600 "$key"
     fi
   '';
 in {
