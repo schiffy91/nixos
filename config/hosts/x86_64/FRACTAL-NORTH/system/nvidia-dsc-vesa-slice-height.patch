@@ -1,45 +1,69 @@
 --- a/src/common/modeset/timing/nvt_dsc_pps.c
 +++ b/src/common/modeset/timing/nvt_dsc_pps.c
-@@ -1795,15 +1795,38 @@
+@@ -1808,16 +1808,56 @@
      {
          if(out->slice_height == 0)
          {
 -            NvU32 i;
 -            for (i = 1 ; i <= 16; i++)
+-            {
+-                out->slice_height = out->pic_height / i;
+-                if (out->pic_height != out->slice_height * i )
+-                    continue;
+-
+-                if (DSC_PpsCheckSliceHeight(out) == NVT_STATUS_SUCCESS)
+-                    return NVT_STATUS_SUCCESS;
+-            }
 +            /*
 +             * Per VESA DSC v1.2a Section 3.8, start from a minimum slice height
 +             * of 108 lines (and 15000-pixel slice area) rather than pic_height.
 +             * Giant slices (e.g. 1692 lines on 6016x3384) collapse U5.11
-+             * bpg_offset precision, accumulate hundreds of bits of RC offset
-+             * drift, and exceed sink TCON slice regimes used by DRM/macOS.
++             * bpg_offset precision and accumulate hundreds of bits of RC drift.
++             * Prefer 8-line then 2-line aligned divisors so hardware TCONs get
++             * aligned slices (e.g. 376 = 8*47 on 6016x3384 instead of odd 141).
 +             */
-+            NvU32 min_slice_height = MAX(108U, (NvU32)NV_CEIL(15000U, out->slice_width));
++            const NvU32 min_slice_height = MAX(108U, (NvU32)NV_CEIL(15000U, out->slice_width));
++            const NvU32 alignments[3] = { 8U, 2U, 1U };
++            NvU32 pass;
 +            NvU32 slice_height;
 +
-+            for (slice_height = min_slice_height; slice_height <= out->pic_height; slice_height++)
-             {
--                out->slice_height = out->pic_height / i;
--                if (out->pic_height != out->slice_height * i )
-+                if ((out->pic_height % slice_height) != 0U)
-                     continue;
-+                if (out->native_420 && ((slice_height % 2U) != 0U))
++            for (pass = 0U; pass < 3U; pass++)
++            {
++                NvU32 align = alignments[pass];
++                if (out->native_420 && (align < 2U))
 +                    continue;
 +
-+                out->slice_height = slice_height;
-+                if (DSC_PpsCheckSliceHeight(out) == NVT_STATUS_SUCCESS)
-+                    return NVT_STATUS_SUCCESS;
++                for (slice_height = min_slice_height; slice_height <= out->pic_height; slice_height++)
++                {
++                    if ((out->pic_height % slice_height) != 0U)
++                        continue;
++                    if ((slice_height % align) != 0U)
++                        continue;
++
++                    out->slice_height = slice_height;
++                    if (DSC_PpsCheckSliceHeight(out) == NVT_STATUS_SUCCESS)
++                        return NVT_STATUS_SUCCESS;
++                }
 +            }
 +
-+            for (slice_height = MIN(min_slice_height - 1U, out->pic_height); slice_height >= 8U; slice_height--)
++            for (pass = 0U; pass < 3U; pass++)
 +            {
-+                if ((out->pic_height % slice_height) != 0U)
++                NvU32 align = alignments[pass];
++                if (out->native_420 && (align < 2U))
 +                    continue;
-+                if (out->native_420 && ((slice_height % 2U) != 0U))
-+                    continue;
- 
-+                out->slice_height = slice_height;
-                 if (DSC_PpsCheckSliceHeight(out) == NVT_STATUS_SUCCESS)
-                     return NVT_STATUS_SUCCESS;
-             }
++
++                for (slice_height = MIN(min_slice_height - 1U, out->pic_height); slice_height >= 8U; slice_height--)
++                {
++                    if ((out->pic_height % slice_height) != 0U)
++                        continue;
++                    if ((slice_height % align) != 0U)
++                        continue;
++
++                    out->slice_height = slice_height;
++                    if (DSC_PpsCheckSliceHeight(out) == NVT_STATUS_SUCCESS)
++                        return NVT_STATUS_SUCCESS;
++                }
++            }
              // Error! can't find valid slice_height
              return NVT_STATUS_PPS_SLICE_HEIGHT_ERROR;
+         }

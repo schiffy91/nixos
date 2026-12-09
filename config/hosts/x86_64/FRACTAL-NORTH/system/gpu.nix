@@ -16,7 +16,7 @@
         open = latest.open.overrideAttrs (old: {
           patches = (old.patches or []) ++ [
             ./nvidia-dsc-wide-modes-use-two-heads.patch  # XDR 6K needs DSC on two heads
-            ./nvidia-dsc-vesa-slice-height.patch         # VESA 108+ slice height (141 vs 1692 on 6K)
+            ./nvidia-dsc-vesa-slice-height.patch         # VESA 108+ 8-line-aligned slice height (376 vs 1692 on 6K)
           ];
         });
       };

@@ -44,7 +44,7 @@ let
           maxBitsPerColor = 10;
           sdrGamutWideness = 0;
           rgbRange = "Automatic";
-          vrrPolicy = "Automatic";
+          vrrPolicy = "Never";
         }
       ] ++ lib.optional tunneled {
         connectorName = builtins.elemAt ports 1;
@@ -89,8 +89,18 @@ in {
     options nvidia-modeset debug=1
   '';  # debug logs the DP link while the XDR's resets are unexplained
 
+  # Neither the Pro Display XDR (USB HID 05ac:9243) nor the S89C OLED supports DDC/CI;
+  # stop PowerDevil's libddcutil from hammering DP AUX /dev/i2c-6 on every display event.
+  systemd.user.services.plasma-powerdevil = {
+    overrideStrategy = "asDropin";
+    serviceConfig.Environment = [ "POWERDEVIL_NO_DDCUTIL=1" ];
+  };
+
   # The XDR's internal control device exposes a serial interface; keep ModemManager from probing it.
+  # Also keep the XDR's internal USB hub (05ac:9139) and HID controller (05ac:9243) out of runtime autosuspend.
   services.udev.extraRules = ''
     SUBSYSTEM=="tty", ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="9243", ENV{ID_MM_DEVICE_IGNORE}="1"
+    ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="05ac", ATTR{idProduct}=="9139", TEST=="power/control", ATTR{power/control}="on"
+    ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="05ac", ATTR{idProduct}=="9243", TEST=="power/control", ATTR{power/control}="on"
   '';
 }
