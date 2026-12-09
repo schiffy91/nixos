@@ -8,16 +8,16 @@
     "url": "https://edge.forgecdn.net/files/9572/997/Auctionator-346.zip"
   },
   "betterBags": {
-    "hash": "sha256-ocyK2SEO+Y8BdgAG+J35z1R+q0Zz6JjbyOn/Y0L0ibE=",
-    "url": "https://github.com/Cidan/BetterBags/releases/download/v0.9.5/BetterBags-v0.9.5.zip"
+    "hash": "sha256-N1/nkDrAjGQ8kTHpZmd6k5iJE9qRZxcVDPXSKxbePew=",
+    "url": "https://github.com/Cidan/BetterBags/releases/download/v0.9.7/BetterBags-v0.9.7.zip"
   },
   "bigWigs": {
-    "hash": "sha256-YHcKN0/6h9kLSKaQzkGqRHrxKkxVb7yfLaosupB7HL4=",
-    "url": "https://github.com/BigWigsMods/BigWigs/releases/download/v428.1/BigWigs-v428.1.zip"
+    "hash": "sha256-XI90pIhN/T5mx9+d2fWMoCQgNf+wbQOE6Ifuu55RkBs=",
+    "url": "https://github.com/BigWigsMods/BigWigs/releases/download/v429.3/BigWigs-v429.3.zip"
   },
   "consolePort": {
-    "hash": "sha256-Vz0rsyblb6omvqC/CJy3p8xMnbhEkfGX/bMJIx+WHmA=",
-    "url": "https://github.com/seblindfors/ConsolePort/releases/download/3.3.15/ConsolePort-3.3.15.zip"
+    "hash": "sha256-dTW8XWpjBfJ/S+YExU0QYAHsQPRJQHfk+2Hx1JS8fug=",
+    "url": "https://github.com/seblindfors/ConsolePort/releases/download/3.3.22/ConsolePort-3.3.22.zip"
   },
   "details": {
     "hash": "sha256-FD43/nyTeFVELwuB3oTYFz5ByNjCRCGj8MStBLs8s24=",
@@ -28,15 +28,15 @@
     "url": "https://github.com/Peterodox/YUI-Dialogue/releases/download/v1.0.7-d/DialogueUI-1.0.7-d.zip"
   },
   "flareUI": {
-    "hash": "sha256-1fyeKgY2y18KtyS7mw7IG1C9qsVzkkhmJ7FCYyyYgwc=",
-    "url": "https://github.com/malkkav/FlareUI/releases/download/7.0/FlareUI-7.0-forever.zip"
+    "hash": "sha256-tRNMSXlxSZQUJ6p9r5o3OMvN9KjoA6Y20udQzUhpc6g=",
+    "url": "https://github.com/malkkav/FlareUI/releases/download/7.3.3/FlareUI-7.3.3-forever.zip"
   },
   "foreverFadeChat": {
     "hash": "sha256-t9+IWZzCHAjkY1RKMinshGAiHKgybGO6qZqri03SSMg=",
     "url": "https://edge.forgecdn.net/files/8994/554/ForeverFadeChat.zip"
   },
   "questie": {
-    "hash": "sha256-iEDy3fNwvYc3Qj2ZrlX15mMA1oaslsNHwkhIHrZgG5Q=",
-    "url": "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.11.1%2Bv1.1.3/Questie-v12.11.1+v1.1.3.zip"
+    "hash": "sha256-BwMOWtOMcChtVqkF3KnTxOhHL3cTpHeuB8jZZQkVCwI=",
+    "url": "https://github.com/Questie/Questie/releases/download/bundle%2Fv12.19.0%2Bv1.1.12/Questie-v12.19.0+v1.1.12.zip"
   }
 }

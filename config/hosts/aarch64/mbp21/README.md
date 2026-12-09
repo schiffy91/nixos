@@ -1,6 +1,6 @@
 # Mac configuration
 
-The checkout is `~/Drive/dev/nixos`. `default.nix` holds this Mac's host settings,
+The checkout is `~/Projects/nixos`. `default.nix` holds this Mac's host settings,
 package selections, rebuild aliases, permission intent and Home Manager overrides.
 `config/system/darwin` and `config/home.nix` compose shared system and user modules;
 `config/pkgs/` owns application implementations. The standalone Home Manager
@@ -27,7 +27,7 @@ The complete original agent sources remain in `~/Home`.
 
 ## Apply
 
-From `~/Drive/dev/nixos`:
+From `~/Projects/nixos`:
 
 ```sh
 nix build .#darwinConfigurations.mbp21.system --no-link
