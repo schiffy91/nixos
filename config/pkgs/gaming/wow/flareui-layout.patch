@@ -1,21 +1,14 @@
 --- a/FlareUI/Modules/Auras.lua
 +++ b/FlareUI/Modules/Auras.lua
-@@ -798,7 +798,15 @@
+@@ -914,7 +914,7 @@
      local container = holder.container
      local step = (kdb.size or 30) + (kdb.spacing or 6)
      container:ClearAllPoints()
--    container:SetPoint(corner, holder, corner, 0, 0)
-+    if kdb.center and holder.kind == "debuffs" then
-+        -- The secure flow layout sizes the container to its visible icons.
-+        -- Anchoring that container by its middle keeps the group centered,
-+        -- including during combat, without reading protected aura counts.
-+        local edge = kdb.wrap == "UP" and "BOTTOM" or "TOP"
-+        container:SetPoint(edge, holder, edge, 0, 0)
-+    else
-+        container:SetPoint(corner, holder, corner, 0, 0)
-+    end
-     pcall(container.SetFlowLayoutMaximumLineSize, container, math_max(step, width))
- end
+-    if AU.Centred(kdb) then
++    if AU.Centred(kdb) or (kdb.center and holder.kind == "debuffs") then
+         local edge = kdb.wrap == "UP" and "BOTTOM" or "TOP"
+         container:SetPoint(edge, holder, edge, 0, 0)
+     else
  
 @@ -987,7 +995,15 @@
      local store = GetLayoutStore(layoutName)
